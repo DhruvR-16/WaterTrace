@@ -17,6 +17,9 @@ from watertrace.service import run_analysis
 NORMALIZATION = [{'low': -30., 'high': 0., 'mean': -10., 'std': 5.}, {'low': -40., 'high': -5., 'mean': -17., 'std': 5.}]
 SPEC = {'abstention_half_width': .2, 'supported_range_db': [[-30, 0], [-40, 0], [0, 20]]}
 
+# The trained weights are not distributed with the repository.
+needs_weights = pytest.mark.skipif(not (detector.MODELS / f'{LEARNED_POLICY}.onnx').exists(), reason='trained weights not installed')
+
 
 def scene(height=64, width=64, vv=-8., vh=-15.):
     rng = np.random.default_rng(1)
@@ -90,7 +93,8 @@ def test_missing_or_out_of_range_radar_is_unknown_even_when_the_network_is_certa
     assert classes[10, 10] == 2
 
 
-def test_shipped_weights_match_metadata_and_detect_obvious_water():
+@needs_weights
+def test_installed_weights_match_metadata_and_detect_obvious_water():
     net, spec = detector.load_model()
     raw = (detector.MODELS / f'{LEARNED_POLICY}.onnx').read_bytes()
     assert hashlib.sha256(raw).hexdigest() == spec['onnx_sha256']
@@ -104,13 +108,11 @@ def test_shipped_weights_match_metadata_and_detect_obvious_water():
 
 
 def test_tampered_or_missing_weights_fail_closed(tmp_path, monkeypatch):
-    for name in (f'{LEARNED_POLICY}.json', f'{LEARNED_POLICY}.onnx'):
-        (tmp_path / name).write_bytes((detector.MODELS / name).read_bytes())
+    (tmp_path / f'{LEARNED_POLICY}.json').write_bytes((detector.MODELS / f'{LEARNED_POLICY}.json').read_bytes())
+    (tmp_path / f'{LEARNED_POLICY}.onnx').write_bytes(b'not the recorded weights')
     monkeypatch.setattr(detector, 'MODELS', tmp_path)
     detector.load_model.cache_clear()
     try:
-        with (tmp_path / f'{LEARNED_POLICY}.onnx').open('ab') as model:
-            model.write(b'x')
         with pytest.raises(detector.ModelUnavailable, match='digest'):
             detector.load_model()
         (tmp_path / f'{LEARNED_POLICY}.onnx').unlink()
@@ -123,19 +125,27 @@ def test_tampered_or_missing_weights_fail_closed(tmp_path, monkeypatch):
         detector.load_model.cache_clear()
 
 
-def test_detector_is_explicit_in_reports_and_validated_by_the_api():
+@needs_weights
+def test_learned_reports_name_the_detector_and_its_weights():
     raw, options = synthetic_inputs('new-water')
-    assert run_analysis(raw, **options)['engine']['policy'] == POLICY  # Frozen replays keep v1.
     learned = run_analysis(raw, detector='learned', **options)
     assert learned['engine']['policy'] == LEARNED_POLICY
     assert learned['reference_policy']['model_sha256'] == learned['policy']['model_sha256']
     json.dumps({k: v for k, v in learned.items() if k != 'images'}, allow_nan=False)
     with TestClient(app) as client:
+        response = client.post('/api/analyze', files={'current': ('a.tif', raw)}, data={'detector': 'learned'})
+    assert response.json()['engine']['policy'] == LEARNED_POLICY
+
+
+def test_detector_is_explicit_in_reports_and_validated_by_the_api():
+    raw, options = synthetic_inputs('new-water')
+    assert run_analysis(raw, **options)['engine']['policy'] == POLICY  # Frozen replays keep v1.
+    with TestClient(app) as client:
         files = {'current': ('a.tif', raw)}
         assert client.post('/api/analyze', files=files, data={'detector': 'other'}).status_code == 422
         policies = {name: client.post('/api/analyze', files=files, data={'detector': name} if name else {}).json()['engine']['policy']
-                    for name in ('threshold', 'learned', None)}
+                    for name in ('threshold', None)}
         page = client.get('/').text
-    assert policies['threshold'] == POLICY and policies['learned'] == LEARNED_POLICY
+    assert policies['threshold'] == POLICY
     assert policies[None] == policies[DEFAULT_DETECTOR]
     assert f'<option value="{DEFAULT_DETECTOR}" selected>' in page

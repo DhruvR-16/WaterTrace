@@ -55,6 +55,9 @@ temp/
 .inundra-*.tmp
 .fieldwatch-*.tmp
 
+# Trained weights: the terms of their training data are unconfirmed
+*.onnx
+
 # Editor and operating-system files
 .DS_Store
 Thumbs.db

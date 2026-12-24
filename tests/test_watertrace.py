@@ -10,6 +10,7 @@ from rasterio.io import MemoryFile
 from fastapi.testclient import TestClient
 
 from watertrace.engine import InvalidRaster, classify, compare, default_zones, geographic_bounds, pixel_areas, read_raster, summarize_zones
+from watertrace.detector import LEARNED_POLICY, MODELS
 from watertrace.limits import RequestLimits
 from watertrace.main import app
 from watertrace.service import export_report, run_analysis
@@ -176,6 +177,7 @@ def test_rejected_scene_remains_in_benchmark_denominator(tmp_path):
         assert method['labeled']==96*96 and method['recall']==0 and method['assessed_fraction']==0
 
 
+@pytest.mark.skipif(not (MODELS/f'{LEARNED_POLICY}.onnx').exists(),reason='trained weights not installed')
 @pytest.mark.parametrize('rejected',[False,True])
 def test_learned_scores_share_the_denominator_and_record_the_model(tmp_path,rejected):
     evaluation_fixture(tmp_path,rejected=rejected)
