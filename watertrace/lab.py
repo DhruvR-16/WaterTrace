@@ -9,13 +9,13 @@ from affine import Affine
 from rasterio.io import MemoryFile
 
 from watertrace import catalog
-from watertrace.engine import InvalidRaster, classify, default_zones, read_raster
-from watertrace.service import png, run_analysis
+from watertrace.engine import InvalidRaster, default_zones, read_raster
+from watertrace.service import DETECTORS, png, run_analysis
 
 CASES = [
     {'id':'india-stronger','title':'India · stronger overlap','kind':'real_replay', 'chip':'India_80221','date':'2016-08-12',
      'question':'Why must a stronger result be shown alongside failure cases from the same region?',
-     'lesson':'Selected as the highest-IoU India chip in the exposed v1 test results. This is a contrast case, not evidence that all Indian scenes perform this well.'},
+     'lesson':'Selected as the highest-IoU India chip in the exposed v1 threshold-screen results. This is a contrast case, not evidence that all Indian scenes perform this well.'},
     {'id':'india-false-alarm','title':'India · false alarms','kind':'real_replay', 'chip':'India_44475','date':'2016-08-12',
      'question':'What happens when dark surfaces look like water but the labeled chip contains no water?',
      'lesson':'Precision alone is undefined when nothing is predicted. Inspect false-positive pixel counts and reference-label coverage; do not infer the physical cause from this image alone.'},
@@ -24,7 +24,7 @@ CASES = [
      'lesson':'This selected chip has weak overlap with independent water labels. Ground context and better modeling are needed; a confident-looking overlay is not validation.'},
     {'id':'sri-lanka-missed','title':'Sri Lanka · missed water','kind':'real_replay','chip':'Sri-Lanka_534068','date':'2017-05-30',
      'question':'Does abstaining hide a large missed-water problem?',
-     'lesson':'Unknown labeled water is counted as missed water. This severe recall failure is intentionally visible, not removed from evaluation.'},
+     'lesson':'Unknown labeled water is counted as missed water. Selected for the v1 screen\'s severe recall failure; switch the detector to compare. One recovered chip is not proof of general reliability.'},
     {'id':'new-water','title':'New-water candidate','kind':'synthetic', 'question':'Does a matched earlier/current pair expose a new-water candidate?', 'lesson':'Detect a change candidate, while withholding crop-damage and duration claims.'},
     {'id':'repeat-water','title':'Water at both dates','kind':'synthetic', 'question':'Can repeated water be mistaken for newly flooded land?', 'lesson':'No new-water candidate should appear. Two wet observations do not prove permanent water or continuous flooding.'},
     {'id':'missing-earlier','title':'Missing earlier pixels','kind':'synthetic', 'question':'Does zero new-water area really mean no new flooding?', 'lesson':'Earlier unknown pixels cannot establish a change from dry land. Show current water without a baseline and request usable earlier evidence.'},
@@ -102,16 +102,17 @@ def score_labels(classes, truth):
     return metrics,{'reference_labels':png(labels),'errors':png(errors)}
 
 
-def run_case(identifier):
+def run_case(identifier, detector='threshold'):
+    """Real replays use the chosen detector; synthetic contracts always use the frozen screen."""
     item=case_by_id(identifier)
     if item is None:raise KeyError(identifier)
-    info={**item,'notice':'Synthetic contract check; not real satellite imagery or an accuracy benchmark.' if item['kind']=='synthetic' else
+    info={**item,'notice':'Synthetic contract check on the v1 threshold screen; not real satellite imagery or an accuracy benchmark.' if item['kind']=='synthetic' else
           'Selected replay from the exposed test split, including stronger and failure cases. Labels are evaluation-only. Not a representative or new blind accuracy estimate.'}
     if item['kind']=='real_replay':
         radar,label=paths(item)
         raw=radar.read_bytes()
-        result=run_analysis(raw,name=item['title'],observed_on=item['date'])
-        raster=read_raster(raw);classes,_=classify(raster)
+        result=run_analysis(raw,name=item['title'],observed_on=item['date'],detector=detector)
+        raster=read_raster(raw);classes,_=DETECTORS[detector][1](raster)
         # Only now load reference truth. It cannot affect inference or review queues.
         label_raw=label.read_bytes()
         with MemoryFile(label_raw) as mem,mem.open() as src:

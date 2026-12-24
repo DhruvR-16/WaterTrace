@@ -176,6 +176,19 @@ def test_rejected_scene_remains_in_benchmark_denominator(tmp_path):
         assert method['labeled']==96*96 and method['recall']==0 and method['assessed_fraction']==0
 
 
+@pytest.mark.parametrize('rejected',[False,True])
+def test_learned_scores_share_the_denominator_and_record_the_model(tmp_path,rejected):
+    evaluation_fixture(tmp_path,rejected=rejected)
+    report=evaluate(tmp_path,'test',learned=True)
+    learned=report['pooled']['watertrace_v2']
+    assert learned['labeled']==report['pooled']['watertrace']['labeled']==96*96
+    assert len(report['model_sha256'])==64
+    # All labels are water: unknown pixels, including a whole rejected scene, are misses.
+    assert learned['tp']+learned['fn']==96*96
+    assert (learned['recall']==0)==rejected
+    assert 'watertrace_v2' not in evaluate(tmp_path,'test')['pooled']
+
+
 def test_benchmark_rejects_shifted_label_grid(tmp_path):
     evaluation_fixture(tmp_path,shifted=True)
     with pytest.raises(ValueError,match='alignment'):evaluate(tmp_path,'test')

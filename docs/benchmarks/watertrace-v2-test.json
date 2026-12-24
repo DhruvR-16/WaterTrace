@@ -1,0 +1,5530 @@
+{
+  "policy": "surface-water-screen-v1",
+  "learned_policy": "surface-water-unet-v2",
+  "model_sha256": "607621bcab66778dc8f3cd60dae22e619b4d105f279cae53bcb3cd13a9c60f65",
+  "split": "test",
+  "chips": 90,
+  "rejected_chips": 1,
+  "scope": "Water/no-water labels, not flood onset, agricultural impact, or inspection success.",
+  "protocol": "NoData truth excluded only during scoring. Unknown predictions count as negatives in full recall/IoU. Rejected scenes are entirely unknown for all methods and remain in scoring. Baseline is unfiltered VH Otsu under the same input-admission policy. Diagnostic ablations: fixed 3x3 median and valid-neighborhood erosion; unbounded Otsu on VH or agreement of VV and VH. No margin or component filtering. Exposed-test exploratory comparison, not blind validation or a learned-model benchmark.",
+  "manifest_sha256": "3933618cda1fd91cbe6db34b96b1ecfdd0b8298b80894ae7a4b825fc08a1e4a2",
+  "runtime": {
+    "python": "3.13.6",
+    "opencv": "5.0.0",
+    "numpy": "2.2.6",
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2"
+  },
+  "pooled": {
+    "watertrace": {
+      "tp": 1356572,
+      "fp": 438521,
+      "fn": 1209529,
+      "tn": 17512745,
+      "labeled": 20517367,
+      "assessed": 14074070,
+      "unknown_water": 889876,
+      "precision": 0.7557112639846515,
+      "recall": 0.5286510546545128,
+      "iou": 0.45149506327251815,
+      "assessed_fraction": 0.6859588757173374
+    },
+    "vh_otsu": {
+      "tp": 1851946,
+      "fp": 5408304,
+      "fn": 714155,
+      "tn": 12542962,
+      "labeled": 20517367,
+      "assessed": 20443852,
+      "unknown_water": 51097,
+      "precision": 0.2550801969629145,
+      "recall": 0.72169645699838,
+      "iou": 0.23223626088717592,
+      "assessed_fraction": 0.9964169379043617
+    },
+    "filtered_vh_otsu": {
+      "tp": 1914436,
+      "fp": 5214323,
+      "fn": 651665,
+      "tn": 12736943,
+      "labeled": 20517367,
+      "assessed": 20281483,
+      "unknown_water": 71234,
+      "precision": 0.2685510900284327,
+      "recall": 0.7460485771994165,
+      "iou": 0.2460580554478779,
+      "assessed_fraction": 0.9885032031644216
+    },
+    "filtered_dual_otsu": {
+      "tp": 1665456,
+      "fp": 3251917,
+      "fn": 900645,
+      "tn": 14699349,
+      "labeled": 20517367,
+      "assessed": 20281483,
+      "unknown_water": 71234,
+      "precision": 0.33868815727421936,
+      "recall": 0.6490219987443986,
+      "iou": 0.2862583099605398,
+      "assessed_fraction": 0.9885032031644216
+    },
+    "watertrace_v2": {
+      "tp": 1872533,
+      "fp": 296525,
+      "fn": 693568,
+      "tn": 17654741,
+      "labeled": 20517367,
+      "assessed": 20085792,
+      "unknown_water": 159938,
+      "precision": 0.8632931899469724,
+      "recall": 0.7297191342039927,
+      "iou": 0.6541312068010281,
+      "assessed_fraction": 0.978965380889273
+    }
+  },
+  "by_event": {
+    "Ghana": {
+      "watertrace": {
+        "tp": 74515,
+        "fp": 10984,
+        "fn": 96754,
+        "tn": 1951604,
+        "labeled": 2133857,
+        "assessed": 1580445,
+        "unknown_water": 47640,
+        "precision": 0.8715306611773237,
+        "recall": 0.43507581640577103,
+        "iou": 0.4088547239277268,
+        "assessed_fraction": 0.7406517868816889
+      },
+      "vh_otsu": {
+        "tp": 109789,
+        "fp": 726704,
+        "fn": 61480,
+        "tn": 1235884,
+        "labeled": 2133857,
+        "assessed": 2133857,
+        "unknown_water": 0,
+        "precision": 0.13124915570124315,
+        "recall": 0.64103252777794,
+        "iou": 0.12226314154211763,
+        "assessed_fraction": 1.0
+      },
+      "filtered_vh_otsu": {
+        "tp": 117117,
+        "fp": 745491,
+        "fn": 54152,
+        "tn": 1217097,
+        "labeled": 2133857,
+        "assessed": 2117449,
+        "unknown_water": 571,
+        "precision": 0.13577082521840744,
+        "recall": 0.683819021539216,
+        "iou": 0.12775099262620535,
+        "assessed_fraction": 0.9923106374982016
+      },
+      "filtered_dual_otsu": {
+        "tp": 98411,
+        "fp": 361230,
+        "fn": 72858,
+        "tn": 1601358,
+        "labeled": 2133857,
+        "assessed": 2117449,
+        "unknown_water": 571,
+        "precision": 0.2141040507700575,
+        "recall": 0.5745990225901944,
+        "iou": 0.18480973673189996,
+        "assessed_fraction": 0.9923106374982016
+      },
+      "watertrace_v2": {
+        "tp": 88809,
+        "fp": 11913,
+        "fn": 82460,
+        "tn": 1950675,
+        "labeled": 2133857,
+        "assessed": 2108631,
+        "unknown_water": 8200,
+        "precision": 0.8817239530589146,
+        "recall": 0.5185351698205747,
+        "iou": 0.484812918299833,
+        "assessed_fraction": 0.9881782143789392
+      }
+    },
+    "India": {
+      "watertrace": {
+        "tp": 474229,
+        "fp": 28171,
+        "fn": 212278,
+        "tn": 2509490,
+        "labeled": 3224168,
+        "assessed": 2661721,
+        "unknown_water": 152368,
+        "precision": 0.9439271496815287,
+        "recall": 0.6907853816494224,
+        "iou": 0.6635561749487182,
+        "assessed_fraction": 0.8255528247907677
+      },
+      "vh_otsu": {
+        "tp": 583589,
+        "fp": 817544,
+        "fn": 102918,
+        "tn": 1720117,
+        "labeled": 3224168,
+        "assessed": 3224160,
+        "unknown_water": 0,
+        "precision": 0.41651220833425523,
+        "recall": 0.8500845584968544,
+        "iou": 0.3880114437608831,
+        "assessed_fraction": 0.9999975187397183
+      },
+      "filtered_vh_otsu": {
+        "tp": 599676,
+        "fp": 843318,
+        "fn": 86831,
+        "tn": 1694343,
+        "labeled": 3224168,
+        "assessed": 3198891,
+        "unknown_water": 5029,
+        "precision": 0.4155776115493204,
+        "recall": 0.8735176771686232,
+        "iou": 0.3919899334891246,
+        "assessed_fraction": 0.9921601479823632
+      },
+      "filtered_dual_otsu": {
+        "tp": 542453,
+        "fp": 533699,
+        "fn": 144054,
+        "tn": 2003962,
+        "labeled": 3224168,
+        "assessed": 3198891,
+        "unknown_water": 5029,
+        "precision": 0.5040672693076814,
+        "recall": 0.7901638293564377,
+        "iou": 0.44455854175442505,
+        "assessed_fraction": 0.9921601479823632
+      },
+      "watertrace_v2": {
+        "tp": 521441,
+        "fp": 83556,
+        "fn": 165066,
+        "tn": 2454105,
+        "labeled": 3224168,
+        "assessed": 3156248,
+        "unknown_water": 30997,
+        "precision": 0.8618902242490458,
+        "recall": 0.7595567124588679,
+        "iou": 0.6771407014750741,
+        "assessed_fraction": 0.9789341002081777
+      }
+    },
+    "Mekong": {
+      "watertrace": {
+        "tp": 146968,
+        "fp": 5820,
+        "fn": 63341,
+        "tn": 1237091,
+        "labeled": 1453220,
+        "assessed": 1288294,
+        "unknown_water": 38658,
+        "precision": 0.9619080032463282,
+        "recall": 0.6988193562805206,
+        "iou": 0.6800012955225814,
+        "assessed_fraction": 0.8865099571984971
+      },
+      "vh_otsu": {
+        "tp": 165304,
+        "fp": 314681,
+        "fn": 45005,
+        "tn": 928230,
+        "labeled": 1453220,
+        "assessed": 1453220,
+        "unknown_water": 0,
+        "precision": 0.34439409564882234,
+        "recall": 0.786005354026694,
+        "iou": 0.314870759443037,
+        "assessed_fraction": 1.0
+      },
+      "filtered_vh_otsu": {
+        "tp": 165446,
+        "fp": 287100,
+        "fn": 44863,
+        "tn": 955811,
+        "labeled": 1453220,
+        "assessed": 1442135,
+        "unknown_water": 1645,
+        "precision": 0.36558935445236507,
+        "recall": 0.7866805509987684,
+        "iou": 0.3326156141123301,
+        "assessed_fraction": 0.9923721115866834
+      },
+      "filtered_dual_otsu": {
+        "tp": 161909,
+        "fp": 161511,
+        "fn": 48400,
+        "tn": 1081400,
+        "labeled": 1453220,
+        "assessed": 1442135,
+        "unknown_water": 1645,
+        "precision": 0.5006152989920227,
+        "recall": 0.7698624405042105,
+        "iou": 0.4354499489000054,
+        "assessed_fraction": 0.9923721115866834
+      },
+      "watertrace_v2": {
+        "tp": 191603,
+        "fp": 14993,
+        "fn": 18706,
+        "tn": 1227918,
+        "labeled": 1453220,
+        "assessed": 1431071,
+        "unknown_water": 6442,
+        "precision": 0.9274284110050534,
+        "recall": 0.9110546861998298,
+        "iou": 0.8504274262989232,
+        "assessed_fraction": 0.9847586738415381
+      }
+    },
+    "Nigeria": {
+      "watertrace": {
+        "tp": 78642,
+        "fp": 3041,
+        "fn": 44620,
+        "tn": 633801,
+        "labeled": 760104,
+        "assessed": 497486,
+        "unknown_water": 33195,
+        "precision": 0.9627707111638897,
+        "recall": 0.6380068472035177,
+        "iou": 0.6226455428612147,
+        "assessed_fraction": 0.654497279319672
+      },
+      "vh_otsu": {
+        "tp": 93467,
+        "fp": 187952,
+        "fn": 29795,
+        "tn": 448890,
+        "labeled": 760104,
+        "assessed": 737475,
+        "unknown_water": 994,
+        "precision": 0.33212753936301387,
+        "recall": 0.7582791127841508,
+        "iou": 0.30033031933010723,
+        "assessed_fraction": 0.970229073916201
+      },
+      "filtered_vh_otsu": {
+        "tp": 97453,
+        "fp": 196328,
+        "fn": 25809,
+        "tn": 440514,
+        "labeled": 760104,
+        "assessed": 730145,
+        "unknown_water": 2342,
+        "precision": 0.331719886582182,
+        "recall": 0.7906167350846165,
+        "iou": 0.30493131825150976,
+        "assessed_fraction": 0.9605856566996095
+      },
+      "filtered_dual_otsu": {
+        "tp": 91426,
+        "fp": 108640,
+        "fn": 31836,
+        "tn": 528202,
+        "labeled": 760104,
+        "assessed": 730145,
+        "unknown_water": 2342,
+        "precision": 0.4569791968650345,
+        "recall": 0.7417208872158492,
+        "iou": 0.39424412036118706,
+        "assessed_fraction": 0.9605856566996095
+      },
+      "watertrace_v2": {
+        "tp": 115695,
+        "fp": 9186,
+        "fn": 7567,
+        "tn": 627656,
+        "labeled": 760104,
+        "assessed": 726113,
+        "unknown_water": 4184,
+        "precision": 0.9264419727580657,
+        "recall": 0.9386104395515243,
+        "iou": 0.8735126238221793,
+        "assessed_fraction": 0.9552811194257628
+      }
+    },
+    "Pakistan": {
+      "watertrace": {
+        "tp": 47948,
+        "fp": 96875,
+        "fn": 150949,
+        "tn": 812152,
+        "labeled": 1107924,
+        "assessed": 649138,
+        "unknown_water": 80431,
+        "precision": 0.33108000800977744,
+        "recall": 0.24106949828303093,
+        "iou": 0.1621113560445208,
+        "assessed_fraction": 0.5859048093551543
+      },
+      "vh_otsu": {
+        "tp": 93727,
+        "fp": 269582,
+        "fn": 105170,
+        "tn": 639445,
+        "labeled": 1107924,
+        "assessed": 1107924,
+        "unknown_water": 0,
+        "precision": 0.25798149784343355,
+        "recall": 0.4712338547087186,
+        "iou": 0.2000665985028144,
+        "assessed_fraction": 1.0
+      },
+      "filtered_vh_otsu": {
+        "tp": 97408,
+        "fp": 269561,
+        "fn": 101489,
+        "tn": 639466,
+        "labeled": 1107924,
+        "assessed": 1099682,
+        "unknown_water": 1765,
+        "precision": 0.26543931503751,
+        "recall": 0.48974092118030943,
+        "iou": 0.20793326189327538,
+        "assessed_fraction": 0.9925608615753427
+      },
+      "filtered_dual_otsu": {
+        "tp": 74181,
+        "fp": 190495,
+        "fn": 124716,
+        "tn": 718532,
+        "labeled": 1107924,
+        "assessed": 1099682,
+        "unknown_water": 1765,
+        "precision": 0.2802709728120419,
+        "recall": 0.37296188479464243,
+        "iou": 0.19050468422566463,
+        "assessed_fraction": 0.9925608615753427
+      },
+      "watertrace_v2": {
+        "tp": 41622,
+        "fp": 23344,
+        "fn": 157275,
+        "tn": 885683,
+        "labeled": 1107924,
+        "assessed": 1075118,
+        "unknown_water": 11870,
+        "precision": 0.6406735831050088,
+        "recall": 0.20926409146442632,
+        "iou": 0.1872831745717487,
+        "assessed_fraction": 0.970389665717143
+      }
+    },
+    "Paraguay": {
+      "watertrace": {
+        "tp": 113232,
+        "fp": 88153,
+        "fn": 127957,
+        "tn": 2976855,
+        "labeled": 3306197,
+        "assessed": 2371725,
+        "unknown_water": 115161,
+        "precision": 0.5622663058321126,
+        "recall": 0.46947414683090855,
+        "iou": 0.34381281464252966,
+        "assessed_fraction": 0.7173574351437618
+      },
+      "vh_otsu": {
+        "tp": 167725,
+        "fp": 763235,
+        "fn": 73464,
+        "tn": 2301773,
+        "labeled": 3306197,
+        "assessed": 3255418,
+        "unknown_water": 50099,
+        "precision": 0.1801634871530463,
+        "recall": 0.69540899460589,
+        "iou": 0.16698625281753524,
+        "assessed_fraction": 0.9846412660830556
+      },
+      "filtered_vh_otsu": {
+        "tp": 166743,
+        "fp": 653409,
+        "fn": 74446,
+        "tn": 2411599,
+        "labeled": 3306197,
+        "assessed": 3228688,
+        "unknown_water": 51751,
+        "precision": 0.2033074356948468,
+        "recall": 0.6913374988079888,
+        "iou": 0.1863887466772785,
+        "assessed_fraction": 0.9765564483907039
+      },
+      "filtered_dual_otsu": {
+        "tp": 140360,
+        "fp": 416504,
+        "fn": 100829,
+        "tn": 2648504,
+        "labeled": 3306197,
+        "assessed": 3228688,
+        "unknown_water": 51751,
+        "precision": 0.2520543615676359,
+        "recall": 0.5819502547794468,
+        "iou": 0.21341264085219092,
+        "assessed_fraction": 0.9765564483907039
+      },
+      "watertrace_v2": {
+        "tp": 151266,
+        "fp": 36617,
+        "fn": 89923,
+        "tn": 3028391,
+        "labeled": 3306197,
+        "assessed": 3204011,
+        "unknown_water": 60343,
+        "precision": 0.8051074338817242,
+        "recall": 0.6271679056673397,
+        "iou": 0.5445022785684974,
+        "assessed_fraction": 0.9690925858319998
+      }
+    },
+    "Somalia": {
+      "watertrace": {
+        "tp": 33872,
+        "fp": 52748,
+        "fn": 52792,
+        "tn": 1187266,
+        "labeled": 1326678,
+        "assessed": 615504,
+        "unknown_water": 49479,
+        "precision": 0.3910413299468945,
+        "recall": 0.3908427951629281,
+        "iou": 0.24296330301552233,
+        "assessed_fraction": 0.4639437753546829
+      },
+      "vh_otsu": {
+        "tp": 75269,
+        "fp": 381521,
+        "fn": 11395,
+        "tn": 858493,
+        "labeled": 1326678,
+        "assessed": 1326678,
+        "unknown_water": 0,
+        "precision": 0.16477812561570962,
+        "recall": 0.8685151850826179,
+        "iou": 0.1607676452684302,
+        "assessed_fraction": 1.0
+      },
+      "filtered_vh_otsu": {
+        "tp": 77478,
+        "fp": 370600,
+        "fn": 9186,
+        "tn": 869414,
+        "labeled": 1326678,
+        "assessed": 1316075,
+        "unknown_water": 889,
+        "precision": 0.17291185909596096,
+        "recall": 0.8940044309055664,
+        "iou": 0.16943822387067428,
+        "assessed_fraction": 0.9920078572193102
+      },
+      "filtered_dual_otsu": {
+        "tp": 54537,
+        "fp": 259272,
+        "fn": 32127,
+        "tn": 980742,
+        "labeled": 1326678,
+        "assessed": 1316075,
+        "unknown_water": 889,
+        "precision": 0.17379042666080322,
+        "recall": 0.6292924397673775,
+        "iou": 0.15765054807825726,
+        "assessed_fraction": 0.9920078572193102
+      },
+      "watertrace_v2": {
+        "tp": 36821,
+        "fp": 6025,
+        "fn": 49843,
+        "tn": 1233989,
+        "labeled": 1326678,
+        "assessed": 1305578,
+        "unknown_water": 7840,
+        "precision": 0.8593801054940952,
+        "recall": 0.4248707652543155,
+        "iou": 0.39725317998899545,
+        "assessed_fraction": 0.9840956132535551
+      }
+    },
+    "Spain": {
+      "watertrace": {
+        "tp": 217316,
+        "fp": 34565,
+        "fn": 135051,
+        "tn": 1094781,
+        "labeled": 1481713,
+        "assessed": 1021003,
+        "unknown_water": 91214,
+        "precision": 0.8627724997121656,
+        "recall": 0.6167319868205593,
+        "iou": 0.561638737555953,
+        "assessed_fraction": 0.6890693406887839
+      },
+      "vh_otsu": {
+        "tp": 266932,
+        "fp": 284183,
+        "fn": 85435,
+        "tn": 845163,
+        "labeled": 1481713,
+        "assessed": 1481644,
+        "unknown_water": 4,
+        "precision": 0.48434900156954536,
+        "recall": 0.7575397242079991,
+        "iou": 0.41934176419762786,
+        "assessed_fraction": 0.9999534322773709
+      },
+      "filtered_vh_otsu": {
+        "tp": 270069,
+        "fp": 273537,
+        "fn": 82298,
+        "tn": 855809,
+        "labeled": 1481713,
+        "assessed": 1469878,
+        "unknown_water": 2837,
+        "precision": 0.49681018973300517,
+        "recall": 0.7664423740021058,
+        "iou": 0.4314862982182571,
+        "assessed_fraction": 0.9920126232273051
+      },
+      "filtered_dual_otsu": {
+        "tp": 247037,
+        "fp": 200997,
+        "fn": 105330,
+        "tn": 928349,
+        "labeled": 1481713,
+        "assessed": 1469878,
+        "unknown_water": 2837,
+        "precision": 0.5513800291942129,
+        "recall": 0.7010787048730442,
+        "iou": 0.44642766786419064,
+        "assessed_fraction": 0.9920126232273051
+      },
+      "watertrace_v2": {
+        "tp": 293725,
+        "fp": 54490,
+        "fn": 58642,
+        "tn": 1074856,
+        "labeled": 1481713,
+        "assessed": 1435051,
+        "unknown_water": 15523,
+        "precision": 0.8435162184282698,
+        "recall": 0.8335769240592904,
+        "iou": 0.7219367001182233,
+        "assessed_fraction": 0.9685080714011418
+      }
+    },
+    "Sri-Lanka": {
+      "watertrace": {
+        "tp": 82337,
+        "fp": 15622,
+        "fn": 297890,
+        "tn": 1658135,
+        "labeled": 2053984,
+        "assessed": 1469519,
+        "unknown_water": 261280,
+        "precision": 0.8405251176512623,
+        "recall": 0.21654695747540284,
+        "iou": 0.20800103069604825,
+        "assessed_fraction": 0.7154481242307632
+      },
+      "vh_otsu": {
+        "tp": 194916,
+        "fp": 485600,
+        "fn": 185311,
+        "tn": 1188157,
+        "labeled": 2053984,
+        "assessed": 2053984,
+        "unknown_water": 0,
+        "precision": 0.28642383132799226,
+        "recall": 0.5126306127655321,
+        "iou": 0.22512118471703932,
+        "assessed_fraction": 1.0
+      },
+      "filtered_vh_otsu": {
+        "tp": 222188,
+        "fp": 415537,
+        "fn": 158039,
+        "tn": 1258220,
+        "labeled": 2053984,
+        "assessed": 2037745,
+        "unknown_water": 3206,
+        "precision": 0.34840722882120034,
+        "recall": 0.5843561872249998,
+        "iou": 0.27921343513906133,
+        "assessed_fraction": 0.9920939014130588
+      },
+      "filtered_dual_otsu": {
+        "tp": 156383,
+        "fp": 274453,
+        "fn": 223844,
+        "tn": 1399304,
+        "labeled": 2053984,
+        "assessed": 2037745,
+        "unknown_water": 3206,
+        "precision": 0.36297570305174126,
+        "recall": 0.41128851975267405,
+        "iou": 0.23886937129590027,
+        "assessed_fraction": 0.9920939014130588
+      },
+      "watertrace_v2": {
+        "tp": 346148,
+        "fp": 17605,
+        "fn": 34079,
+        "tn": 1656152,
+        "labeled": 2053984,
+        "assessed": 2018754,
+        "unknown_water": 8421,
+        "precision": 0.9516017737310758,
+        "recall": 0.9103719620121664,
+        "iou": 0.8700858653904161,
+        "assessed_fraction": 0.9828479676570022
+      }
+    },
+    "USA": {
+      "watertrace": {
+        "tp": 87513,
+        "fp": 102542,
+        "fn": 27897,
+        "tn": 3451570,
+        "labeled": 3669522,
+        "assessed": 1919235,
+        "unknown_water": 20450,
+        "precision": 0.4604614453710768,
+        "recall": 0.7582791785807123,
+        "iou": 0.4015241888122155,
+        "assessed_fraction": 0.5230204369942462
+      },
+      "vh_otsu": {
+        "tp": 101228,
+        "fp": 1177302,
+        "fn": 14182,
+        "tn": 2376810,
+        "labeled": 3669522,
+        "assessed": 3669492,
+        "unknown_water": 0,
+        "precision": 0.07917530288690919,
+        "recall": 0.8771163677324322,
+        "iou": 0.07830669166836851,
+        "assessed_fraction": 0.9999918245482654
+      },
+      "filtered_vh_otsu": {
+        "tp": 100858,
+        "fp": 1159442,
+        "fn": 14552,
+        "tn": 2394670,
+        "labeled": 3669522,
+        "assessed": 3640795,
+        "unknown_water": 1199,
+        "precision": 0.08002697770372133,
+        "recall": 0.8739104063772637,
+        "iou": 0.07911349709613351,
+        "assessed_fraction": 0.9921714599340187
+      },
+      "filtered_dual_otsu": {
+        "tp": 98759,
+        "fp": 745116,
+        "fn": 16651,
+        "tn": 2808996,
+        "labeled": 3669522,
+        "assessed": 3640795,
+        "unknown_water": 1199,
+        "precision": 0.1170303658717227,
+        "recall": 0.8557230742569968,
+        "iou": 0.11476585251346269,
+        "assessed_fraction": 0.9921714599340187
+      },
+      "watertrace_v2": {
+        "tp": 85403,
+        "fp": 38796,
+        "fn": 30007,
+        "tn": 3515316,
+        "labeled": 3669522,
+        "assessed": 3625217,
+        "unknown_water": 6118,
+        "precision": 0.687630335187884,
+        "recall": 0.7399965340958322,
+        "iou": 0.5538241054174287,
+        "assessed_fraction": 0.9879262203633061
+      }
+    }
+  },
+  "elapsed_seconds": 6.537,
+  "cases": [
+    {
+      "image": "Ghana_313799_S1Hand.tif",
+      "sha256": "4555c98d54ea0ca81e681abc75af20d61774fbbcdc3d48992c3378ebdd5887bc",
+      "event": "Ghana",
+      "label": "Ghana_313799_LabelHand.tif",
+      "label_sha256": "3bde81b5172d5017ec561ce137cdf8d59fbf3a69fc7796d08188b97219a32862",
+      "rejection": null,
+      "watertrace": {
+        "tp": 370,
+        "fp": 0,
+        "fn": 14563,
+        "tn": 229531,
+        "labeled": 244464,
+        "assessed": 210250,
+        "unknown_water": 6900
+      },
+      "vh_otsu": {
+        "tp": 11228,
+        "fp": 85970,
+        "fn": 3705,
+        "tn": 143561,
+        "labeled": 244464,
+        "assessed": 244464,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 11969,
+        "fp": 86248,
+        "fn": 2964,
+        "tn": 143283,
+        "labeled": 244464,
+        "assessed": 242576,
+        "unknown_water": 7
+      },
+      "filtered_dual_otsu": {
+        "tp": 9083,
+        "fp": 43001,
+        "fn": 5850,
+        "tn": 186530,
+        "labeled": 244464,
+        "assessed": 242576,
+        "unknown_water": 7
+      },
+      "watertrace_v2": {
+        "tp": 689,
+        "fp": 11,
+        "fn": 14244,
+        "tn": 229520,
+        "labeled": 244464,
+        "assessed": 241909,
+        "unknown_water": 623
+      }
+    },
+    {
+      "image": "Ghana_1078550_S1Hand.tif",
+      "sha256": "8ce880a2236c57b3a4ef9b6c575648d21813e8a10bab2c7bc82cb1fee197e027",
+      "event": "Ghana",
+      "label": "Ghana_1078550_LabelHand.tif",
+      "label_sha256": "a4cdde6d206b3e151171f37cf8a287d6ded59a3d6da5a848a5cc79b38772d111",
+      "rejection": null,
+      "watertrace": {
+        "tp": 50,
+        "fp": 3,
+        "fn": 1357,
+        "tn": 260734,
+        "labeled": 262144,
+        "assessed": 162079,
+        "unknown_water": 657
+      },
+      "vh_otsu": {
+        "tp": 876,
+        "fp": 109796,
+        "fn": 531,
+        "tn": 150941,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 858,
+        "fp": 114203,
+        "fn": 549,
+        "tn": 146534,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 10
+      },
+      "filtered_dual_otsu": {
+        "tp": 529,
+        "fp": 63084,
+        "fn": 878,
+        "tn": 197653,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 10
+      },
+      "watertrace_v2": {
+        "tp": 60,
+        "fp": 9,
+        "fn": 1347,
+        "tn": 260728,
+        "labeled": 262144,
+        "assessed": 260068,
+        "unknown_water": 25
+      }
+    },
+    {
+      "image": "Ghana_97059_S1Hand.tif",
+      "sha256": "9a5a69c8e48e75cdacab88616517ac537962616f36bfba450ce00b057a74f2b2",
+      "event": "Ghana",
+      "label": "Ghana_97059_LabelHand.tif",
+      "label_sha256": "0763674773d153069073b7674ff5cc438144c53d2b5bee6447a1c6004e03c8fd",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 251,
+        "fn": 0,
+        "tn": 27143,
+        "labeled": 27394,
+        "assessed": 25724,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 11963,
+        "fn": 0,
+        "tn": 15431,
+        "labeled": 27394,
+        "assessed": 27394,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 12423,
+        "fn": 0,
+        "tn": 14971,
+        "labeled": 27394,
+        "assessed": 27047,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 6416,
+        "fn": 0,
+        "tn": 20978,
+        "labeled": 27394,
+        "assessed": 27047,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 349,
+        "fn": 0,
+        "tn": 27045,
+        "labeled": 27394,
+        "assessed": 26995,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Ghana_359826_S1Hand.tif",
+      "sha256": "c606d0560c9c1bc12e476f8609b2eebc85ffa8a1cfbf63c9b53165bdfc277451",
+      "event": "Ghana",
+      "label": "Ghana_359826_LabelHand.tif",
+      "label_sha256": "540d6a14417a5b3cb689f338b3f2261ae8386bd1e2f8f7b4bd38d125f64d69b8",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1236,
+        "fp": 113,
+        "fn": 2260,
+        "tn": 258535,
+        "labeled": 262144,
+        "assessed": 188718,
+        "unknown_water": 1584
+      },
+      "vh_otsu": {
+        "tp": 2978,
+        "fp": 99339,
+        "fn": 518,
+        "tn": 159309,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2997,
+        "fp": 99855,
+        "fn": 499,
+        "tn": 158793,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 51
+      },
+      "filtered_dual_otsu": {
+        "tp": 2410,
+        "fp": 53577,
+        "fn": 1086,
+        "tn": 205071,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 51
+      },
+      "watertrace_v2": {
+        "tp": 1562,
+        "fp": 357,
+        "fn": 1934,
+        "tn": 258291,
+        "labeled": 262144,
+        "assessed": 259773,
+        "unknown_water": 172
+      }
+    },
+    {
+      "image": "Ghana_319168_S1Hand.tif",
+      "sha256": "d503a6f14f4ad6c65f4799172d3cd698aaf03303ad7afb97903b2c45da6815ec",
+      "event": "Ghana",
+      "label": "Ghana_319168_LabelHand.tif",
+      "label_sha256": "da46da70d9b18f8851a58c3868a4a4b6262ebfa4433ff9306feaa101b634f33e",
+      "rejection": null,
+      "watertrace": {
+        "tp": 13453,
+        "fp": 453,
+        "fn": 26068,
+        "tn": 131650,
+        "labeled": 171624,
+        "assessed": 132714,
+        "unknown_water": 22300
+      },
+      "vh_otsu": {
+        "tp": 29998,
+        "fp": 6951,
+        "fn": 9523,
+        "tn": 125152,
+        "labeled": 171624,
+        "assessed": 171624,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 30773,
+        "fp": 3875,
+        "fn": 8748,
+        "tn": 128228,
+        "labeled": 171624,
+        "assessed": 170394,
+        "unknown_water": 95
+      },
+      "filtered_dual_otsu": {
+        "tp": 20213,
+        "fp": 1005,
+        "fn": 19308,
+        "tn": 131098,
+        "labeled": 171624,
+        "assessed": 170394,
+        "unknown_water": 95
+      },
+      "watertrace_v2": {
+        "tp": 14037,
+        "fp": 650,
+        "fn": 25484,
+        "tn": 131453,
+        "labeled": 171624,
+        "assessed": 166646,
+        "unknown_water": 3579
+      }
+    },
+    {
+      "image": "Ghana_866994_S1Hand.tif",
+      "sha256": "d59fe3b0acf60b68b0270b7b2639a46142765332abde0edb97108b0a5181fb01",
+      "event": "Ghana",
+      "label": "Ghana_866994_LabelHand.tif",
+      "label_sha256": "7ee5f6c06fbf23b686db0f53beb6ceed9fe462c429eb4aa8155cd9aec134c352",
+      "rejection": null,
+      "watertrace": {
+        "tp": 55952,
+        "fp": 9874,
+        "fn": 50019,
+        "tn": 1666,
+        "labeled": 117511,
+        "assessed": 102119,
+        "unknown_water": 14666
+      },
+      "vh_otsu": {
+        "tp": 59644,
+        "fp": 9954,
+        "fn": 46327,
+        "tn": 1586,
+        "labeled": 117511,
+        "assessed": 117511,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 65338,
+        "fp": 10263,
+        "fn": 40633,
+        "tn": 1277,
+        "labeled": 117511,
+        "assessed": 116832,
+        "unknown_water": 394
+      },
+      "filtered_dual_otsu": {
+        "tp": 61738,
+        "fp": 10241,
+        "fn": 44233,
+        "tn": 1299,
+        "labeled": 117511,
+        "assessed": 116832,
+        "unknown_water": 394
+      },
+      "watertrace_v2": {
+        "tp": 68527,
+        "fp": 9952,
+        "fn": 37444,
+        "tn": 1588,
+        "labeled": 117511,
+        "assessed": 113217,
+        "unknown_water": 3616
+      }
+    },
+    {
+      "image": "Ghana_406026_S1Hand.tif",
+      "sha256": "e48885b39a1bbfc96b1b8dfe08d6c002e8cfc0a93dd6b628cd1b12d483160e3b",
+      "event": "Ghana",
+      "label": "Ghana_406026_LabelHand.tif",
+      "label_sha256": "17dd70f6385cb0e9ba9778ecec974eeb7fdece11ea58eae1084422da86eac819",
+      "rejection": null,
+      "watertrace": {
+        "tp": 3454,
+        "fp": 257,
+        "fn": 851,
+        "tn": 257582,
+        "labeled": 262144,
+        "assessed": 216613,
+        "unknown_water": 685
+      },
+      "vh_otsu": {
+        "tp": 4141,
+        "fp": 77187,
+        "fn": 164,
+        "tn": 180652,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 4173,
+        "fp": 71177,
+        "fn": 132,
+        "tn": 186662,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 3644,
+        "fp": 377,
+        "fn": 661,
+        "tn": 257462,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 3934,
+        "fp": 585,
+        "fn": 371,
+        "tn": 257254,
+        "labeled": 262144,
+        "assessed": 259756,
+        "unknown_water": 156
+      }
+    },
+    {
+      "image": "Ghana_53713_S1Hand.tif",
+      "sha256": "9b02324cd247cbe8212c73f958f430655972d010de8bab7e79f1c442f25a9bb6",
+      "event": "Ghana",
+      "label": "Ghana_53713_LabelHand.tif",
+      "label_sha256": "56871d87fc542b0a23a622312d57a0fd9f65769eef94e54b18d50b903c6096f0",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 18,
+        "fn": 0,
+        "tn": 262126,
+        "labeled": 262144,
+        "assessed": 154016,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 110336,
+        "fn": 0,
+        "tn": 151808,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 114543,
+        "fn": 0,
+        "tn": 147601,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 62397,
+        "fn": 0,
+        "tn": 199747,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 262144,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Ghana_83483_S1Hand.tif",
+      "sha256": "affd4371d4806abad4fa259298be31c35efdeca18e9aadac3222d7a088215ee7",
+      "event": "Ghana",
+      "label": "Ghana_83483_LabelHand.tif",
+      "label_sha256": "59cfc6cdee9743ec3f8a8fa60dc91df774fa6641eab1b8dda6f56383c180d3e7",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "labeled": 0,
+        "assessed": 0,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "labeled": 0,
+        "assessed": 0,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "labeled": 0,
+        "assessed": 0,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "labeled": 0,
+        "assessed": 0,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "labeled": 0,
+        "assessed": 0,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Ghana_167233_S1Hand.tif",
+      "sha256": "81d91cd92dd2f11818d01d93390a8462ed19912d3a0b4a618e536ef1b7217923",
+      "event": "Ghana",
+      "label": "Ghana_167233_LabelHand.tif",
+      "label_sha256": "a34117d8a069fe9ddbaf4d6144301ca966da316fc977dc47aa2e4794d71f9dda",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 262144,
+        "labeled": 262144,
+        "assessed": 199675,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 110228,
+        "fn": 0,
+        "tn": 151916,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 114153,
+        "fn": 0,
+        "tn": 147991,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 58818,
+        "fn": 0,
+        "tn": 203326,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 262144,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Ghana_141271_S1Hand.tif",
+      "sha256": "ddc60bf2b66f369f70a29d92f27d95d6f9304af7a0d15356ceb92af5e8cc50b0",
+      "event": "Ghana",
+      "label": "Ghana_141271_LabelHand.tif",
+      "label_sha256": "90c670e754bc537ec6968b44f66398c48f74cbe516955e7ed9556c85aa2b3a1a",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 15,
+        "fn": 1636,
+        "tn": 260493,
+        "labeled": 262144,
+        "assessed": 188537,
+        "unknown_water": 848
+      },
+      "vh_otsu": {
+        "tp": 924,
+        "fp": 104980,
+        "fn": 712,
+        "tn": 155528,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1009,
+        "fp": 118751,
+        "fn": 627,
+        "tn": 141757,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 14
+      },
+      "filtered_dual_otsu": {
+        "tp": 794,
+        "fp": 62314,
+        "fn": 842,
+        "tn": 198194,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 14
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1636,
+        "tn": 260508,
+        "labeled": 262144,
+        "assessed": 260067,
+        "unknown_water": 29
+      }
+    },
+    {
+      "image": "India_900498_S1Hand.tif",
+      "sha256": "83bc6bca280cb51264028515c944928ea2201386bee411d8bb5cabbcb51cc4a6",
+      "event": "India",
+      "label": "India_900498_LabelHand.tif",
+      "label_sha256": "b39f6854a1fd5ef262de184064b2fafd59da2314131e7b25ab792a76b27559c1",
+      "rejection": null,
+      "watertrace": {
+        "tp": 93675,
+        "fp": 5890,
+        "fn": 30278,
+        "tn": 132149,
+        "labeled": 261992,
+        "assessed": 217317,
+        "unknown_water": 20320
+      },
+      "vh_otsu": {
+        "tp": 103707,
+        "fp": 19181,
+        "fn": 20246,
+        "tn": 118858,
+        "labeled": 261992,
+        "assessed": 261992,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 108784,
+        "fp": 20535,
+        "fn": 15169,
+        "tn": 117504,
+        "labeled": 261992,
+        "assessed": 259948,
+        "unknown_water": 782
+      },
+      "filtered_dual_otsu": {
+        "tp": 103988,
+        "fp": 10867,
+        "fn": 19965,
+        "tn": 127172,
+        "labeled": 261992,
+        "assessed": 259948,
+        "unknown_water": 782
+      },
+      "watertrace_v2": {
+        "tp": 111534,
+        "fp": 21618,
+        "fn": 12419,
+        "tn": 116421,
+        "labeled": 261992,
+        "assessed": 254198,
+        "unknown_water": 3093
+      }
+    },
+    {
+      "image": "India_591317_S1Hand.tif",
+      "sha256": "53374c3e29255f1400339f7b32dc6145032eac613e3c808f840203cd7ea4c139",
+      "event": "India",
+      "label": "India_591317_LabelHand.tif",
+      "label_sha256": "6f5f4c7a34bae3b62348af93b642b2e6e420c9a2d77a857145b46fda8348873a",
+      "rejection": null,
+      "watertrace": {
+        "tp": 100899,
+        "fp": 1893,
+        "fn": 13140,
+        "tn": 130117,
+        "labeled": 246049,
+        "assessed": 226007,
+        "unknown_water": 8523
+      },
+      "vh_otsu": {
+        "tp": 105584,
+        "fp": 9081,
+        "fn": 8455,
+        "tn": 122929,
+        "labeled": 246049,
+        "assessed": 246049,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 106361,
+        "fp": 8378,
+        "fn": 7678,
+        "tn": 123632,
+        "labeled": 246049,
+        "assessed": 244012,
+        "unknown_water": 998
+      },
+      "filtered_dual_otsu": {
+        "tp": 104296,
+        "fp": 3571,
+        "fn": 9743,
+        "tn": 128439,
+        "labeled": 246049,
+        "assessed": 244012,
+        "unknown_water": 998
+      },
+      "watertrace_v2": {
+        "tp": 106468,
+        "fp": 9744,
+        "fn": 7571,
+        "tn": 122266,
+        "labeled": 246049,
+        "assessed": 239545,
+        "unknown_water": 3331
+      }
+    },
+    {
+      "image": "India_747992_S1Hand.tif",
+      "sha256": "7cce6e8c3b2b0a1f72cae40bef3fbbeac44228969542cbec41dfae7c05386cd1",
+      "event": "India",
+      "label": "India_747992_LabelHand.tif",
+      "label_sha256": "c63a63987d65748a87ddd4c7685c7334eaa37955ce4e4cad6ce26af764bab8a9",
+      "rejection": null,
+      "watertrace": {
+        "tp": 37658,
+        "fp": 673,
+        "fn": 79664,
+        "tn": 144092,
+        "labeled": 262087,
+        "assessed": 148421,
+        "unknown_water": 65137
+      },
+      "vh_otsu": {
+        "tp": 78629,
+        "fp": 21948,
+        "fn": 38693,
+        "tn": 122817,
+        "labeled": 262087,
+        "assessed": 262087,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 85307,
+        "fp": 22980,
+        "fn": 32015,
+        "tn": 121785,
+        "labeled": 262087,
+        "assessed": 260043,
+        "unknown_water": 936
+      },
+      "filtered_dual_otsu": {
+        "tp": 59441,
+        "fp": 4631,
+        "fn": 57881,
+        "tn": 140134,
+        "labeled": 262087,
+        "assessed": 260043,
+        "unknown_water": 936
+      },
+      "watertrace_v2": {
+        "tp": 28477,
+        "fp": 878,
+        "fn": 88845,
+        "tn": 143887,
+        "labeled": 262087,
+        "assessed": 246474,
+        "unknown_water": 13001
+      }
+    },
+    {
+      "image": "India_79637_S1Hand.tif",
+      "sha256": "550231c166d2592eeffb50e26cee6197c7adbd74cb6b84269843d0a268b5ca55",
+      "event": "India",
+      "label": "India_79637_LabelHand.tif",
+      "label_sha256": "8e33736ec8e68d7dddf9eb4e45bdd2533e929e0e2c1300dbbc74546b1dbb293d",
+      "rejection": null,
+      "watertrace": {
+        "tp": 436,
+        "fp": 256,
+        "fn": 4729,
+        "tn": 256723,
+        "labeled": 262144,
+        "assessed": 185116,
+        "unknown_water": 2707
+      },
+      "vh_otsu": {
+        "tp": 3829,
+        "fp": 128338,
+        "fn": 1336,
+        "tn": 128641,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 4100,
+        "fp": 140014,
+        "fn": 1065,
+        "tn": 116965,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 36
+      },
+      "filtered_dual_otsu": {
+        "tp": 3868,
+        "fp": 123577,
+        "fn": 1297,
+        "tn": 133402,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 36
+      },
+      "watertrace_v2": {
+        "tp": 455,
+        "fp": 200,
+        "fn": 4710,
+        "tn": 256779,
+        "labeled": 262144,
+        "assessed": 259823,
+        "unknown_water": 129
+      }
+    },
+    {
+      "image": "India_952728_S1Hand.tif",
+      "sha256": "ccd39d95515ed60d19b0e6c767581545b4ea5fd6044624440b1159402ad55e6c",
+      "event": "India",
+      "label": "India_952728_LabelHand.tif",
+      "label_sha256": "45edbf83b77d384bff6a15dd23d8a4e3ff5ddc3df28efe0704be843ca7b0583b",
+      "rejection": null,
+      "watertrace": {
+        "tp": 651,
+        "fp": 461,
+        "fn": 5197,
+        "tn": 182407,
+        "labeled": 188716,
+        "assessed": 142065,
+        "unknown_water": 3220
+      },
+      "vh_otsu": {
+        "tp": 4543,
+        "fp": 77464,
+        "fn": 1305,
+        "tn": 105404,
+        "labeled": 188716,
+        "assessed": 188715,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 4617,
+        "fp": 79520,
+        "fn": 1231,
+        "tn": 103348,
+        "labeled": 188716,
+        "assessed": 187527,
+        "unknown_water": 84
+      },
+      "filtered_dual_otsu": {
+        "tp": 3991,
+        "fp": 51386,
+        "fn": 1857,
+        "tn": 131482,
+        "labeled": 188716,
+        "assessed": 187527,
+        "unknown_water": 84
+      },
+      "watertrace_v2": {
+        "tp": 1193,
+        "fp": 844,
+        "fn": 4655,
+        "tn": 182024,
+        "labeled": 188716,
+        "assessed": 186203,
+        "unknown_water": 433
+      }
+    },
+    {
+      "image": "India_828067_S1Hand.tif",
+      "sha256": "b3746c7e3ceaefaa65fe923b1faeff9d0605a260e0707cef3a4aedc12fab018b",
+      "event": "India",
+      "label": "India_828067_LabelHand.tif",
+      "label_sha256": "5f32ba153c9fa448b9ebdd8368bfff54b74c724a22ff644aaac1c55ace122237",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2113,
+        "fp": 210,
+        "fn": 4881,
+        "tn": 175916,
+        "labeled": 183120,
+        "assessed": 157078,
+        "unknown_water": 3273
+      },
+      "vh_otsu": {
+        "tp": 5995,
+        "fp": 63090,
+        "fn": 999,
+        "tn": 113036,
+        "labeled": 183120,
+        "assessed": 183120,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 6244,
+        "fp": 62096,
+        "fn": 750,
+        "tn": 114030,
+        "labeled": 183120,
+        "assessed": 181457,
+        "unknown_water": 59
+      },
+      "filtered_dual_otsu": {
+        "tp": 5840,
+        "fp": 41104,
+        "fn": 1154,
+        "tn": 135022,
+        "labeled": 183120,
+        "assessed": 181457,
+        "unknown_water": 59
+      },
+      "watertrace_v2": {
+        "tp": 3987,
+        "fp": 767,
+        "fn": 3007,
+        "tn": 175359,
+        "labeled": 183120,
+        "assessed": 180013,
+        "unknown_water": 619
+      }
+    },
+    {
+      "image": "India_570384_S1Hand.tif",
+      "sha256": "7bc4c1a73f6e6631cd1c9a715a7a8db0790e9442cc5172c04f6832626f6bdd42",
+      "event": "India",
+      "label": "India_570384_LabelHand.tif",
+      "label_sha256": "15345107b9bef08c30951b22fe5240758bfbff1873daf55b6ff7c4ff9c83e96b",
+      "rejection": null,
+      "watertrace": {
+        "tp": 5360,
+        "fp": 686,
+        "fn": 9188,
+        "tn": 226766,
+        "labeled": 242000,
+        "assessed": 210456,
+        "unknown_water": 5848
+      },
+      "vh_otsu": {
+        "tp": 11917,
+        "fp": 45019,
+        "fn": 2631,
+        "tn": 182433,
+        "labeled": 242000,
+        "assessed": 242000,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 11897,
+        "fp": 36507,
+        "fn": 2651,
+        "tn": 190945,
+        "labeled": 242000,
+        "assessed": 239973,
+        "unknown_water": 122
+      },
+      "filtered_dual_otsu": {
+        "tp": 7194,
+        "fp": 2788,
+        "fn": 7354,
+        "tn": 224664,
+        "labeled": 242000,
+        "assessed": 239973,
+        "unknown_water": 122
+      },
+      "watertrace_v2": {
+        "tp": 6609,
+        "fp": 1774,
+        "fn": 7939,
+        "tn": 225678,
+        "labeled": 242000,
+        "assessed": 238081,
+        "unknown_water": 1001
+      }
+    },
+    {
+      "image": "India_44475_S1Hand.tif",
+      "sha256": "8f37aec1f4c623f6e7ba2c5a6f5340016aad1edb07b4a33a3dfaa66fb7588a08",
+      "event": "India",
+      "label": "India_44475_LabelHand.tif",
+      "label_sha256": "6bac2a7734377a8721f38c8abe4c66f267375f88b780dee75fad552bb24e4b85",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 30,
+        "fn": 0,
+        "tn": 260145,
+        "labeled": 260175,
+        "assessed": 232858,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 121356,
+        "fn": 0,
+        "tn": 138819,
+        "labeled": 260175,
+        "assessed": 260175,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 134857,
+        "fn": 0,
+        "tn": 125318,
+        "labeled": 260175,
+        "assessed": 258131,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 103461,
+        "fn": 0,
+        "tn": 156714,
+        "labeled": 260175,
+        "assessed": 258131,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 68,
+        "fn": 0,
+        "tn": 260107,
+        "labeled": 260175,
+        "assessed": 258008,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "India_80221_S1Hand.tif",
+      "sha256": "d460ee319bab15012039331aed63136895ef0a6c0fc21b8cf4b579e806b07a25",
+      "event": "India",
+      "label": "India_80221_LabelHand.tif",
+      "label_sha256": "3f05b6b9ec449b23729d23a8d14770fc8209337178faed7bbb6d98b38ac63dd4",
+      "rejection": null,
+      "watertrace": {
+        "tp": 106066,
+        "fp": 4983,
+        "fn": 8440,
+        "tn": 32304,
+        "labeled": 151793,
+        "assessed": 134465,
+        "unknown_water": 6634
+      },
+      "vh_otsu": {
+        "tp": 111013,
+        "fp": 13940,
+        "fn": 3493,
+        "tn": 23347,
+        "labeled": 151793,
+        "assessed": 151793,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 111415,
+        "fp": 14170,
+        "fn": 3091,
+        "tn": 23117,
+        "labeled": 151793,
+        "assessed": 150940,
+        "unknown_water": 563
+      },
+      "filtered_dual_otsu": {
+        "tp": 108798,
+        "fp": 8220,
+        "fn": 5708,
+        "tn": 29067,
+        "labeled": 151793,
+        "assessed": 150940,
+        "unknown_water": 563
+      },
+      "watertrace_v2": {
+        "tp": 111157,
+        "fp": 14896,
+        "fn": 3349,
+        "tn": 22391,
+        "labeled": 151793,
+        "assessed": 148617,
+        "unknown_water": 2145
+      }
+    },
+    {
+      "image": "India_1018327_S1Hand.tif",
+      "sha256": "d69a706c250dd3dd37ff43eb4969117460abd64d3280bca71fdd9916f4f3d6b1",
+      "event": "India",
+      "label": "India_1018327_LabelHand.tif",
+      "label_sha256": "98290650b74df82e3acc22aaef90bcb4272821b2afb53f05af683f94b5fe1b56",
+      "rejection": null,
+      "watertrace": {
+        "tp": 13846,
+        "fp": 350,
+        "fn": 22803,
+        "tn": 225143,
+        "labeled": 262142,
+        "assessed": 217510,
+        "unknown_water": 15022
+      },
+      "vh_otsu": {
+        "tp": 29274,
+        "fp": 46460,
+        "fn": 7375,
+        "tn": 179033,
+        "labeled": 262142,
+        "assessed": 262135,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 29896,
+        "fp": 42256,
+        "fn": 6753,
+        "tn": 183237,
+        "labeled": 262142,
+        "assessed": 260074,
+        "unknown_water": 176
+      },
+      "filtered_dual_otsu": {
+        "tp": 21201,
+        "fp": 3328,
+        "fn": 15448,
+        "tn": 222165,
+        "labeled": 262142,
+        "assessed": 260074,
+        "unknown_water": 176
+      },
+      "watertrace_v2": {
+        "tp": 20961,
+        "fp": 1902,
+        "fn": 15688,
+        "tn": 223591,
+        "labeled": 262142,
+        "assessed": 256403,
+        "unknown_water": 2406
+      }
+    },
+    {
+      "image": "India_592446_S1Hand.tif",
+      "sha256": "a56299df37160745abd570528ad50d29de2bc5a3e3b4d2369db5ac6359c5f552",
+      "event": "India",
+      "label": "India_592446_LabelHand.tif",
+      "label_sha256": "23cf1fcd9882fac00552bc25ec4202e95d58421eff597c9cf659c4f733c49cd0",
+      "rejection": null,
+      "watertrace": {
+        "tp": 3791,
+        "fp": 821,
+        "fn": 5253,
+        "tn": 214490,
+        "labeled": 224355,
+        "assessed": 205452,
+        "unknown_water": 4119
+      },
+      "vh_otsu": {
+        "tp": 8193,
+        "fp": 48046,
+        "fn": 851,
+        "tn": 167265,
+        "labeled": 224355,
+        "assessed": 224355,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 8299,
+        "fp": 37027,
+        "fn": 745,
+        "tn": 178284,
+        "labeled": 224355,
+        "assessed": 222343,
+        "unknown_water": 56
+      },
+      "filtered_dual_otsu": {
+        "tp": 5708,
+        "fp": 2697,
+        "fn": 3336,
+        "tn": 212614,
+        "labeled": 224355,
+        "assessed": 222343,
+        "unknown_water": 56
+      },
+      "watertrace_v2": {
+        "tp": 6514,
+        "fp": 2596,
+        "fn": 2530,
+        "tn": 212715,
+        "labeled": 224355,
+        "assessed": 220139,
+        "unknown_water": 899
+      }
+    },
+    {
+      "image": "India_772630_S1Hand.tif",
+      "sha256": "277541a0d4bc7167b968964dba85f2b92d7a9c8591bc1a03b7e8b45ff6377dfc",
+      "event": "India",
+      "label": "India_772630_LabelHand.tif",
+      "label_sha256": "0c50650a37be41a29aeeacf5de3fd39109d3dc99e4ef3136e15f19834d8ff21c",
+      "rejection": null,
+      "watertrace": {
+        "tp": 33,
+        "fp": 3206,
+        "fn": 1312,
+        "tn": 150781,
+        "labeled": 155332,
+        "assessed": 113116,
+        "unknown_water": 796
+      },
+      "vh_otsu": {
+        "tp": 1287,
+        "fp": 86286,
+        "fn": 58,
+        "tn": 67701,
+        "labeled": 155332,
+        "assessed": 155332,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1311,
+        "fp": 91364,
+        "fn": 34,
+        "tn": 62623,
+        "labeled": 155332,
+        "assessed": 154167,
+        "unknown_water": 2
+      },
+      "filtered_dual_otsu": {
+        "tp": 1274,
+        "fp": 80666,
+        "fn": 71,
+        "tn": 73321,
+        "labeled": 155332,
+        "assessed": 154167,
+        "unknown_water": 2
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 65,
+        "fn": 1345,
+        "tn": 153922,
+        "labeled": 155332,
+        "assessed": 153720,
+        "unknown_water": 2
+      }
+    },
+    {
+      "image": "India_631692_S1Hand.tif",
+      "sha256": "72587e0fe6fbf840a40d0cf80497f14b183c22b2c1729989e65e0aac6bd4baa9",
+      "event": "India",
+      "label": "India_631692_LabelHand.tif",
+      "label_sha256": "897f9a2e1ea8235de93e0b7309c8187612fa0fa3e857a1819363dc08919b681d",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2,
+        "fp": 7,
+        "fn": 800,
+        "tn": 261335,
+        "labeled": 262144,
+        "assessed": 248119,
+        "unknown_water": 570
+      },
+      "vh_otsu": {
+        "tp": 726,
+        "fp": 113210,
+        "fn": 76,
+        "tn": 148132,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 743,
+        "fp": 128188,
+        "fn": 59,
+        "tn": 133154,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 23
+      },
+      "filtered_dual_otsu": {
+        "tp": 733,
+        "fp": 83720,
+        "fn": 69,
+        "tn": 177622,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 23
+      },
+      "watertrace_v2": {
+        "tp": 128,
+        "fp": 29,
+        "fn": 674,
+        "tn": 261313,
+        "labeled": 262144,
+        "assessed": 259898,
+        "unknown_water": 132
+      }
+    },
+    {
+      "image": "India_399883_S1Hand.tif",
+      "sha256": "3cdb20bbf53e1500de925233db53ab41b49f02116141d2d17aa1b3700551c482",
+      "event": "India",
+      "label": "India_399883_LabelHand.tif",
+      "label_sha256": "2024277074e45016fa82d8300353d8ff1476dfe68eb72d6623b838b1d4dfe973",
+      "rejection": null,
+      "watertrace": {
+        "tp": 109699,
+        "fp": 8705,
+        "fn": 26593,
+        "tn": 117122,
+        "labeled": 262119,
+        "assessed": 223741,
+        "unknown_water": 16199
+      },
+      "vh_otsu": {
+        "tp": 118892,
+        "fp": 24125,
+        "fn": 17400,
+        "tn": 101702,
+        "labeled": 262119,
+        "assessed": 262119,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 120702,
+        "fp": 25426,
+        "fn": 15590,
+        "tn": 100401,
+        "labeled": 262119,
+        "assessed": 260076,
+        "unknown_water": 1192
+      },
+      "filtered_dual_otsu": {
+        "tp": 116121,
+        "fp": 13683,
+        "fn": 20171,
+        "tn": 112144,
+        "labeled": 262119,
+        "assessed": 260076,
+        "unknown_water": 1192
+      },
+      "watertrace_v2": {
+        "tp": 123958,
+        "fp": 28175,
+        "fn": 12334,
+        "tn": 97652,
+        "labeled": 262119,
+        "assessed": 255126,
+        "unknown_water": 3806
+      }
+    },
+    {
+      "image": "Mekong_333434_S1Hand.tif",
+      "sha256": "abed88cdb40aa823a3255ea53fdee7afd8ccabdb3e2045734b89c4756bf3a325",
+      "event": "Mekong",
+      "label": "Mekong_333434_LabelHand.tif",
+      "label_sha256": "1719be41e6a0ac8b224c7d460d7ca1605433b42774d886966929f0c1f02b19c4",
+      "rejection": null,
+      "watertrace": {
+        "tp": 391,
+        "fp": 262,
+        "fn": 2893,
+        "tn": 199587,
+        "labeled": 203133,
+        "assessed": 162197,
+        "unknown_water": 2207
+      },
+      "vh_otsu": {
+        "tp": 2533,
+        "fp": 66966,
+        "fn": 751,
+        "tn": 132883,
+        "labeled": 203133,
+        "assessed": 203133,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2593,
+        "fp": 63441,
+        "fn": 691,
+        "tn": 136408,
+        "labeled": 203133,
+        "assessed": 201665,
+        "unknown_water": 32
+      },
+      "filtered_dual_otsu": {
+        "tp": 2401,
+        "fp": 35688,
+        "fn": 883,
+        "tn": 164161,
+        "labeled": 203133,
+        "assessed": 201665,
+        "unknown_water": 32
+      },
+      "watertrace_v2": {
+        "tp": 618,
+        "fp": 610,
+        "fn": 2666,
+        "tn": 199239,
+        "labeled": 203133,
+        "assessed": 200785,
+        "unknown_water": 411
+      }
+    },
+    {
+      "image": "Mekong_45934_S1Hand.tif",
+      "sha256": "c0030a2e0781b7bc4225d827f753d2f138203db77be404f9d9657dc3d042f6cb",
+      "event": "Mekong",
+      "label": "Mekong_45934_LabelHand.tif",
+      "label_sha256": "febef62270ee0ce2d407ee26a075bfb90240f25efec7425db8554841bf215a77",
+      "rejection": null,
+      "watertrace": {
+        "tp": 15,
+        "fp": 13,
+        "fn": 281,
+        "tn": 261550,
+        "labeled": 261859,
+        "assessed": 244621,
+        "unknown_water": 224
+      },
+      "vh_otsu": {
+        "tp": 287,
+        "fp": 108258,
+        "fn": 9,
+        "tn": 153305,
+        "labeled": 261859,
+        "assessed": 261859,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 293,
+        "fp": 111583,
+        "fn": 3,
+        "tn": 149980,
+        "labeled": 261859,
+        "assessed": 259815,
+        "unknown_water": 1
+      },
+      "filtered_dual_otsu": {
+        "tp": 227,
+        "fp": 60727,
+        "fn": 69,
+        "tn": 200836,
+        "labeled": 261859,
+        "assessed": 259815,
+        "unknown_water": 1
+      },
+      "watertrace_v2": {
+        "tp": 33,
+        "fp": 26,
+        "fn": 263,
+        "tn": 261537,
+        "labeled": 261859,
+        "assessed": 259754,
+        "unknown_water": 16
+      }
+    },
+    {
+      "image": "Mekong_1443339_S1Hand.tif",
+      "sha256": "cee6ea28c9f700f7d04b16f036fe504e0e836eab9f1b00420fe332366c985ab3",
+      "event": "Mekong",
+      "label": "Mekong_1443339_LabelHand.tif",
+      "label_sha256": "e306812aaf1587c46f9b2a0c63e4af4fe46ac9fd46a9e6286dd41d70f824454e",
+      "rejection": null,
+      "watertrace": {
+        "tp": 137303,
+        "fp": 123,
+        "fn": 55480,
+        "tn": 69229,
+        "labeled": 262135,
+        "assessed": 227735,
+        "unknown_water": 31938
+      },
+      "vh_otsu": {
+        "tp": 149761,
+        "fp": 587,
+        "fn": 43022,
+        "tn": 68765,
+        "labeled": 262135,
+        "assessed": 262135,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 149921,
+        "fp": 493,
+        "fn": 42862,
+        "tn": 68859,
+        "labeled": 262135,
+        "assessed": 260091,
+        "unknown_water": 1306
+      },
+      "filtered_dual_otsu": {
+        "tp": 146948,
+        "fp": 285,
+        "fn": 45835,
+        "tn": 69067,
+        "labeled": 262135,
+        "assessed": 260091,
+        "unknown_water": 1306
+      },
+      "watertrace_v2": {
+        "tp": 179020,
+        "fp": 4907,
+        "fn": 13763,
+        "tn": 64445,
+        "labeled": 262135,
+        "assessed": 253332,
+        "unknown_water": 5275
+      }
+    },
+    {
+      "image": "Mekong_382276_S1Hand.tif",
+      "sha256": "a0a63fe99584a50541d1baab2745803133aff5a8b33992bf25cd1d75711aa3cb",
+      "event": "Mekong",
+      "label": "Mekong_382276_LabelHand.tif",
+      "label_sha256": "9ff60aa49161aec241227fd6e9fed2c89a6f22ec839ef9dbf76268d399996631",
+      "rejection": null,
+      "watertrace": {
+        "tp": 7576,
+        "fp": 27,
+        "fn": 2232,
+        "tn": 252276,
+        "labeled": 262111,
+        "assessed": 256619,
+        "unknown_water": 2083
+      },
+      "vh_otsu": {
+        "tp": 8691,
+        "fp": 1028,
+        "fn": 1117,
+        "tn": 251275,
+        "labeled": 262111,
+        "assessed": 262111,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 8617,
+        "fp": 242,
+        "fn": 1191,
+        "tn": 252061,
+        "labeled": 262111,
+        "assessed": 260067,
+        "unknown_water": 260
+      },
+      "filtered_dual_otsu": {
+        "tp": 8408,
+        "fp": 97,
+        "fn": 1400,
+        "tn": 252206,
+        "labeled": 262111,
+        "assessed": 260067,
+        "unknown_water": 260
+      },
+      "watertrace_v2": {
+        "tp": 9294,
+        "fp": 497,
+        "fn": 514,
+        "tn": 251806,
+        "labeled": 262111,
+        "assessed": 259802,
+        "unknown_water": 375
+      }
+    },
+    {
+      "image": "Mekong_254910_S1Hand.tif",
+      "sha256": "143aed56655704da0f27412dccf63cafc78f95719995f405b9021c14dea0bf26",
+      "event": "Mekong",
+      "label": "Mekong_254910_LabelHand.tif",
+      "label_sha256": "6bc5cf165f540b5a0c437a30c75e5ec3b561980d9ddb94ee135a97cb491db8f2",
+      "rejection": null,
+      "watertrace": {
+        "tp": 16,
+        "fp": 5133,
+        "fn": 119,
+        "tn": 200227,
+        "labeled": 205495,
+        "assessed": 175015,
+        "unknown_water": 109
+      },
+      "vh_otsu": {
+        "tp": 115,
+        "fp": 41437,
+        "fn": 20,
+        "tn": 163923,
+        "labeled": 205495,
+        "assessed": 205495,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 111,
+        "fp": 23610,
+        "fn": 24,
+        "tn": 181750,
+        "labeled": 205495,
+        "assessed": 203985,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 100,
+        "fp": 13993,
+        "fn": 35,
+        "tn": 191367,
+        "labeled": 205495,
+        "assessed": 203985,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 53,
+        "fp": 7430,
+        "fn": 82,
+        "tn": 197930,
+        "labeled": 205495,
+        "assessed": 202161,
+        "unknown_water": 22
+      }
+    },
+    {
+      "image": "Mekong_424793_S1Hand.tif",
+      "sha256": "a75c863aba464e9e6a39e5a72a602d3afc079e95a798eedf4c061b23be87a435",
+      "event": "Mekong",
+      "label": "Mekong_424793_LabelHand.tif",
+      "label_sha256": "b0dbcf26ae252bf3b08bee0c21e1e5db1ddaa24e930ce1fa4962cb57970178ef",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1667,
+        "fp": 262,
+        "fn": 2336,
+        "tn": 254222,
+        "labeled": 258487,
+        "assessed": 222107,
+        "unknown_water": 2097
+      },
+      "vh_otsu": {
+        "tp": 3917,
+        "fp": 96405,
+        "fn": 86,
+        "tn": 158079,
+        "labeled": 258487,
+        "assessed": 258487,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 3911,
+        "fp": 87731,
+        "fn": 92,
+        "tn": 166753,
+        "labeled": 258487,
+        "assessed": 256512,
+        "unknown_water": 46
+      },
+      "filtered_dual_otsu": {
+        "tp": 3825,
+        "fp": 50721,
+        "fn": 178,
+        "tn": 203763,
+        "labeled": 258487,
+        "assessed": 256512,
+        "unknown_water": 46
+      },
+      "watertrace_v2": {
+        "tp": 2585,
+        "fp": 1523,
+        "fn": 1418,
+        "tn": 252961,
+        "labeled": 258487,
+        "assessed": 255237,
+        "unknown_water": 343
+      }
+    },
+    {
+      "image": "Nigeria_417184_S1Hand.tif",
+      "sha256": "99b58fdcad3b27e09a0bb672246cf59f58e1c7e211d290e45485c5321995d7dc",
+      "event": "Nigeria",
+      "label": "Nigeria_417184_LabelHand.tif",
+      "label_sha256": "f0d0acbdd9483dfa0873dc6baf577e9f97b4e07f12c6d5de5088ec675976e6a4",
+      "rejection": null,
+      "watertrace": {
+        "tp": 830,
+        "fp": 1071,
+        "fn": 554,
+        "tn": 56614,
+        "labeled": 59069,
+        "assessed": 42835,
+        "unknown_water": 433
+      },
+      "vh_otsu": {
+        "tp": 1003,
+        "fp": 4195,
+        "fn": 381,
+        "tn": 53490,
+        "labeled": 59069,
+        "assessed": 50135,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1141,
+        "fp": 4022,
+        "fn": 243,
+        "tn": 53663,
+        "labeled": 59069,
+        "assessed": 49399,
+        "unknown_water": 7
+      },
+      "filtered_dual_otsu": {
+        "tp": 964,
+        "fp": 1749,
+        "fn": 420,
+        "tn": 55936,
+        "labeled": 59069,
+        "assessed": 49399,
+        "unknown_water": 7
+      },
+      "watertrace_v2": {
+        "tp": 1223,
+        "fp": 3911,
+        "fn": 161,
+        "tn": 53774,
+        "labeled": 59069,
+        "assessed": 48497,
+        "unknown_water": 99
+      }
+    },
+    {
+      "image": "Nigeria_225131_S1Hand.tif",
+      "sha256": "6d8f6e99ef4a43c090384c662aeecae669faebbdd440465d38692eea3de50d1e",
+      "event": "Nigeria",
+      "label": "Nigeria_225131_LabelHand.tif",
+      "label_sha256": "872b6b4373286b9b9d31e80bd9c607f93e983b1bbb6cff78fdcf18a162433c95",
+      "rejection": null,
+      "watertrace": {
+        "tp": 43,
+        "fp": 80,
+        "fn": 1088,
+        "tn": 240044,
+        "labeled": 241255,
+        "assessed": 177009,
+        "unknown_water": 770
+      },
+      "vh_otsu": {
+        "tp": 929,
+        "fp": 101003,
+        "fn": 202,
+        "tn": 139121,
+        "labeled": 241255,
+        "assessed": 241255,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 956,
+        "fp": 103907,
+        "fn": 175,
+        "tn": 136217,
+        "labeled": 241255,
+        "assessed": 239242,
+        "unknown_water": 18
+      },
+      "filtered_dual_otsu": {
+        "tp": 805,
+        "fp": 53825,
+        "fn": 326,
+        "tn": 186299,
+        "labeled": 241255,
+        "assessed": 239242,
+        "unknown_water": 18
+      },
+      "watertrace_v2": {
+        "tp": 75,
+        "fp": 4,
+        "fn": 1056,
+        "tn": 240120,
+        "labeled": 241255,
+        "assessed": 239134,
+        "unknown_water": 91
+      }
+    },
+    {
+      "image": "Nigeria_812045_S1Hand.tif",
+      "sha256": "60721c48b1bc862abdb9e6b0ee93d67590fb058f4581e43f615569b22beff4e0",
+      "event": "Nigeria",
+      "label": "Nigeria_812045_LabelHand.tif",
+      "label_sha256": "77386f8586a6a825430b11d74619fd39391f2c5d3fc2fc93d829bc15f4933308",
+      "rejection": null,
+      "watertrace": {
+        "tp": 77699,
+        "fp": 1350,
+        "fn": 42419,
+        "tn": 115666,
+        "labeled": 237134,
+        "assessed": 198914,
+        "unknown_water": 31435
+      },
+      "vh_otsu": {
+        "tp": 91380,
+        "fp": 2971,
+        "fn": 28738,
+        "tn": 114045,
+        "labeled": 237134,
+        "assessed": 236584,
+        "unknown_water": 535
+      },
+      "filtered_vh_otsu": {
+        "tp": 95207,
+        "fp": 2511,
+        "fn": 24911,
+        "tn": 114505,
+        "labeled": 237134,
+        "assessed": 233957,
+        "unknown_water": 1848
+      },
+      "filtered_dual_otsu": {
+        "tp": 89523,
+        "fp": 1785,
+        "fn": 30595,
+        "tn": 115231,
+        "labeled": 237134,
+        "assessed": 233957,
+        "unknown_water": 1848
+      },
+      "watertrace_v2": {
+        "tp": 114312,
+        "fp": 5256,
+        "fn": 5806,
+        "tn": 111760,
+        "labeled": 237134,
+        "assessed": 231006,
+        "unknown_water": 3501
+      }
+    },
+    {
+      "image": "Nigeria_22088_S1Hand.tif",
+      "sha256": "7674eafc5f76181b40561bb870eabd07b7904384dc7e193158c52584b745db4f",
+      "event": "Nigeria",
+      "label": "Nigeria_22088_LabelHand.tif",
+      "label_sha256": "464255f3f16e174990246f7fb563190271aa0c4f577f16963de752af7ba07034",
+      "rejection": null,
+      "watertrace": {
+        "tp": 70,
+        "fp": 540,
+        "fn": 559,
+        "tn": 221477,
+        "labeled": 222646,
+        "assessed": 78728,
+        "unknown_water": 557
+      },
+      "vh_otsu": {
+        "tp": 155,
+        "fp": 79783,
+        "fn": 474,
+        "tn": 142234,
+        "labeled": 222646,
+        "assessed": 209501,
+        "unknown_water": 459
+      },
+      "filtered_vh_otsu": {
+        "tp": 149,
+        "fp": 85888,
+        "fn": 480,
+        "tn": 136129,
+        "labeled": 222646,
+        "assessed": 207547,
+        "unknown_water": 469
+      },
+      "filtered_dual_otsu": {
+        "tp": 134,
+        "fp": 51281,
+        "fn": 495,
+        "tn": 170736,
+        "labeled": 222646,
+        "assessed": 207547,
+        "unknown_water": 469
+      },
+      "watertrace_v2": {
+        "tp": 85,
+        "fp": 15,
+        "fn": 544,
+        "tn": 222002,
+        "labeled": 222646,
+        "assessed": 207476,
+        "unknown_water": 493
+      }
+    },
+    {
+      "image": "Pakistan_849790_S1Hand.tif",
+      "sha256": "ff1f7b9afce78918808ced5d648d4df28a2047a05f934f649e728bad38533007",
+      "event": "Pakistan",
+      "label": "Pakistan_849790_LabelHand.tif",
+      "label_sha256": "669bcd99f5cedcf37db82c7eff7dc0c20036588eb1462321cf8fecf727945586",
+      "rejection": null,
+      "watertrace": {
+        "tp": 29346,
+        "fp": 887,
+        "fn": 142562,
+        "tn": 84444,
+        "labeled": 257239,
+        "assessed": 158788,
+        "unknown_water": 73007
+      },
+      "vh_otsu": {
+        "tp": 71191,
+        "fp": 13908,
+        "fn": 100717,
+        "tn": 71423,
+        "labeled": 257239,
+        "assessed": 257239,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 73940,
+        "fp": 13785,
+        "fn": 97968,
+        "tn": 71546,
+        "labeled": 257239,
+        "assessed": 255249,
+        "unknown_water": 1532
+      },
+      "filtered_dual_otsu": {
+        "tp": 51811,
+        "fp": 4978,
+        "fn": 120097,
+        "tn": 80353,
+        "labeled": 257239,
+        "assessed": 255249,
+        "unknown_water": 1532
+      },
+      "watertrace_v2": {
+        "tp": 23557,
+        "fp": 1484,
+        "fn": 148351,
+        "tn": 83847,
+        "labeled": 257239,
+        "assessed": 245821,
+        "unknown_water": 9540
+      }
+    },
+    {
+      "image": "Pakistan_664885_S1Hand.tif",
+      "sha256": "e5c39467d3f1672fa280077d4a8157d1df6cc41b1d91e0fafee457e2858e310f",
+      "event": "Pakistan",
+      "label": "Pakistan_664885_LabelHand.tif",
+      "label_sha256": "1aa975e13dac53e1f6c5116fed47090604f0158dda85e75d8afda5b3e4262e99",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2126,
+        "fp": 5149,
+        "fn": 257,
+        "tn": 65478,
+        "labeled": 73010,
+        "assessed": 36184,
+        "unknown_water": 218
+      },
+      "vh_otsu": {
+        "tp": 2241,
+        "fp": 20276,
+        "fn": 142,
+        "tn": 50351,
+        "labeled": 73010,
+        "assessed": 73010,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2303,
+        "fp": 21843,
+        "fn": 80,
+        "tn": 48784,
+        "labeled": 73010,
+        "assessed": 72549,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 2222,
+        "fp": 10225,
+        "fn": 161,
+        "tn": 60402,
+        "labeled": 73010,
+        "assessed": 72549,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 2023,
+        "fp": 3233,
+        "fn": 360,
+        "tn": 67394,
+        "labeled": 73010,
+        "assessed": 71930,
+        "unknown_water": 194
+      }
+    },
+    {
+      "image": "Pakistan_694942_S1Hand.tif",
+      "sha256": "f613d5439c98554b004bf351b7b6550a89f4275835e7bce7671b35b04efa32c2",
+      "event": "Pakistan",
+      "label": "Pakistan_694942_LabelHand.tif",
+      "label_sha256": "095b3e78ea2bed54ed45f453344afd9067fec33fc96b9e3ce8f9d144a4301323",
+      "rejection": null,
+      "watertrace": {
+        "tp": 13910,
+        "fp": 13545,
+        "fn": 4571,
+        "tn": 159418,
+        "labeled": 191444,
+        "assessed": 112715,
+        "unknown_water": 4073
+      },
+      "vh_otsu": {
+        "tp": 15895,
+        "fp": 42899,
+        "fn": 2586,
+        "tn": 130064,
+        "labeled": 191444,
+        "assessed": 191444,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 16514,
+        "fp": 43766,
+        "fn": 1967,
+        "tn": 129197,
+        "labeled": 191444,
+        "assessed": 189871,
+        "unknown_water": 180
+      },
+      "filtered_dual_otsu": {
+        "tp": 16130,
+        "fp": 26744,
+        "fn": 2351,
+        "tn": 146219,
+        "labeled": 191444,
+        "assessed": 189871,
+        "unknown_water": 180
+      },
+      "watertrace_v2": {
+        "tp": 14986,
+        "fp": 613,
+        "fn": 3495,
+        "tn": 172350,
+        "labeled": 191444,
+        "assessed": 187367,
+        "unknown_water": 1202
+      }
+    },
+    {
+      "image": "Pakistan_70625_S1Hand.tif",
+      "sha256": "34d44eba0a84c57ce202905a55998d5172432eeb72106f3c469edb6c660648f6",
+      "event": "Pakistan",
+      "label": "Pakistan_70625_LabelHand.tif",
+      "label_sha256": "ffccb829cb5d0315e83dc6953ace2f72a7900eac6b49a5613348007651cd8199",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2252,
+        "fp": 34847,
+        "fn": 2415,
+        "tn": 222630,
+        "labeled": 262144,
+        "assessed": 157590,
+        "unknown_water": 2174
+      },
+      "vh_otsu": {
+        "tp": 3412,
+        "fp": 73541,
+        "fn": 1255,
+        "tn": 183936,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 3625,
+        "fp": 73633,
+        "fn": 1042,
+        "tn": 183844,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 45
+      },
+      "filtered_dual_otsu": {
+        "tp": 3178,
+        "fp": 49506,
+        "fn": 1489,
+        "tn": 207971,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 45
+      },
+      "watertrace_v2": {
+        "tp": 981,
+        "fp": 16656,
+        "fn": 3686,
+        "tn": 240821,
+        "labeled": 262144,
+        "assessed": 250252,
+        "unknown_water": 837
+      }
+    },
+    {
+      "image": "Pakistan_528249_S1Hand.tif",
+      "sha256": "b12a55ded38df04c960d9c2f6256eef5ae40c7e46360624a85041f21f7068ede",
+      "event": "Pakistan",
+      "label": "Pakistan_528249_LabelHand.tif",
+      "label_sha256": "f1517de67af03fe9997448a04a16bd6e7f129707ba0e05b383216eecf3c09292",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 574,
+        "fn": 0,
+        "tn": 76408,
+        "labeled": 76982,
+        "assessed": 55173,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 11933,
+        "fn": 0,
+        "tn": 65049,
+        "labeled": 76982,
+        "assessed": 76982,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 8773,
+        "fn": 0,
+        "tn": 68209,
+        "labeled": 76982,
+        "assessed": 76636,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 5983,
+        "fn": 0,
+        "tn": 70999,
+        "labeled": 76982,
+        "assessed": 76636,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 976,
+        "fn": 0,
+        "tn": 76006,
+        "labeled": 76982,
+        "assessed": 75307,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Pakistan_167553_S1Hand.tif",
+      "sha256": "412d8b25b478d7e34e70394ba2ceebfdb983575b0d10179702d936e50d993dd7",
+      "event": "Pakistan",
+      "label": "Pakistan_167553_LabelHand.tif",
+      "label_sha256": "7284487345eded3bdafa305ce08a9ca15106131f89cd1c7f2633f245c845bed6",
+      "rejection": null,
+      "watertrace": {
+        "tp": 314,
+        "fp": 41873,
+        "fn": 1144,
+        "tn": 203774,
+        "labeled": 247105,
+        "assessed": 128688,
+        "unknown_water": 959
+      },
+      "vh_otsu": {
+        "tp": 988,
+        "fp": 107025,
+        "fn": 470,
+        "tn": 138622,
+        "labeled": 247105,
+        "assessed": 247105,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1026,
+        "fp": 107761,
+        "fn": 432,
+        "tn": 137886,
+        "labeled": 247105,
+        "assessed": 245277,
+        "unknown_water": 8
+      },
+      "filtered_dual_otsu": {
+        "tp": 840,
+        "fp": 93059,
+        "fn": 618,
+        "tn": 152588,
+        "labeled": 247105,
+        "assessed": 245277,
+        "unknown_water": 8
+      },
+      "watertrace_v2": {
+        "tp": 75,
+        "fp": 382,
+        "fn": 1383,
+        "tn": 245265,
+        "labeled": 247105,
+        "assessed": 244441,
+        "unknown_water": 97
+      }
+    },
+    {
+      "image": "Paraguay_913449_S1Hand.tif",
+      "sha256": "d574270d0876e440adfac65762f76a32e67ddcb2508b381480e806e81df3833b",
+      "event": "Paraguay",
+      "label": "Paraguay_913449_LabelHand.tif",
+      "label_sha256": "7292d7566b46869ea95132a2b0d623f9f47c5de3144f1158b7e46191f90efeb9",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1934,
+        "fp": 1531,
+        "fn": 3583,
+        "tn": 255096,
+        "labeled": 262144,
+        "assessed": 136905,
+        "unknown_water": 2861
+      },
+      "vh_otsu": {
+        "tp": 4530,
+        "fp": 95104,
+        "fn": 987,
+        "tn": 161523,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 4606,
+        "fp": 86876,
+        "fn": 911,
+        "tn": 169751,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 10
+      },
+      "filtered_dual_otsu": {
+        "tp": 4181,
+        "fp": 59144,
+        "fn": 1336,
+        "tn": 197483,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 10
+      },
+      "watertrace_v2": {
+        "tp": 3462,
+        "fp": 1974,
+        "fn": 2055,
+        "tn": 254653,
+        "labeled": 262144,
+        "assessed": 258412,
+        "unknown_water": 603
+      }
+    },
+    {
+      "image": "Paraguay_280900_S1Hand.tif",
+      "sha256": "4b9ab4f422fe42a420943c0e5ac408adbdfe33d931ac1a2ec956bb594eb5b784",
+      "event": "Paraguay",
+      "label": "Paraguay_280900_LabelHand.tif",
+      "label_sha256": "f74f42299a0b360e6ea4474417efc6e740ee6611d3a159f4410a9df993a095ce",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2522,
+        "fp": 3804,
+        "fn": 4063,
+        "tn": 251753,
+        "labeled": 262142,
+        "assessed": 170451,
+        "unknown_water": 3071
+      },
+      "vh_otsu": {
+        "tp": 5374,
+        "fp": 86438,
+        "fn": 1211,
+        "tn": 169119,
+        "labeled": 262142,
+        "assessed": 262142,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 5321,
+        "fp": 77119,
+        "fn": 1264,
+        "tn": 178438,
+        "labeled": 262142,
+        "assessed": 260098,
+        "unknown_water": 14
+      },
+      "filtered_dual_otsu": {
+        "tp": 4719,
+        "fp": 47381,
+        "fn": 1866,
+        "tn": 208176,
+        "labeled": 262142,
+        "assessed": 260098,
+        "unknown_water": 14
+      },
+      "watertrace_v2": {
+        "tp": 4362,
+        "fp": 557,
+        "fn": 2223,
+        "tn": 255000,
+        "labeled": 262142,
+        "assessed": 258985,
+        "unknown_water": 466
+      }
+    },
+    {
+      "image": "Paraguay_790830_S1Hand.tif",
+      "sha256": "ded24ef657d3fad062f38a2d4c22f8beb0fb88ad469c8341716e5805cceb0938",
+      "event": "Paraguay",
+      "label": "Paraguay_790830_LabelHand.tif",
+      "label_sha256": "256861e8f5e55203471d81b6dcdfe70c2ec9a915dc52eb3805fdd540f950a435",
+      "rejection": null,
+      "watertrace": {
+        "tp": 28664,
+        "fp": 49,
+        "fn": 3283,
+        "tn": 229203,
+        "labeled": 261199,
+        "assessed": 254460,
+        "unknown_water": 2260
+      },
+      "vh_otsu": {
+        "tp": 30133,
+        "fp": 1169,
+        "fn": 1814,
+        "tn": 228083,
+        "labeled": 261199,
+        "assessed": 261199,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 29895,
+        "fp": 683,
+        "fn": 2052,
+        "tn": 228569,
+        "labeled": 261199,
+        "assessed": 259209,
+        "unknown_water": 307
+      },
+      "filtered_dual_otsu": {
+        "tp": 29521,
+        "fp": 128,
+        "fn": 2426,
+        "tn": 229124,
+        "labeled": 261199,
+        "assessed": 259209,
+        "unknown_water": 307
+      },
+      "watertrace_v2": {
+        "tp": 30769,
+        "fp": 1708,
+        "fn": 1178,
+        "tn": 227544,
+        "labeled": 261199,
+        "assessed": 258198,
+        "unknown_water": 463
+      }
+    },
+    {
+      "image": "Paraguay_232281_S1Hand.tif",
+      "sha256": "285b324cfb02da2b5b707d1fe5ff8c4c870e2c3b3f17b49ebdbbe50fcf48bf32",
+      "event": "Paraguay",
+      "label": "Paraguay_232281_LabelHand.tif",
+      "label_sha256": "ce0d15ffd97158c4340641268b31f7e73687c81ec3e2184c0a7d6881fd7e2f06",
+      "rejection": null,
+      "watertrace": {
+        "tp": 152,
+        "fp": 48,
+        "fn": 29325,
+        "tn": 232619,
+        "labeled": 262144,
+        "assessed": 131531,
+        "unknown_water": 28726
+      },
+      "vh_otsu": {
+        "tp": 25180,
+        "fp": 37627,
+        "fn": 4297,
+        "tn": 195040,
+        "labeled": 262144,
+        "assessed": 261391,
+        "unknown_water": 73
+      },
+      "filtered_vh_otsu": {
+        "tp": 26259,
+        "fp": 35071,
+        "fn": 3218,
+        "tn": 197596,
+        "labeled": 262144,
+        "assessed": 258083,
+        "unknown_water": 615
+      },
+      "filtered_dual_otsu": {
+        "tp": 11580,
+        "fp": 10219,
+        "fn": 17897,
+        "tn": 222448,
+        "labeled": 262144,
+        "assessed": 258083,
+        "unknown_water": 615
+      },
+      "watertrace_v2": {
+        "tp": 20200,
+        "fp": 11613,
+        "fn": 9277,
+        "tn": 221054,
+        "labeled": 262144,
+        "assessed": 253580,
+        "unknown_water": 1601
+      }
+    },
+    {
+      "image": "Paraguay_271769_S1Hand.tif",
+      "sha256": "a8d1f64cc7d9f07e7c6250907c8061c9a4ca1f6a7e603e8fd4d6325eabb7dc84",
+      "event": "Paraguay",
+      "label": "Paraguay_271769_LabelHand.tif",
+      "label_sha256": "c14f99ad696048e5aec9dcec37d106061d1ee189e56c730cbfee02ba172d6932",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1302,
+        "fp": 63360,
+        "fn": 1311,
+        "tn": 196171,
+        "labeled": 262144,
+        "assessed": 167491,
+        "unknown_water": 1081
+      },
+      "vh_otsu": {
+        "tp": 1781,
+        "fp": 97422,
+        "fn": 832,
+        "tn": 162109,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1834,
+        "fp": 100495,
+        "fn": 779,
+        "tn": 159036,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 35
+      },
+      "filtered_dual_otsu": {
+        "tp": 1737,
+        "fp": 93362,
+        "fn": 876,
+        "tn": 166169,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 35
+      },
+      "watertrace_v2": {
+        "tp": 1866,
+        "fp": 6606,
+        "fn": 747,
+        "tn": 252925,
+        "labeled": 262144,
+        "assessed": 257859,
+        "unknown_water": 226
+      }
+    },
+    {
+      "image": "Paraguay_40936_S1Hand.tif",
+      "sha256": "59056f7dfe3a19baa65b6eaf1479eab473ca60f614ae8bafe1df05d09d6bbfd2",
+      "event": "Paraguay",
+      "label": "Paraguay_40936_LabelHand.tif",
+      "label_sha256": "249fb6d4e057c9c6dd22e9c20a120fd67d154d954a439cbeaa90061addec73a3",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 14905,
+        "fn": 0,
+        "tn": 200426,
+        "labeled": 215331,
+        "assessed": 96668,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 77144,
+        "fn": 0,
+        "tn": 138187,
+        "labeled": 215331,
+        "assessed": 215331,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 75054,
+        "fn": 0,
+        "tn": 140277,
+        "labeled": 215331,
+        "assessed": 213526,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 62087,
+        "fn": 0,
+        "tn": 153244,
+        "labeled": 215331,
+        "assessed": 213526,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 106,
+        "fn": 0,
+        "tn": 215225,
+        "labeled": 215331,
+        "assessed": 213199,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Paraguay_1029191_S1Hand.tif",
+      "sha256": "24ea91212c1b8229e7be1d013d283963232f961d910bd9adcf0df4bab35af5eb",
+      "event": "Paraguay",
+      "label": "Paraguay_1029191_LabelHand.tif",
+      "label_sha256": "4186a68dae7bee570685f0c4879441ae5a9af6977e1097f215a685a098dd3cf5",
+      "rejection": null,
+      "watertrace": {
+        "tp": 44012,
+        "fp": 313,
+        "fn": 6324,
+        "tn": 203288,
+        "labeled": 253937,
+        "assessed": 244353,
+        "unknown_water": 4329
+      },
+      "vh_otsu": {
+        "tp": 46658,
+        "fp": 1627,
+        "fn": 3678,
+        "tn": 201974,
+        "labeled": 253937,
+        "assessed": 253937,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 46353,
+        "fp": 1022,
+        "fn": 3983,
+        "tn": 202579,
+        "labeled": 253937,
+        "assessed": 251893,
+        "unknown_water": 451
+      },
+      "filtered_dual_otsu": {
+        "tp": 45568,
+        "fp": 593,
+        "fn": 4768,
+        "tn": 203008,
+        "labeled": 253937,
+        "assessed": 251893,
+        "unknown_water": 451
+      },
+      "watertrace_v2": {
+        "tp": 48678,
+        "fp": 4079,
+        "fn": 1658,
+        "tn": 199522,
+        "labeled": 253937,
+        "assessed": 249725,
+        "unknown_water": 799
+      }
+    },
+    {
+      "image": "Paraguay_59731_S1Hand.tif",
+      "sha256": "a724267ba9655b00f593852b31d5887234297884cd3bd097ff878aa41767001a",
+      "event": "Paraguay",
+      "label": "Paraguay_59731_LabelHand.tif",
+      "label_sha256": "1f925e6c6582254f7fbf8a70c0af3b999a25049643501799b676122d783ded18",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2486,
+        "fp": 972,
+        "fn": 284,
+        "tn": 251914,
+        "labeled": 255656,
+        "assessed": 197947,
+        "unknown_water": 267
+      },
+      "vh_otsu": {
+        "tp": 2748,
+        "fp": 77791,
+        "fn": 22,
+        "tn": 175095,
+        "labeled": 255656,
+        "assessed": 255656,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2674,
+        "fp": 74216,
+        "fn": 96,
+        "tn": 178670,
+        "labeled": 255656,
+        "assessed": 253612,
+        "unknown_water": 83
+      },
+      "filtered_dual_otsu": {
+        "tp": 2663,
+        "fp": 33155,
+        "fn": 107,
+        "tn": 219731,
+        "labeled": 255656,
+        "assessed": 253612,
+        "unknown_water": 83
+      },
+      "watertrace_v2": {
+        "tp": 2631,
+        "fp": 1373,
+        "fn": 139,
+        "tn": 251513,
+        "labeled": 255656,
+        "assessed": 253238,
+        "unknown_water": 110
+      }
+    },
+    {
+      "image": "Paraguay_683296_S1Hand.tif",
+      "sha256": "46c517219a6ecd97ad5becbec3d583e78c0a8876fd14a22e58d5051244b4b2f6",
+      "event": "Paraguay",
+      "label": "Paraguay_683296_LabelHand.tif",
+      "label_sha256": "801856a8b87b294b53e7fd12d705f0f369b318f42dba46046f6b714c00eb1b08",
+      "rejection": null,
+      "watertrace": {
+        "tp": 5190,
+        "fp": 35,
+        "fn": 2219,
+        "tn": 252134,
+        "labeled": 259578,
+        "assessed": 252596,
+        "unknown_water": 761
+      },
+      "vh_otsu": {
+        "tp": 6564,
+        "fp": 72464,
+        "fn": 845,
+        "tn": 179705,
+        "labeled": 259578,
+        "assessed": 259578,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 5587,
+        "fp": 475,
+        "fn": 1822,
+        "tn": 251694,
+        "labeled": 259578,
+        "assessed": 257534,
+        "unknown_water": 54
+      },
+      "filtered_dual_otsu": {
+        "tp": 5339,
+        "fp": 94,
+        "fn": 2070,
+        "tn": 252075,
+        "labeled": 259578,
+        "assessed": 257534,
+        "unknown_water": 54
+      },
+      "watertrace_v2": {
+        "tp": 5589,
+        "fp": 661,
+        "fn": 1820,
+        "tn": 251508,
+        "labeled": 259578,
+        "assessed": 257118,
+        "unknown_water": 160
+      }
+    },
+    {
+      "image": "Paraguay_34417_S1Hand.tif",
+      "sha256": "1e495c046f50b200a40839161ea97aedcc59344a0e2e1a285c33f37b3e0b7e5a",
+      "event": "Paraguay",
+      "label": "Paraguay_34417_LabelHand.tif",
+      "label_sha256": "11cef03399b25373abbc5c6354dde920dcd3511eb276967944b557eaff63c0bf",
+      "rejection": "Too few valid calibrated radar pixels; check units and NoData.",
+      "watertrace": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 50026,
+        "tn": 0,
+        "labeled": 50026,
+        "assessed": 0,
+        "unknown_water": 50026
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 50026,
+        "tn": 0,
+        "labeled": 50026,
+        "assessed": 0,
+        "unknown_water": 50026
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 50026,
+        "tn": 0,
+        "labeled": 50026,
+        "assessed": 0,
+        "unknown_water": 50026
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 50026,
+        "tn": 0,
+        "labeled": 50026,
+        "assessed": 0,
+        "unknown_water": 50026
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 50026,
+        "tn": 0,
+        "labeled": 50026,
+        "assessed": 0,
+        "unknown_water": 50026
+      }
+    },
+    {
+      "image": "Paraguay_868895_S1Hand.tif",
+      "sha256": "6dee78da18dc8b35a706160fe08eb7a937ef66562809978bcbe32ee4bf604327",
+      "event": "Paraguay",
+      "label": "Paraguay_868895_LabelHand.tif",
+      "label_sha256": "c4da12e7aa9eb2a42f3594c9744f63322b2ea6cdb0ce17963bfb114452e5d3c1",
+      "rejection": null,
+      "watertrace": {
+        "tp": 4957,
+        "fp": 2095,
+        "fn": 10830,
+        "tn": 157583,
+        "labeled": 175465,
+        "assessed": 143375,
+        "unknown_water": 8826
+      },
+      "vh_otsu": {
+        "tp": 12033,
+        "fp": 16300,
+        "fn": 3754,
+        "tn": 143378,
+        "labeled": 175465,
+        "assessed": 175465,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 11422,
+        "fp": 9732,
+        "fn": 4365,
+        "tn": 149946,
+        "labeled": 175465,
+        "assessed": 174234,
+        "unknown_water": 67
+      },
+      "filtered_dual_otsu": {
+        "tp": 6160,
+        "fp": 2701,
+        "fn": 9627,
+        "tn": 156977,
+        "labeled": 175465,
+        "assessed": 174234,
+        "unknown_water": 67
+      },
+      "watertrace_v2": {
+        "tp": 7504,
+        "fp": 3681,
+        "fn": 8283,
+        "tn": 155997,
+        "labeled": 175465,
+        "assessed": 171349,
+        "unknown_water": 1679
+      }
+    },
+    {
+      "image": "Paraguay_511199_S1Hand.tif",
+      "sha256": "543da10448e1f212f9303e47617afd985deb16adb523a235d6473a0b06b34c4c",
+      "event": "Paraguay",
+      "label": "Paraguay_511199_LabelHand.tif",
+      "label_sha256": "2ed431be505531a2147a4237d9d927ad89690b1a59e2b2d20d0b47ae70f2b0a8",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2596,
+        "fp": 278,
+        "fn": 8948,
+        "tn": 250322,
+        "labeled": 262144,
+        "assessed": 180753,
+        "unknown_water": 7774
+      },
+      "vh_otsu": {
+        "tp": 10183,
+        "fp": 84007,
+        "fn": 1361,
+        "tn": 166593,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 10041,
+        "fp": 75307,
+        "fn": 1503,
+        "tn": 175293,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 73
+      },
+      "filtered_dual_otsu": {
+        "tp": 8903,
+        "fp": 35732,
+        "fn": 2641,
+        "tn": 214868,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 73
+      },
+      "watertrace_v2": {
+        "tp": 4238,
+        "fp": 1061,
+        "fn": 7306,
+        "tn": 249539,
+        "labeled": 262144,
+        "assessed": 256010,
+        "unknown_water": 2410
+      }
+    },
+    {
+      "image": "Paraguay_80102_S1Hand.tif",
+      "sha256": "d615a3239b6b6d46a5d8c4e9d65198c31527509a95649a9bd2a46824aa923aa8",
+      "event": "Paraguay",
+      "label": "Paraguay_80102_LabelHand.tif",
+      "label_sha256": "98e2849b6897a81a8013cb097d2db0d0b1a1a6eb63c6c0647a39a3a58ed84d7e",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 96,
+        "fn": 22,
+        "tn": 262025,
+        "labeled": 262143,
+        "assessed": 149893,
+        "unknown_water": 22
+      },
+      "vh_otsu": {
+        "tp": 20,
+        "fp": 109768,
+        "fn": 2,
+        "tn": 152353,
+        "labeled": 262143,
+        "assessed": 262143,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 21,
+        "fp": 112874,
+        "fn": 1,
+        "tn": 149247,
+        "labeled": 262143,
+        "assessed": 260099,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 21,
+        "fp": 71068,
+        "fn": 1,
+        "tn": 191053,
+        "labeled": 262143,
+        "assessed": 260099,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 22,
+        "tn": 262121,
+        "labeled": 262143,
+        "assessed": 260090,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Paraguay_651904_S1Hand.tif",
+      "sha256": "0b2635e40584ea1f016f4ffc503748afcd2431cf9330db63eacf900c15eed30c",
+      "event": "Paraguay",
+      "label": "Paraguay_651904_LabelHand.tif",
+      "label_sha256": "44d1514eeef21b3a0c04aa0fa7c1c49ef780f4c4835c734bfa2db172b455d289",
+      "rejection": null,
+      "watertrace": {
+        "tp": 19417,
+        "fp": 667,
+        "fn": 7739,
+        "tn": 234321,
+        "labeled": 262144,
+        "assessed": 245302,
+        "unknown_water": 5157
+      },
+      "vh_otsu": {
+        "tp": 22521,
+        "fp": 6374,
+        "fn": 4635,
+        "tn": 228614,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 22730,
+        "fp": 4485,
+        "fn": 4426,
+        "tn": 230503,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 16
+      },
+      "filtered_dual_otsu": {
+        "tp": 19968,
+        "fp": 840,
+        "fn": 7188,
+        "tn": 234148,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 16
+      },
+      "watertrace_v2": {
+        "tp": 21967,
+        "fp": 3198,
+        "fn": 5189,
+        "tn": 231790,
+        "labeled": 262144,
+        "assessed": 256248,
+        "unknown_water": 1800
+      }
+    },
+    {
+      "image": "Somalia_699062_S1Hand.tif",
+      "sha256": "c905fcba8efe764f1c91d9b1fb061da12b797c645ad33b80befb575dc00a5d38",
+      "event": "Somalia",
+      "label": "Somalia_699062_LabelHand.tif",
+      "label_sha256": "9864be374d11bd6855a909c946ce09cddb4aff3f7ef211092f5d9a75a79d893f",
+      "rejection": null,
+      "watertrace": {
+        "tp": 994,
+        "fp": 5852,
+        "fn": 2296,
+        "tn": 194067,
+        "labeled": 203209,
+        "assessed": 82526,
+        "unknown_water": 2184
+      },
+      "vh_otsu": {
+        "tp": 2928,
+        "fp": 69587,
+        "fn": 362,
+        "tn": 130332,
+        "labeled": 203209,
+        "assessed": 203209,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 3028,
+        "fp": 62884,
+        "fn": 262,
+        "tn": 137035,
+        "labeled": 203209,
+        "assessed": 201568,
+        "unknown_water": 14
+      },
+      "filtered_dual_otsu": {
+        "tp": 2548,
+        "fp": 41668,
+        "fn": 742,
+        "tn": 158251,
+        "labeled": 203209,
+        "assessed": 201568,
+        "unknown_water": 14
+      },
+      "watertrace_v2": {
+        "tp": 35,
+        "fp": 87,
+        "fn": 3255,
+        "tn": 199832,
+        "labeled": 203209,
+        "assessed": 201432,
+        "unknown_water": 37
+      }
+    },
+    {
+      "image": "Somalia_60129_S1Hand.tif",
+      "sha256": "d3a90e8b4af8b13bfcfd0025bd73b2b1f6cf6b6ee3d577f317184ca5fb4231a8",
+      "event": "Somalia",
+      "label": "Somalia_60129_LabelHand.tif",
+      "label_sha256": "ce9430585089b9f1e4130152d6b3862747082db37963b0890d86ce1930e71ebc",
+      "rejection": null,
+      "watertrace": {
+        "tp": 80,
+        "fp": 17799,
+        "fn": 597,
+        "tn": 203840,
+        "labeled": 222316,
+        "assessed": 77564,
+        "unknown_water": 527
+      },
+      "vh_otsu": {
+        "tp": 468,
+        "fp": 88840,
+        "fn": 209,
+        "tn": 132799,
+        "labeled": 222316,
+        "assessed": 222316,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 482,
+        "fp": 89834,
+        "fn": 195,
+        "tn": 131805,
+        "labeled": 222316,
+        "assessed": 220524,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 286,
+        "fp": 70689,
+        "fn": 391,
+        "tn": 150950,
+        "labeled": 222316,
+        "assessed": 220524,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 677,
+        "tn": 221639,
+        "labeled": 222316,
+        "assessed": 220493,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Somalia_685158_S1Hand.tif",
+      "sha256": "352c7eee098e572232ddcd7694f2197d8ff261f6262a2a69ac7868b1ee758e70",
+      "event": "Somalia",
+      "label": "Somalia_685158_LabelHand.tif",
+      "label_sha256": "9a7bed202008b4ac9525d07c98c3d3882a9f1f121125df5b6c150731c9d6ff3a",
+      "rejection": null,
+      "watertrace": {
+        "tp": 6718,
+        "fp": 5825,
+        "fn": 18536,
+        "tn": 153093,
+        "labeled": 184172,
+        "assessed": 89874,
+        "unknown_water": 17281
+      },
+      "vh_otsu": {
+        "tp": 21405,
+        "fp": 34615,
+        "fn": 3849,
+        "tn": 124303,
+        "labeled": 184172,
+        "assessed": 184172,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 22248,
+        "fp": 31779,
+        "fn": 3006,
+        "tn": 127139,
+        "labeled": 184172,
+        "assessed": 182658,
+        "unknown_water": 212
+      },
+      "filtered_dual_otsu": {
+        "tp": 11607,
+        "fp": 17836,
+        "fn": 13647,
+        "tn": 141082,
+        "labeled": 184172,
+        "assessed": 182658,
+        "unknown_water": 212
+      },
+      "watertrace_v2": {
+        "tp": 5053,
+        "fp": 1413,
+        "fn": 20201,
+        "tn": 157505,
+        "labeled": 184172,
+        "assessed": 180076,
+        "unknown_water": 1889
+      }
+    },
+    {
+      "image": "Somalia_166342_S1Hand.tif",
+      "sha256": "f6ad2e32d1bfd1d2e5684733bb4baf648b960257d5b210309a9b12ae12f94632",
+      "event": "Somalia",
+      "label": "Somalia_166342_LabelHand.tif",
+      "label_sha256": "f9020a92cb30e2975bd5b5bbad99c1c9708adc4cfd4892e6f161c5190cf826f4",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 9193,
+        "fn": 12,
+        "tn": 211372,
+        "labeled": 220577,
+        "assessed": 66416,
+        "unknown_water": 8
+      },
+      "vh_otsu": {
+        "tp": 7,
+        "fp": 92769,
+        "fn": 5,
+        "tn": 127796,
+        "labeled": 220577,
+        "assessed": 220577,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 6,
+        "fp": 94375,
+        "fn": 6,
+        "tn": 126190,
+        "labeled": 220577,
+        "assessed": 218878,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 5,
+        "fp": 67160,
+        "fn": 7,
+        "tn": 153405,
+        "labeled": 220577,
+        "assessed": 218878,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 220565,
+        "labeled": 220577,
+        "assessed": 218845,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Somalia_94102_S1Hand.tif",
+      "sha256": "18bf3d89d33e83e7323775fca71974dda3e610e2a68095f81fb06b38a2fd972e",
+      "event": "Somalia",
+      "label": "Somalia_94102_LabelHand.tif",
+      "label_sha256": "5177ba119333f3d31a94c18f113bfe593925286dacbbb86780ff664b0ca49681",
+      "rejection": null,
+      "watertrace": {
+        "tp": 6525,
+        "fp": 12881,
+        "fn": 6169,
+        "tn": 215785,
+        "labeled": 241360,
+        "assessed": 122446,
+        "unknown_water": 5684
+      },
+      "vh_otsu": {
+        "tp": 9982,
+        "fp": 77232,
+        "fn": 2712,
+        "tn": 151434,
+        "labeled": 241360,
+        "assessed": 241360,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 10035,
+        "fp": 76382,
+        "fn": 2659,
+        "tn": 152284,
+        "labeled": 241360,
+        "assessed": 239447,
+        "unknown_water": 263
+      },
+      "filtered_dual_otsu": {
+        "tp": 9442,
+        "fp": 56171,
+        "fn": 3252,
+        "tn": 172495,
+        "labeled": 241360,
+        "assessed": 239447,
+        "unknown_water": 263
+      },
+      "watertrace_v2": {
+        "tp": 7609,
+        "fp": 224,
+        "fn": 5085,
+        "tn": 228442,
+        "labeled": 241360,
+        "assessed": 238410,
+        "unknown_water": 1172
+      }
+    },
+    {
+      "image": "Somalia_322855_S1Hand.tif",
+      "sha256": "a9c284e8e99bd544383d0a455882b221bb95f7f05be81b98f51442b19570f678",
+      "event": "Somalia",
+      "label": "Somalia_322855_LabelHand.tif",
+      "label_sha256": "c38f887de34306b7a40e8a0edbbc756f5dad289ee52c41f559cae9b29dcf4e43",
+      "rejection": null,
+      "watertrace": {
+        "tp": 19555,
+        "fp": 1198,
+        "fn": 25182,
+        "tn": 209109,
+        "labeled": 255044,
+        "assessed": 176678,
+        "unknown_water": 23795
+      },
+      "vh_otsu": {
+        "tp": 40479,
+        "fp": 18478,
+        "fn": 4258,
+        "tn": 191829,
+        "labeled": 255044,
+        "assessed": 255044,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 41679,
+        "fp": 15346,
+        "fn": 3058,
+        "tn": 194961,
+        "labeled": 255044,
+        "assessed": 253000,
+        "unknown_water": 400
+      },
+      "filtered_dual_otsu": {
+        "tp": 30649,
+        "fp": 5748,
+        "fn": 14088,
+        "tn": 204559,
+        "labeled": 255044,
+        "assessed": 253000,
+        "unknown_water": 400
+      },
+      "watertrace_v2": {
+        "tp": 24124,
+        "fp": 4301,
+        "fn": 20613,
+        "tn": 206006,
+        "labeled": 255044,
+        "assessed": 246322,
+        "unknown_water": 4742
+      }
+    },
+    {
+      "image": "Spain_6860600_S1Hand.tif",
+      "sha256": "5ffd422a0375aa9113e078d7481643355aa9109dbaa459e03b659c0bde503787",
+      "event": "Spain",
+      "label": "Spain_6860600_LabelHand.tif",
+      "label_sha256": "ebf990071fcaa4f20a86d141b4cb25df0ce9a310178740b697dde22b4af4ea7b",
+      "rejection": null,
+      "watertrace": {
+        "tp": 111,
+        "fp": 3758,
+        "fn": 135,
+        "tn": 257965,
+        "labeled": 261969,
+        "assessed": 130472,
+        "unknown_water": 85
+      },
+      "vh_otsu": {
+        "tp": 199,
+        "fp": 112939,
+        "fn": 47,
+        "tn": 148784,
+        "labeled": 261969,
+        "assessed": 261952,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 204,
+        "fp": 115485,
+        "fn": 42,
+        "tn": 146238,
+        "labeled": 261969,
+        "assessed": 259869,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 197,
+        "fp": 92063,
+        "fn": 49,
+        "tn": 169660,
+        "labeled": 261969,
+        "assessed": 259869,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 90,
+        "fp": 81,
+        "fn": 156,
+        "tn": 261642,
+        "labeled": 261969,
+        "assessed": 259477,
+        "unknown_water": 24
+      }
+    },
+    {
+      "image": "Spain_7558720_S1Hand.tif",
+      "sha256": "1a1d590745a4337683534636f85d005400d9b81dd21d1c8cc768e663dce5ec91",
+      "event": "Spain",
+      "label": "Spain_7558720_LabelHand.tif",
+      "label_sha256": "718ea7b5fec00b009700659fd06fb6c2d49caafbcea7c2aee01c7c16cc518fc9",
+      "rejection": null,
+      "watertrace": {
+        "tp": 708,
+        "fp": 8787,
+        "fn": 1429,
+        "tn": 251060,
+        "labeled": 261984,
+        "assessed": 164809,
+        "unknown_water": 1143
+      },
+      "vh_otsu": {
+        "tp": 1732,
+        "fp": 86291,
+        "fn": 405,
+        "tn": 173556,
+        "labeled": 261984,
+        "assessed": 261979,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1776,
+        "fp": 83343,
+        "fn": 361,
+        "tn": 176504,
+        "labeled": 261984,
+        "assessed": 259924,
+        "unknown_water": 9
+      },
+      "filtered_dual_otsu": {
+        "tp": 1632,
+        "fp": 60810,
+        "fn": 505,
+        "tn": 199037,
+        "labeled": 261984,
+        "assessed": 259924,
+        "unknown_water": 9
+      },
+      "watertrace_v2": {
+        "tp": 644,
+        "fp": 4071,
+        "fn": 1493,
+        "tn": 255776,
+        "labeled": 261984,
+        "assessed": 257690,
+        "unknown_water": 254
+      }
+    },
+    {
+      "image": "Spain_5650136_S1Hand.tif",
+      "sha256": "d751a06ea72de3a2b7b4bd4d79513a0c29c5ff88d09e0ab2b6e79cd7af5cf5e3",
+      "event": "Spain",
+      "label": "Spain_5650136_LabelHand.tif",
+      "label_sha256": "c0a53cf82bd45a0fb9b7f1c2e9408e9dd817c06a633045fce88b017b7aa990b5",
+      "rejection": null,
+      "watertrace": {
+        "tp": 78114,
+        "fp": 565,
+        "fn": 26093,
+        "tn": 66824,
+        "labeled": 171596,
+        "assessed": 149454,
+        "unknown_water": 17565
+      },
+      "vh_otsu": {
+        "tp": 87858,
+        "fp": 2297,
+        "fn": 16349,
+        "tn": 65092,
+        "labeled": 171596,
+        "assessed": 171596,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 88373,
+        "fp": 1868,
+        "fn": 15834,
+        "tn": 65521,
+        "labeled": 171596,
+        "assessed": 170228,
+        "unknown_water": 790
+      },
+      "filtered_dual_otsu": {
+        "tp": 83737,
+        "fp": 883,
+        "fn": 20470,
+        "tn": 66506,
+        "labeled": 171596,
+        "assessed": 170228,
+        "unknown_water": 790
+      },
+      "watertrace_v2": {
+        "tp": 98873,
+        "fp": 9409,
+        "fn": 5334,
+        "tn": 57980,
+        "labeled": 171596,
+        "assessed": 165869,
+        "unknown_water": 2476
+      }
+    },
+    {
+      "image": "Spain_7370579_S1Hand.tif",
+      "sha256": "6c24bf791372da5e93450195eac8d676a7ef917884dfb479dafe4a565543b19a",
+      "event": "Spain",
+      "label": "Spain_7370579_LabelHand.tif",
+      "label_sha256": "b81224e01540b262faffd82cb42762c3c77df2ba084a5fb82d49bae421dd12d4",
+      "rejection": null,
+      "watertrace": {
+        "tp": 38789,
+        "fp": 5115,
+        "fn": 31246,
+        "tn": 186895,
+        "labeled": 262045,
+        "assessed": 204595,
+        "unknown_water": 21768
+      },
+      "vh_otsu": {
+        "tp": 49989,
+        "fp": 18199,
+        "fn": 20046,
+        "tn": 173811,
+        "labeled": 262045,
+        "assessed": 262023,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 50124,
+        "fp": 15953,
+        "fn": 19911,
+        "tn": 176057,
+        "labeled": 262045,
+        "assessed": 259923,
+        "unknown_water": 730
+      },
+      "filtered_dual_otsu": {
+        "tp": 45187,
+        "fp": 9277,
+        "fn": 24848,
+        "tn": 182733,
+        "labeled": 262045,
+        "assessed": 259923,
+        "unknown_water": 730
+      },
+      "watertrace_v2": {
+        "tp": 50354,
+        "fp": 11980,
+        "fn": 19681,
+        "tn": 180030,
+        "labeled": 262045,
+        "assessed": 251330,
+        "unknown_water": 4298
+      }
+    },
+    {
+      "image": "Spain_6095801_S1Hand.tif",
+      "sha256": "c15ceaa0f70d1ea23cc378251244f61307e6857f7503ff9c673db126a82496c9",
+      "event": "Spain",
+      "label": "Spain_6095801_LabelHand.tif",
+      "label_sha256": "f0c9a7ad9c7049ca43363580eb8c6849812b51bb8095901fcc2796400817f512",
+      "rejection": null,
+      "watertrace": {
+        "tp": 11361,
+        "fp": 14641,
+        "fn": 11375,
+        "tn": 224685,
+        "labeled": 262062,
+        "assessed": 166216,
+        "unknown_water": 8703
+      },
+      "vh_otsu": {
+        "tp": 17142,
+        "fp": 57297,
+        "fn": 5594,
+        "tn": 182029,
+        "labeled": 262062,
+        "assessed": 262040,
+        "unknown_water": 4
+      },
+      "filtered_vh_otsu": {
+        "tp": 17041,
+        "fp": 50204,
+        "fn": 5695,
+        "tn": 189122,
+        "labeled": 262062,
+        "assessed": 259942,
+        "unknown_water": 206
+      },
+      "filtered_dual_otsu": {
+        "tp": 15554,
+        "fp": 34526,
+        "fn": 7182,
+        "tn": 204800,
+        "labeled": 262062,
+        "assessed": 259942,
+        "unknown_water": 206
+      },
+      "watertrace_v2": {
+        "tp": 12855,
+        "fp": 12007,
+        "fn": 9881,
+        "tn": 227319,
+        "labeled": 262062,
+        "assessed": 253347,
+        "unknown_water": 1960
+      }
+    },
+    {
+      "image": "Spain_7387658_S1Hand.tif",
+      "sha256": "2a69a686bdb5aa7ed0736d8a428a18fdf819f2b2862db75ff3e5f7b902b25207",
+      "event": "Spain",
+      "label": "Spain_7387658_LabelHand.tif",
+      "label_sha256": "d7f6c03457e5191733d46f9d52f8342af1d73cfbeafeeba100794443b01f79fd",
+      "rejection": null,
+      "watertrace": {
+        "tp": 88233,
+        "fp": 1699,
+        "fn": 64773,
+        "tn": 107352,
+        "labeled": 262057,
+        "assessed": 205457,
+        "unknown_water": 41950
+      },
+      "vh_otsu": {
+        "tp": 110012,
+        "fp": 7160,
+        "fn": 42994,
+        "tn": 101891,
+        "labeled": 262057,
+        "assessed": 262054,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 112551,
+        "fp": 6684,
+        "fn": 40455,
+        "tn": 102367,
+        "labeled": 262057,
+        "assessed": 259992,
+        "unknown_water": 1102
+      },
+      "filtered_dual_otsu": {
+        "tp": 100730,
+        "fp": 3438,
+        "fn": 52276,
+        "tn": 105613,
+        "labeled": 262057,
+        "assessed": 259992,
+        "unknown_water": 1102
+      },
+      "watertrace_v2": {
+        "tp": 130909,
+        "fp": 16942,
+        "fn": 22097,
+        "tn": 92109,
+        "labeled": 262057,
+        "assessed": 247338,
+        "unknown_water": 6511
+      }
+    },
+    {
+      "image": "Sri-Lanka_117737_S1Hand.tif",
+      "sha256": "0483b94b9582bb8773aa6a2d13b207e02bc09c59fd75f713b845bc729a93e916",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_117737_LabelHand.tif",
+      "label_sha256": "c45f8823594be4b8f4c4ce5949a4962a48425ec8b51558d340d93151f955f92b",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1575,
+        "fp": 6244,
+        "fn": 5156,
+        "tn": 249169,
+        "labeled": 262144,
+        "assessed": 171371,
+        "unknown_water": 4644
+      },
+      "vh_otsu": {
+        "tp": 5942,
+        "fp": 74909,
+        "fn": 789,
+        "tn": 180504,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 5932,
+        "fp": 61694,
+        "fn": 799,
+        "tn": 193719,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 43
+      },
+      "filtered_dual_otsu": {
+        "tp": 5331,
+        "fp": 51590,
+        "fn": 1400,
+        "tn": 203823,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 43
+      },
+      "watertrace_v2": {
+        "tp": 1093,
+        "fp": 1421,
+        "fn": 5638,
+        "tn": 253992,
+        "labeled": 262144,
+        "assessed": 258139,
+        "unknown_water": 266
+      }
+    },
+    {
+      "image": "Sri-Lanka_1049830_S1Hand.tif",
+      "sha256": "e82f3c2780d62a5651c62446ad24920c9833e4a9f0f0704fe465ebb7ea75e53a",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_1049830_LabelHand.tif",
+      "label_sha256": "c805545a4b7f69133ad24be229dafaa463f8970e03ea6da22d4a47e587881544",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1867,
+        "fp": 3006,
+        "fn": 710,
+        "tn": 184650,
+        "labeled": 190233,
+        "assessed": 154638,
+        "unknown_water": 618
+      },
+      "vh_otsu": {
+        "tp": 2443,
+        "fp": 47006,
+        "fn": 134,
+        "tn": 140650,
+        "labeled": 190233,
+        "assessed": 190233,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2409,
+        "fp": 37063,
+        "fn": 168,
+        "tn": 150593,
+        "labeled": 190233,
+        "assessed": 188189,
+        "unknown_water": 43
+      },
+      "filtered_dual_otsu": {
+        "tp": 2377,
+        "fp": 23332,
+        "fn": 200,
+        "tn": 164324,
+        "labeled": 190233,
+        "assessed": 188189,
+        "unknown_water": 43
+      },
+      "watertrace_v2": {
+        "tp": 2229,
+        "fp": 2526,
+        "fn": 348,
+        "tn": 185130,
+        "labeled": 190233,
+        "assessed": 186853,
+        "unknown_water": 166
+      }
+    },
+    {
+      "image": "Sri-Lanka_534068_S1Hand.tif",
+      "sha256": "ae5d25f74fe6c996adf86862a59448b62bb44a4c6440240515e8d664053784ed",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_534068_LabelHand.tif",
+      "label_sha256": "e77e5e64025852b82ab5f8624ed126e866a6fff9c661635313aab9276522ad4b",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2674,
+        "fp": 12,
+        "fn": 254594,
+        "tn": 4864,
+        "labeled": 262144,
+        "assessed": 32612,
+        "unknown_water": 226732
+      },
+      "vh_otsu": {
+        "tp": 80215,
+        "fp": 86,
+        "fn": 177053,
+        "tn": 4790,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 107698,
+        "fp": 63,
+        "fn": 149570,
+        "tn": 4813,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 1980
+      },
+      "filtered_dual_otsu": {
+        "tp": 48900,
+        "fp": 59,
+        "fn": 208368,
+        "tn": 4817,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 1980
+      },
+      "watertrace_v2": {
+        "tp": 254638,
+        "fp": 545,
+        "fn": 2630,
+        "tn": 4331,
+        "labeled": 262144,
+        "assessed": 259354,
+        "unknown_water": 2254
+      }
+    },
+    {
+      "image": "Sri-Lanka_922192_S1Hand.tif",
+      "sha256": "723812c3822f6762c90f1fa6e2ba4bcfae460fe1cc6fba00255fc46b6ac81528",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_922192_LabelHand.tif",
+      "label_sha256": "aff07a84de353b152fe8f651f0a57b9b78b97bccd1d94fceef8fbc0464d3f46b",
+      "rejection": null,
+      "watertrace": {
+        "tp": 493,
+        "fp": 1418,
+        "fn": 537,
+        "tn": 237335,
+        "labeled": 239783,
+        "assessed": 204495,
+        "unknown_water": 499
+      },
+      "vh_otsu": {
+        "tp": 1014,
+        "fp": 88809,
+        "fn": 16,
+        "tn": 149944,
+        "labeled": 239783,
+        "assessed": 239783,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1015,
+        "fp": 79631,
+        "fn": 15,
+        "tn": 159122,
+        "labeled": 239783,
+        "assessed": 238106,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 973,
+        "fp": 50881,
+        "fn": 57,
+        "tn": 187872,
+        "labeled": 239783,
+        "assessed": 238106,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 790,
+        "fp": 2507,
+        "fn": 240,
+        "tn": 236246,
+        "labeled": 239783,
+        "assessed": 236497,
+        "unknown_water": 115
+      }
+    },
+    {
+      "image": "Sri-Lanka_377277_S1Hand.tif",
+      "sha256": "945fc64fd2b61eae40aa73086f60ac7136d1ef90d6f1d973caa6ed5d9eb7140f",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_377277_LabelHand.tif",
+      "label_sha256": "6540085bae0fa58de10f7b6e0cdbb1df3498c2276b8c7b7f14628759c7cbc063",
+      "rejection": null,
+      "watertrace": {
+        "tp": 4803,
+        "fp": 1673,
+        "fn": 3800,
+        "tn": 249112,
+        "labeled": 259388,
+        "assessed": 225258,
+        "unknown_water": 2808
+      },
+      "vh_otsu": {
+        "tp": 7975,
+        "fp": 54425,
+        "fn": 628,
+        "tn": 196360,
+        "labeled": 259388,
+        "assessed": 259388,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 7869,
+        "fp": 31204,
+        "fn": 734,
+        "tn": 219581,
+        "labeled": 259388,
+        "assessed": 257344,
+        "unknown_water": 26
+      },
+      "filtered_dual_otsu": {
+        "tp": 7422,
+        "fp": 20550,
+        "fn": 1181,
+        "tn": 230235,
+        "labeled": 259388,
+        "assessed": 257344,
+        "unknown_water": 26
+      },
+      "watertrace_v2": {
+        "tp": 5781,
+        "fp": 3602,
+        "fn": 2822,
+        "tn": 247183,
+        "labeled": 259388,
+        "assessed": 254540,
+        "unknown_water": 491
+      }
+    },
+    {
+      "image": "Sri-Lanka_649970_S1Hand.tif",
+      "sha256": "fe77bf2aa42f3c5f238415efe88923b3243ad08d3469e2b2cbba845b1c402e98",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_649970_LabelHand.tif",
+      "label_sha256": "d9ad0a6879b7a507e4030e7228ca021ee96666c15eb72e6b7700b7243ac5bc78",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2841,
+        "fp": 1990,
+        "fn": 14502,
+        "tn": 241522,
+        "labeled": 260855,
+        "assessed": 204679,
+        "unknown_water": 11491
+      },
+      "vh_otsu": {
+        "tp": 15326,
+        "fp": 58944,
+        "fn": 2017,
+        "tn": 184568,
+        "labeled": 260855,
+        "assessed": 260855,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 15313,
+        "fp": 45665,
+        "fn": 2030,
+        "tn": 197847,
+        "labeled": 260855,
+        "assessed": 258811,
+        "unknown_water": 87
+      },
+      "filtered_dual_otsu": {
+        "tp": 12767,
+        "fp": 30656,
+        "fn": 4576,
+        "tn": 212856,
+        "labeled": 260855,
+        "assessed": 258811,
+        "unknown_water": 87
+      },
+      "watertrace_v2": {
+        "tp": 3911,
+        "fp": 5133,
+        "fn": 13432,
+        "tn": 238379,
+        "labeled": 260855,
+        "assessed": 252219,
+        "unknown_water": 2204
+      }
+    },
+    {
+      "image": "Sri-Lanka_450918_S1Hand.tif",
+      "sha256": "e16e21f19409fae3daa3b4bc7c4c2932e1733a86a5207f20fb417180c312af95",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_450918_LabelHand.tif",
+      "label_sha256": "3c8072f419372cae4c475772227e3520da35cb61738e86917f561224724b566a",
+      "rejection": null,
+      "watertrace": {
+        "tp": 14,
+        "fp": 136,
+        "fn": 4263,
+        "tn": 94713,
+        "labeled": 99126,
+        "assessed": 79850,
+        "unknown_water": 821
+      },
+      "vh_otsu": {
+        "tp": 1975,
+        "fp": 47528,
+        "fn": 2302,
+        "tn": 47321,
+        "labeled": 99126,
+        "assessed": 99126,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1995,
+        "fp": 49604,
+        "fn": 2282,
+        "tn": 45245,
+        "labeled": 99126,
+        "assessed": 98309,
+        "unknown_water": 4
+      },
+      "filtered_dual_otsu": {
+        "tp": 1666,
+        "fp": 40234,
+        "fn": 2611,
+        "tn": 54615,
+        "labeled": 99126,
+        "assessed": 98309,
+        "unknown_water": 4
+      },
+      "watertrace_v2": {
+        "tp": 67,
+        "fp": 23,
+        "fn": 4210,
+        "tn": 94826,
+        "labeled": 99126,
+        "assessed": 98161,
+        "unknown_water": 74
+      }
+    },
+    {
+      "image": "Sri-Lanka_849649_S1Hand.tif",
+      "sha256": "9aa55561560a85970619498fc5cac412af8bac8a15405ba7f040bc8cf5bf6b29",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_849649_LabelHand.tif",
+      "label_sha256": "ac0b446a87a65133501745c04d8a9d58ad689f1c2d45bc55cb07378586c61e96",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1078,
+        "fp": 67,
+        "fn": 814,
+        "tn": 216248,
+        "labeled": 218207,
+        "assessed": 196839,
+        "unknown_water": 728
+      },
+      "vh_otsu": {
+        "tp": 1873,
+        "fp": 85615,
+        "fn": 19,
+        "tn": 130700,
+        "labeled": 218207,
+        "assessed": 218207,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1880,
+        "fp": 86868,
+        "fn": 12,
+        "tn": 129447,
+        "labeled": 218207,
+        "assessed": 216725,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 1868,
+        "fp": 50941,
+        "fn": 24,
+        "tn": 165374,
+        "labeled": 218207,
+        "assessed": 216725,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 1408,
+        "fp": 224,
+        "fn": 484,
+        "tn": 216091,
+        "labeled": 218207,
+        "assessed": 216369,
+        "unknown_water": 147
+      }
+    },
+    {
+      "image": "Sri-Lanka_713926_S1Hand.tif",
+      "sha256": "8d51be4c5e9a9bb87ae95b69ae2ba10a59ac30d84056b6d65d5cbc44af2e515d",
+      "event": "Sri-Lanka",
+      "label": "Sri-Lanka_713926_LabelHand.tif",
+      "label_sha256": "b07e813683173d668958cb456048d9904ac9f7ed9e5c8d4791d93cdec04412cc",
+      "rejection": null,
+      "watertrace": {
+        "tp": 66992,
+        "fp": 1076,
+        "fn": 13514,
+        "tn": 180522,
+        "labeled": 262104,
+        "assessed": 199777,
+        "unknown_water": 12939
+      },
+      "vh_otsu": {
+        "tp": 78153,
+        "fp": 28278,
+        "fn": 2353,
+        "tn": 153320,
+        "labeled": 262104,
+        "assessed": 262104,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 78077,
+        "fp": 23745,
+        "fn": 2429,
+        "tn": 157853,
+        "labeled": 262104,
+        "assessed": 260061,
+        "unknown_water": 1023
+      },
+      "filtered_dual_otsu": {
+        "tp": 75079,
+        "fp": 6210,
+        "fn": 5427,
+        "tn": 175388,
+        "labeled": 262104,
+        "assessed": 260061,
+        "unknown_water": 1023
+      },
+      "watertrace_v2": {
+        "tp": 76231,
+        "fp": 1624,
+        "fn": 4275,
+        "tn": 179974,
+        "labeled": 262104,
+        "assessed": 256622,
+        "unknown_water": 2704
+      }
+    },
+    {
+      "image": "USA_905409_S1Hand.tif",
+      "sha256": "0ec326c52448475242517cfe160b63eceb5af4c549474d3b6fbfc718a3c03abf",
+      "event": "USA",
+      "label": "USA_905409_LabelHand.tif",
+      "label_sha256": "dfb9d85d04740b0f4555043171b581fef080ea989120c6d43694def8df416de1",
+      "rejection": null,
+      "watertrace": {
+        "tp": 39348,
+        "fp": 124,
+        "fn": 5119,
+        "tn": 217508,
+        "labeled": 262099,
+        "assessed": 207486,
+        "unknown_water": 4221
+      },
+      "vh_otsu": {
+        "tp": 41135,
+        "fp": 2741,
+        "fn": 3332,
+        "tn": 214891,
+        "labeled": 262099,
+        "assessed": 262099,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 40768,
+        "fp": 964,
+        "fn": 3699,
+        "tn": 216668,
+        "labeled": 262099,
+        "assessed": 260055,
+        "unknown_water": 543
+      },
+      "filtered_dual_otsu": {
+        "tp": 40678,
+        "fp": 834,
+        "fn": 3789,
+        "tn": 216798,
+        "labeled": 262099,
+        "assessed": 260055,
+        "unknown_water": 543
+      },
+      "watertrace_v2": {
+        "tp": 42409,
+        "fp": 1333,
+        "fn": 2058,
+        "tn": 216299,
+        "labeled": 262099,
+        "assessed": 258940,
+        "unknown_water": 1003
+      }
+    },
+    {
+      "image": "USA_430764_S1Hand.tif",
+      "sha256": "bb7fcc928f1bc6a5764e1c6262df85b452db4a3b90a6a6acf6a0a8c36631881e",
+      "event": "USA",
+      "label": "USA_430764_LabelHand.tif",
+      "label_sha256": "ae84a33d041a947fc20d36bdeb2176d80f50bc5161dafa4b372df9f9d75ebe50",
+      "rejection": null,
+      "watertrace": {
+        "tp": 10023,
+        "fp": 5983,
+        "fn": 5416,
+        "tn": 240715,
+        "labeled": 262137,
+        "assessed": 119091,
+        "unknown_water": 5130
+      },
+      "vh_otsu": {
+        "tp": 14126,
+        "fp": 76728,
+        "fn": 1313,
+        "tn": 169970,
+        "labeled": 262137,
+        "assessed": 262137,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 14237,
+        "fp": 70405,
+        "fn": 1202,
+        "tn": 176293,
+        "labeled": 262137,
+        "assessed": 260093,
+        "unknown_water": 87
+      },
+      "filtered_dual_otsu": {
+        "tp": 13406,
+        "fp": 39076,
+        "fn": 2033,
+        "tn": 207622,
+        "labeled": 262137,
+        "assessed": 260093,
+        "unknown_water": 87
+      },
+      "watertrace_v2": {
+        "tp": 6142,
+        "fp": 1522,
+        "fn": 9297,
+        "tn": 245176,
+        "labeled": 262137,
+        "assessed": 257101,
+        "unknown_water": 1782
+      }
+    },
+    {
+      "image": "USA_350244_S1Hand.tif",
+      "sha256": "fb42f489d9ce914c566cf126fb59d44a93c94b134a05925e39ac279a4378e4cf",
+      "event": "USA",
+      "label": "USA_350244_LabelHand.tif",
+      "label_sha256": "78530fc37890049bb7bbd1f61af8305acdd98991a46fd093c357da19480a9ecc",
+      "rejection": null,
+      "watertrace": {
+        "tp": 585,
+        "fp": 6463,
+        "fn": 700,
+        "tn": 254372,
+        "labeled": 262120,
+        "assessed": 123690,
+        "unknown_water": 603
+      },
+      "vh_otsu": {
+        "tp": 1079,
+        "fp": 107858,
+        "fn": 206,
+        "tn": 152977,
+        "labeled": 262120,
+        "assessed": 262120,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1099,
+        "fp": 109053,
+        "fn": 186,
+        "tn": 151782,
+        "labeled": 262120,
+        "assessed": 260076,
+        "unknown_water": 17
+      },
+      "filtered_dual_otsu": {
+        "tp": 1035,
+        "fp": 71111,
+        "fn": 250,
+        "tn": 189724,
+        "labeled": 262120,
+        "assessed": 260076,
+        "unknown_water": 17
+      },
+      "watertrace_v2": {
+        "tp": 282,
+        "fp": 87,
+        "fn": 1003,
+        "tn": 260748,
+        "labeled": 262120,
+        "assessed": 259611,
+        "unknown_water": 156
+      }
+    },
+    {
+      "image": "USA_527077_S1Hand.tif",
+      "sha256": "c07ad61e2736333cb552c363335e17a52477769e32fec1e0e3638b46bb2a8090",
+      "event": "USA",
+      "label": "USA_527077_LabelHand.tif",
+      "label_sha256": "903f28338ff4ea357729047d91b9e3abf99db8c7db44973e79ee0cd548fa5026",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1099,
+        "fp": 16887,
+        "fn": 547,
+        "tn": 243594,
+        "labeled": 262127,
+        "assessed": 94594,
+        "unknown_water": 519
+      },
+      "vh_otsu": {
+        "tp": 1465,
+        "fp": 86914,
+        "fn": 181,
+        "tn": 173567,
+        "labeled": 262127,
+        "assessed": 262127,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1429,
+        "fp": 85193,
+        "fn": 217,
+        "tn": 175288,
+        "labeled": 262127,
+        "assessed": 260083,
+        "unknown_water": 62
+      },
+      "filtered_dual_otsu": {
+        "tp": 1389,
+        "fp": 63362,
+        "fn": 257,
+        "tn": 197119,
+        "labeled": 262127,
+        "assessed": 260083,
+        "unknown_water": 62
+      },
+      "watertrace_v2": {
+        "tp": 900,
+        "fp": 237,
+        "fn": 746,
+        "tn": 260244,
+        "labeled": 262127,
+        "assessed": 259741,
+        "unknown_water": 191
+      }
+    },
+    {
+      "image": "USA_933610_S1Hand.tif",
+      "sha256": "401c1f7fdad3bc0af494cb66d30e2388d06b8f7003d5fd4f9f3b9626063f22b1",
+      "event": "USA",
+      "label": "USA_933610_LabelHand.tif",
+      "label_sha256": "735d2e7d32e52f49d42ec9a21aaa4d1b675bb3ec955c7f49c9750aff8fb2cd31",
+      "rejection": null,
+      "watertrace": {
+        "tp": 3269,
+        "fp": 5892,
+        "fn": 554,
+        "tn": 252312,
+        "labeled": 262027,
+        "assessed": 107439,
+        "unknown_water": 543
+      },
+      "vh_otsu": {
+        "tp": 3713,
+        "fp": 93716,
+        "fn": 110,
+        "tn": 164488,
+        "labeled": 262027,
+        "assessed": 262027,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 3732,
+        "fp": 101306,
+        "fn": 91,
+        "tn": 156898,
+        "labeled": 262027,
+        "assessed": 259987,
+        "unknown_water": 20
+      },
+      "filtered_dual_otsu": {
+        "tp": 3668,
+        "fp": 65057,
+        "fn": 155,
+        "tn": 193147,
+        "labeled": 262027,
+        "assessed": 259987,
+        "unknown_water": 20
+      },
+      "watertrace_v2": {
+        "tp": 3001,
+        "fp": 584,
+        "fn": 822,
+        "tn": 257620,
+        "labeled": 262027,
+        "assessed": 259353,
+        "unknown_water": 227
+      }
+    },
+    {
+      "image": "USA_66511_S1Hand.tif",
+      "sha256": "f60e348a778558717eeb93f38c418222f52e5bf451f843fbb1900feaf5923171",
+      "event": "USA",
+      "label": "USA_66511_LabelHand.tif",
+      "label_sha256": "07d074f8237dde167b8736ca7c64700c08aa2a2ee3964aa2e8b5f409fc5e2182",
+      "rejection": null,
+      "watertrace": {
+        "tp": 378,
+        "fp": 1475,
+        "fn": 2349,
+        "tn": 257934,
+        "labeled": 262136,
+        "assessed": 145304,
+        "unknown_water": 1767
+      },
+      "vh_otsu": {
+        "tp": 1899,
+        "fp": 114244,
+        "fn": 828,
+        "tn": 145165,
+        "labeled": 262136,
+        "assessed": 262136,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1912,
+        "fp": 110314,
+        "fn": 815,
+        "tn": 149095,
+        "labeled": 262136,
+        "assessed": 260092,
+        "unknown_water": 8
+      },
+      "filtered_dual_otsu": {
+        "tp": 1756,
+        "fp": 65524,
+        "fn": 971,
+        "tn": 193885,
+        "labeled": 262136,
+        "assessed": 260092,
+        "unknown_water": 8
+      },
+      "watertrace_v2": {
+        "tp": 493,
+        "fp": 183,
+        "fn": 2234,
+        "tn": 259226,
+        "labeled": 262136,
+        "assessed": 259564,
+        "unknown_water": 303
+      }
+    },
+    {
+      "image": "USA_519181_S1Hand.tif",
+      "sha256": "b793f503115d0e6185afecd2b40daaa85e1d839869527f3e8438802c61df3a32",
+      "event": "USA",
+      "label": "USA_519181_LabelHand.tif",
+      "label_sha256": "aa057638557e880d4c69268afc6ee7750b88ba5a5d3960d7975799e539234725",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1419,
+        "fp": 6739,
+        "fn": 733,
+        "tn": 253236,
+        "labeled": 262127,
+        "assessed": 121384,
+        "unknown_water": 679
+      },
+      "vh_otsu": {
+        "tp": 2007,
+        "fp": 103068,
+        "fn": 145,
+        "tn": 156907,
+        "labeled": 262127,
+        "assessed": 262127,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1974,
+        "fp": 103282,
+        "fn": 178,
+        "tn": 156693,
+        "labeled": 262127,
+        "assessed": 260083,
+        "unknown_water": 60
+      },
+      "filtered_dual_otsu": {
+        "tp": 1924,
+        "fp": 69556,
+        "fn": 228,
+        "tn": 190419,
+        "labeled": 262127,
+        "assessed": 260083,
+        "unknown_water": 60
+      },
+      "watertrace_v2": {
+        "tp": 1242,
+        "fp": 564,
+        "fn": 910,
+        "tn": 259411,
+        "labeled": 262127,
+        "assessed": 258986,
+        "unknown_water": 256
+      }
+    },
+    {
+      "image": "USA_778194_S1Hand.tif",
+      "sha256": "0745bc1a71a7b2ad4248a979dac866c6615f28d3d6a5d6e1df726825ed9abf6f",
+      "event": "USA",
+      "label": "USA_778194_LabelHand.tif",
+      "label_sha256": "34deaea946483609529ed2093b2790bb84fb2729564f7d650b8d818689ff7760",
+      "rejection": null,
+      "watertrace": {
+        "tp": 3368,
+        "fp": 13715,
+        "fn": 470,
+        "tn": 244517,
+        "labeled": 262070,
+        "assessed": 113734,
+        "unknown_water": 464
+      },
+      "vh_otsu": {
+        "tp": 3743,
+        "fp": 95640,
+        "fn": 95,
+        "tn": 162592,
+        "labeled": 262070,
+        "assessed": 262070,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 3707,
+        "fp": 89780,
+        "fn": 131,
+        "tn": 168452,
+        "labeled": 262070,
+        "assessed": 260026,
+        "unknown_water": 66
+      },
+      "filtered_dual_otsu": {
+        "tp": 3647,
+        "fp": 57228,
+        "fn": 191,
+        "tn": 201004,
+        "labeled": 262070,
+        "assessed": 260026,
+        "unknown_water": 66
+      },
+      "watertrace_v2": {
+        "tp": 2398,
+        "fp": 408,
+        "fn": 1440,
+        "tn": 257824,
+        "labeled": 262070,
+        "assessed": 259325,
+        "unknown_water": 425
+      }
+    },
+    {
+      "image": "USA_67102_S1Hand.tif",
+      "sha256": "c9ff1e645dbfdee3c8b182cc65ab793372bade004f5900cf744d8167bfa7bacc",
+      "event": "USA",
+      "label": "USA_67102_LabelHand.tif",
+      "label_sha256": "48c52abfe9c81476960a6a22924e5dbb42fe9016674ff13f3fa9e68693bcfe50",
+      "rejection": null,
+      "watertrace": {
+        "tp": 8588,
+        "fp": 4489,
+        "fn": 903,
+        "tn": 248111,
+        "labeled": 262091,
+        "assessed": 150464,
+        "unknown_water": 782
+      },
+      "vh_otsu": {
+        "tp": 9083,
+        "fp": 47339,
+        "fn": 408,
+        "tn": 205261,
+        "labeled": 262091,
+        "assessed": 262091,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 9086,
+        "fp": 37380,
+        "fn": 405,
+        "tn": 215220,
+        "labeled": 262091,
+        "assessed": 260047,
+        "unknown_water": 35
+      },
+      "filtered_dual_otsu": {
+        "tp": 8985,
+        "fp": 20094,
+        "fn": 506,
+        "tn": 232506,
+        "labeled": 262091,
+        "assessed": 260047,
+        "unknown_water": 35
+      },
+      "watertrace_v2": {
+        "tp": 8745,
+        "fp": 1822,
+        "fn": 746,
+        "tn": 250778,
+        "labeled": 262091,
+        "assessed": 258361,
+        "unknown_water": 336
+      }
+    },
+    {
+      "image": "USA_1049586_S1Hand.tif",
+      "sha256": "6f0247e1ef023c7080a3b0777bb2a3d8bdc6c3c6e24fc72c9af6e53630d03db9",
+      "event": "USA",
+      "label": "USA_1049586_LabelHand.tif",
+      "label_sha256": "abbee43f946828278436402fa5f8bc63ee9047f60f2e2a0b152a2ebcb927593f",
+      "rejection": null,
+      "watertrace": {
+        "tp": 1621,
+        "fp": 1792,
+        "fn": 501,
+        "tn": 258147,
+        "labeled": 262061,
+        "assessed": 130744,
+        "unknown_water": 491
+      },
+      "vh_otsu": {
+        "tp": 2077,
+        "fp": 109061,
+        "fn": 45,
+        "tn": 150878,
+        "labeled": 262061,
+        "assessed": 262058,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2069,
+        "fp": 104185,
+        "fn": 53,
+        "tn": 155754,
+        "labeled": 262061,
+        "assessed": 260004,
+        "unknown_water": 19
+      },
+      "filtered_dual_otsu": {
+        "tp": 2039,
+        "fp": 68382,
+        "fn": 83,
+        "tn": 191557,
+        "labeled": 262061,
+        "assessed": 260004,
+        "unknown_water": 19
+      },
+      "watertrace_v2": {
+        "tp": 873,
+        "fp": 235,
+        "fn": 1249,
+        "tn": 259704,
+        "labeled": 262061,
+        "assessed": 259421,
+        "unknown_water": 259
+      }
+    },
+    {
+      "image": "USA_595451_S1Hand.tif",
+      "sha256": "abb67dbb9d5fd92443e5acd117996b9a0ccfbd95326aedea02aeb9a354a65d01",
+      "event": "USA",
+      "label": "USA_595451_LabelHand.tif",
+      "label_sha256": "5bd0328de97ba3435661ef47a313d96541234fb21240bba5e9f8c65f19b5317d",
+      "rejection": null,
+      "watertrace": {
+        "tp": 14173,
+        "fp": 20305,
+        "fn": 6358,
+        "tn": 221300,
+        "labeled": 262136,
+        "assessed": 226954,
+        "unknown_water": 2915
+      },
+      "vh_otsu": {
+        "tp": 15378,
+        "fp": 26772,
+        "fn": 5153,
+        "tn": 214833,
+        "labeled": 262136,
+        "assessed": 262136,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 15344,
+        "fp": 25373,
+        "fn": 5187,
+        "tn": 216232,
+        "labeled": 262136,
+        "assessed": 260092,
+        "unknown_water": 199
+      },
+      "filtered_dual_otsu": {
+        "tp": 15178,
+        "fp": 23368,
+        "fn": 5353,
+        "tn": 218237,
+        "labeled": 262136,
+        "assessed": 260092,
+        "unknown_water": 199
+      },
+      "watertrace_v2": {
+        "tp": 16593,
+        "fp": 30603,
+        "fn": 3938,
+        "tn": 211002,
+        "labeled": 262136,
+        "assessed": 256463,
+        "unknown_water": 782
+      }
+    },
+    {
+      "image": "USA_670826_S1Hand.tif",
+      "sha256": "0daa6f250a8fa5c2be89239904a26ec4ef984e8cecc12b7c5b998a8df4733545",
+      "event": "USA",
+      "label": "USA_670826_LabelHand.tif",
+      "label_sha256": "34a02314522f6d12a99dfd92e8eac82016dc18208b92d4f8c86cead1973e2edc",
+      "rejection": null,
+      "watertrace": {
+        "tp": 412,
+        "fp": 2439,
+        "fn": 2598,
+        "tn": 256683,
+        "labeled": 262132,
+        "assessed": 145801,
+        "unknown_water": 1133
+      },
+      "vh_otsu": {
+        "tp": 1401,
+        "fp": 109155,
+        "fn": 1609,
+        "tn": 149967,
+        "labeled": 262132,
+        "assessed": 262132,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1362,
+        "fp": 111933,
+        "fn": 1648,
+        "tn": 147189,
+        "labeled": 262132,
+        "assessed": 260088,
+        "unknown_water": 27
+      },
+      "filtered_dual_otsu": {
+        "tp": 1068,
+        "fp": 58095,
+        "fn": 1942,
+        "tn": 201027,
+        "labeled": 262132,
+        "assessed": 260088,
+        "unknown_water": 27
+      },
+      "watertrace_v2": {
+        "tp": 327,
+        "fp": 108,
+        "fn": 2683,
+        "tn": 259014,
+        "labeled": 262132,
+        "assessed": 259801,
+        "unknown_water": 94
+      }
+    },
+    {
+      "image": "USA_504150_S1Hand.tif",
+      "sha256": "e1072a4a217074bc10194920b958c9074c7aa68e674616d998f3ccfac058c2bc",
+      "event": "USA",
+      "label": "USA_504150_LabelHand.tif",
+      "label_sha256": "e7a244d3a2a20b39cd8d57ae26103a931321baa34583c74b70c9870dd19018fa",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2510,
+        "fp": 10409,
+        "fn": 752,
+        "tn": 248455,
+        "labeled": 262126,
+        "assessed": 117248,
+        "unknown_water": 712
+      },
+      "vh_otsu": {
+        "tp": 3050,
+        "fp": 109187,
+        "fn": 212,
+        "tn": 149677,
+        "labeled": 262126,
+        "assessed": 262099,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 3068,
+        "fp": 109988,
+        "fn": 194,
+        "tn": 148876,
+        "labeled": 262126,
+        "assessed": 259979,
+        "unknown_water": 47
+      },
+      "filtered_dual_otsu": {
+        "tp": 3014,
+        "fp": 84958,
+        "fn": 248,
+        "tn": 173906,
+        "labeled": 262126,
+        "assessed": 259979,
+        "unknown_water": 47
+      },
+      "watertrace_v2": {
+        "tp": 1274,
+        "fp": 384,
+        "fn": 1988,
+        "tn": 258480,
+        "labeled": 262126,
+        "assessed": 258995,
+        "unknown_water": 231
+      }
+    },
+    {
+      "image": "USA_758178_S1Hand.tif",
+      "sha256": "b54323b62f6490f8a7286f3bdf77a7e1b1b659d2c90412112f78bf4a3ac917df",
+      "event": "USA",
+      "label": "USA_758178_LabelHand.tif",
+      "label_sha256": "8daf6af1a5c780086106a9ae18c69e25433ec0527fe8e6ccd0fa382bb0a9b00c",
+      "rejection": null,
+      "watertrace": {
+        "tp": 720,
+        "fp": 5830,
+        "fn": 897,
+        "tn": 254686,
+        "labeled": 262133,
+        "assessed": 115302,
+        "unknown_water": 491
+      },
+      "vh_otsu": {
+        "tp": 1072,
+        "fp": 94879,
+        "fn": 545,
+        "tn": 165637,
+        "labeled": 262133,
+        "assessed": 262133,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1071,
+        "fp": 100286,
+        "fn": 546,
+        "tn": 160230,
+        "labeled": 262133,
+        "assessed": 260090,
+        "unknown_water": 9
+      },
+      "filtered_dual_otsu": {
+        "tp": 972,
+        "fp": 58471,
+        "fn": 645,
+        "tn": 202045,
+        "labeled": 262133,
+        "assessed": 260090,
+        "unknown_water": 9
+      },
+      "watertrace_v2": {
+        "tp": 724,
+        "fp": 726,
+        "fn": 893,
+        "tn": 259790,
+        "labeled": 262133,
+        "assessed": 259555,
+        "unknown_water": 73
+      }
+    }
+  ]
+}

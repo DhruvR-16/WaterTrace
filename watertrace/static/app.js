@@ -12,7 +12,7 @@ function busy(active) {
   $('busy').hidden=!active;
   $('next-zone').disabled=active||!state.report||M.reviewPlan(state.report,state.reviews).pending===0;
   $('start-upload').disabled=active;
-  $('try-practice').disabled=active;
+  $('try-practice').disabled=active;$('detector-select').disabled=active;
   $('try-example').disabled=active||![...document.querySelectorAll('.example')].some(b=>b.dataset.available==='true');
   $('main-content').setAttribute('aria-busy',String(active));
   document.querySelectorAll('.example,.lab-card,#upload-button,#export-button,#geojson-export-button,#restore-button,#draw-button,#import-button').forEach(el=>el.disabled=active || (['export-button','geojson-export-button','restore-button','draw-button','import-button'].includes(el.id)&&!state.report));
@@ -45,7 +45,8 @@ async function analyze() {
   captureReviewDraft();
   const previous=state.report?{report:state.report,inputs:state.acceptedInputs,reviews:state.reviews,
     reviewsDirty:state.reviewsDirty,selected:state.selected,filter:state.filter,view:$('view-select').value}:null;
-  const inputs={example:state.example,lab:state.lab,upload:state.upload,zones:state.zones};
+  const inputs={example:state.example,lab:state.lab,upload:state.upload,zones:state.zones,detector:$('detector-select').value};
+  const query=`?detector=${encodeURIComponent(inputs.detector)}`;
   state.pendingReview=previous;
   stopDrawing();message('');clearReport();busy(true);
   const controller=new AbortController();state.controller=controller;
@@ -54,12 +55,12 @@ async function analyze() {
   try {
     let result;
     if(state.lab){
-      result=await fetchJSON(`/api/lab/${encodeURIComponent(state.lab)}/run`,{method:'POST',signal:controller.signal});
+      result=await fetchJSON(`/api/lab/${encodeURIComponent(state.lab)}/run${query}`,{method:'POST',signal:controller.signal});
     }else if(state.example){
-      result=await fetchJSON(`/api/examples/${encodeURIComponent(state.example)}/analyze`,{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:state.zones?JSON.stringify(state.zones):''});
+      result=await fetchJSON(`/api/examples/${encodeURIComponent(state.example)}/analyze${query}`,{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:state.zones?JSON.stringify(state.zones):''});
     }else{
       const form=new FormData();
-      form.append('current',state.upload.current);form.append('observed_on',state.upload.date);
+      form.append('current',state.upload.current);form.append('observed_on',state.upload.date);form.append('detector',inputs.detector);
       if(state.upload.reference){form.append('reference',state.upload.reference);form.append('reference_on',state.upload.referenceDate);form.append('same_orbit',String(state.upload.sameOrbit));}
       if(state.zones)form.append('zones',JSON.stringify(state.zones));
       result=await fetchJSON('/api/analyze',{method:'POST',body:form,signal:controller.signal});
@@ -79,6 +80,7 @@ async function analyze() {
     if(previous){
       Object.assign(state,previous.inputs,{report:previous.report,acceptedInputs:previous.inputs,reviews:previous.reviews,
         reviewsDirty:previous.reviewsDirty,selected:previous.selected,filter:previous.filter});
+      if(previous.inputs?.detector)$('detector-select').value=previous.inputs.detector;
       document.querySelectorAll('.example').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.exampleId===state.example)));
       render();
       if(state.report.images[previous.view]){$('view-select').value=previous.view;renderView();}
@@ -281,6 +283,11 @@ $('review-file').addEventListener('change',async event=>{
     state.reviews=reviews;state.reviewsDirty=false;renderZones();renderDetail();
     message(`Restored ${Object.keys(reviews).length} human reviews locally. These are unverified annotations, not authenticated findings. Measurements are unchanged.`);
   }catch(error){message(error.message);}
+});
+$('detector-select').addEventListener('change',()=>{
+  if(!state.report||state.controller)return;
+  if(confirmReviewReplacement())return analyze();
+  $('detector-select').value=state.acceptedInputs.detector;
 });
 $('view-select').addEventListener('change',renderView);$('evidence-toggle').addEventListener('change',renderView);$('zones-toggle').addEventListener('change',renderZones);
 $('comparison-toggle').addEventListener('change',renderView);$('comparison-position').addEventListener('input',renderView);

@@ -14,10 +14,12 @@ from starlette.datastructures import UploadFile
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from watertrace import __version__
-from watertrace.catalog import examples, find_example, optical_preview, radar_path
+from watertrace.catalog import DATA, examples, find_example, optical_preview, radar_path
+from watertrace.detector import DEFAULT_DETECTOR, ModelUnavailable
 from watertrace.engine import InvalidRaster, MAX_BYTES
+from watertrace.flood import FloodCaseUnavailable, flood_report, load_case
 from watertrace.limits import RequestLimits
-from watertrace.service import run_analysis
+from watertrace.service import DETECTORS, run_analysis
 from watertrace.lab import cases, case_by_id, run_case
 from watertrace.zone_input import load_zones, MAX_ZONE_BYTES
 
@@ -54,6 +56,19 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/fields")
+def fields_page():
+    return FileResponse(STATIC / "fields.html")
+
+
+@app.get("/api/flood")
+def flood_fields():
+    try:
+        return flood_report(load_case(DATA))
+    except FloodCaseUnavailable as exc:
+        raise HTTPException(503, str(exc)) from None
+
+
 @app.get("/api/health")
 def health():
     return {"status":"ok", "version":__version__, "opencv":cv2.__version__, "deployment":os.getenv("WATERTRACE_DEPLOYMENT","local"),
@@ -71,19 +86,23 @@ def list_lab():
 
 
 @app.post('/api/lab/{identifier}/run')
-async def analyze_lab(identifier: str, request: Request):
+async def analyze_lab(identifier: str, request: Request, detector: str = DEFAULT_DETECTOR):
     if case_by_id(identifier) is None:
         raise HTTPException(404,'Lab case not found.')
+    if detector not in DETECTORS:
+        raise HTTPException(422,"Choose the 'learned' or 'threshold' detector.")
     if await request.body():
         raise HTTPException(422,'Lab cases have fixed inputs; no custom payload is accepted.')
     def bounded_case():
         if not SLOTS.acquire(False):raise HTTPException(429,'Two analyses are already running. Please retry shortly.')
         try:
-            return run_case(identifier)
+            return run_case(identifier, detector)
         except FileNotFoundError:
             raise HTTPException(503,'Download the regional replay cases: python scripts/fetch_watertrace_data.py --split lab') from None
         except InvalidRaster as exc:
             raise HTTPException(422,str(exc)) from None
+        except ModelUnavailable as exc:
+            raise HTTPException(503,f'{exc} Restore them or choose the threshold detector.') from None
         except Exception as exc:
             logging.getLogger(__name__).error('Lab failed (%s)',type(exc).__name__)
             raise HTTPException(500,'Lab analysis failed. No result was produced.') from None
@@ -99,6 +118,8 @@ def execute(raw, **kwargs):
         return run_analysis(raw, **kwargs)
     except InvalidRaster as exc:
         raise HTTPException(422, str(exc)) from None
+    except ModelUnavailable as exc:
+        raise HTTPException(503, f"{exc} Restore them or choose the threshold detector.") from None
     except Exception as exc:
         logging.getLogger(__name__).error("Analysis failed (%s)", type(exc).__name__)
         raise HTTPException(500, "Analysis failed. No result was produced.") from None
@@ -119,7 +140,7 @@ def parse_zones(text):
 
 
 @app.post("/api/examples/{identifier}/analyze")
-async def analyze_example(identifier: str, request: Request):
+async def analyze_example(identifier: str, request: Request, detector: str = DEFAULT_DETECTOR):
     item = find_example(identifier)
     if not item:
         raise HTTPException(404, "Example not found.")
@@ -132,7 +153,7 @@ async def analyze_example(identifier: str, request: Request):
             raw = radar_path(item).read_bytes()
         except OSError:
             raise HTTPException(503, 'Example radar is unavailable; restore the local demo data.') from None
-        return execute(raw, name=item['title'], observed_on=item['date'], zones=zones)
+        return execute(raw, name=item['title'], observed_on=item['date'], zones=zones, detector=detector)
     result = await run_in_threadpool(example_result)
     try:
         result["images"]["optical"] = await run_in_threadpool(optical_preview, item)
@@ -151,14 +172,14 @@ async def analyze_example(identifier: str, request: Request):
 async def analyze_upload(request: Request):
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         raise HTTPException(415, "Upload GeoTIFF files as multipart/form-data.")
-    async with request.form(max_files=2, max_fields=5, max_part_size=200_000) as form:
-        allowed = {"current", "reference", "observed_on", "reference_on", "same_orbit", "zones"}
+    async with request.form(max_files=2, max_fields=6, max_part_size=200_000) as form:
+        allowed = {"current", "reference", "observed_on", "reference_on", "same_orbit", "zones", "detector"}
         if any(key not in allowed for key in form) or len(form.multi_items()) != len(form):
             raise HTTPException(422, "Unexpected or duplicate form fields.")
         current, earlier = form.get("current"), form.get("reference")
         if not isinstance(current, UploadFile) or (earlier is not None and not isinstance(earlier, UploadFile)):
             raise HTTPException(422, "Choose a current VV/VH GeoTIFF and optionally an earlier GeoTIFF.")
-        for key in ("observed_on", "reference_on", "same_orbit", "zones"):
+        for key in ("observed_on", "reference_on", "same_orbit", "zones", "detector"):
             if key in form and not isinstance(form[key], str):
                 raise HTTPException(422, "Metadata fields must be text.")
         raw = await current.read(MAX_BYTES+1)
@@ -166,7 +187,8 @@ async def analyze_upload(request: Request):
         if len(raw) > MAX_BYTES or (reference is not None and len(reference) > MAX_BYTES):
             raise HTTPException(413, "Each GeoTIFF must be no larger than 24 MiB.")
         return await run_in_threadpool(execute, raw, name="Uploaded study area", observed_on=form.get("observed_on") or None,
-            reference_raw=reference, reference_on=form.get("reference_on") or None, same_orbit=form.get("same_orbit") == "true", zones=parse_zones(form.get("zones")))
+            reference_raw=reference, reference_on=form.get("reference_on") or None, same_orbit=form.get("same_orbit") == "true", zones=parse_zones(form.get("zones")),
+            detector=form.get("detector") or DEFAULT_DETECTOR)
 
 
 app.mount("/static", StaticFiles(directory=STATIC, check_dir=False), name="static")

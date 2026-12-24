@@ -1,6 +1,6 @@
-"""Download explicit Sen1Floods11 subsets; labels are for evaluation, not inference.
+"""Download explicit Sen1Floods11 subsets; labels are for training/evaluation, never inference.
 
-Usage: python scripts/fetch_watertrace_data.py --split demo|lab|valid|test
+Usage: python scripts/fetch_watertrace_data.py --split demo|lab|train|valid|test|bolivia
 Data stays in ignored data/watertrace. No cloud credentials are needed.
 """
 import argparse
@@ -63,7 +63,7 @@ def fetch(client, key, expected=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=["demo", "lab", "valid", "test"], default="demo")
+    parser.add_argument("--split", choices=["demo", "lab", "train", "valid", "test", "bolivia"], default="demo")
     args = parser.parse_args()
     records = recorded_objects(DATA)
     with httpx.Client(timeout=60, follow_redirects=False) as client:

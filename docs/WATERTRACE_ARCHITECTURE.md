@@ -9,7 +9,8 @@ Help a cooperative or NGO reviewer separate (1) areas with water-like evidence, 
 | Component | Responsibility |
 |---|---|
 | `watertrace/engine.py` | Bounded GeoTIFF decoding, georeferencing, classification, pair alignment, polygon summaries |
-| `watertrace/service.py` | Source hashes, dates, trace, PNG overlays and structured reports |
+| `watertrace/detector.py` / `models/` | Learned v2 detector: shared preprocessing, tiled OpenCV DNN inference, abstention; weights verified against their recorded SHA-256 before loading |
+| `watertrace/service.py` | Detector selection, source hashes, dates, trace, PNG overlays and structured reports |
 | `watertrace/decisions.py` | Versioned field-review gates; independent of frozen pixel classification |
 | `watertrace/lab.py` | Allowlisted selected replays, post-inference reference scoring, synthetic contract exercises |
 | `watertrace/main.py` / `limits.py` | Local API, multipart validation, admission and body limits, privacy-safe errors |
@@ -19,6 +20,7 @@ Help a cooperative or NGO reviewer separate (1) areas with water-like evidence, 
 | `watertrace/static/` | Buildless UI, map/zone selection, drawing/import, in-memory human review and JSON/GeoJSON export |
 | `watertrace/cli.py` | Same analysis without a browser; private no-overwrite output |
 | `scripts/evaluate_watertrace.py` | Separate independent-label scoring; never imported by inference |
+| `scripts/train_watertrace_model.py` | Offline training, calibration and ONNX export from train/valid only; needs `requirements-train.txt`, never imported by the app |
 | `watertrace/pair_search.py` / `scripts/prepare_watertrace_pair.py` | Bounded provider-specific metadata shortlist, explicit acquisition approval and quality-preserving crop conversion; no autonomous interventions |
 
 ## Fixed v1 image policy
@@ -31,7 +33,20 @@ Help a cooperative or NGO reviewer separate (1) areas with water-like evidence, 
 6. OpenCV connected-components analysis removes water components under nine pixels **to unknown, not to dry**. Eight-neighbor connectivity is used.
 7. If an earlier image exists, enforce exactly matching CRS, grid, dimensions, ordered dates, and user confirmation of acquisition compatibility. New-water candidates require earlier no-water / current water; earlier unknown does not qualify. Repeat-water means observed at both endpoints, not continuous inundation.
 
-The heuristic is transparent and fast, but not a learned model or calibrated confidence score. OpenCV is substantive: median filtering, Otsu, valid-neighborhood erosion, connected components and visualization encoding execute in the actual inference path. The current distribution reports OpenCV 5.0.0. No COOL backend or Graviton run has been verified.
+The v1 heuristic is transparent and fast, but not a learned model or calibrated confidence score. OpenCV is substantive: median filtering, Otsu, valid-neighborhood erosion, connected components and visualization encoding execute in the actual inference path. The current distribution reports OpenCV 5.0.0. No COOL backend or Graviton run has been verified.
+
+## Learned v2 image policy
+
+1. Apply steps 1 and 2 above unchanged: the same admission rules, and the same refusal to assess pixels touching invalid input.
+2. Normalize VV and VH with training-split statistics and add a validity channel. `prepare` is the single implementation used by both training and inference, so preprocessing cannot drift between them.
+3. Run a compact U-Net through OpenCV DNN on 512×512 tiles. Larger scenes use overlapping tiles and cut mid-overlap, so no seam sits at a tile edge. Smaller scenes are padded with pixels marked invalid.
+4. Calibrate the logit with two validation-fitted parameters. Probabilities inside the abstention band are unknown.
+5. Pixels whose filtered VV, VH or VV−VH is outside the training range are unknown, however confident the network is.
+6. Water components under nine pixels become unknown, as in v1. Pair comparison (step 7) is identical and applies one detector to both dates.
+
+Missing or altered weights fail closed with an explicit error; the app never silently switches detector. Every report names its detector policy, and v2 reports also carry the model digest, so notes cannot be restored onto a result from a different model. See the [protocol and model card](WATERTRACE_LEARNED_MODEL.md).
+
+`run_analysis` defaults to v1 so saved reports and the prepared pair replay exactly. The app and CLI choose their detector explicitly through `DEFAULT_DETECTOR`.
 
 ## Geographic accounting
 
@@ -60,6 +75,7 @@ Reports and zones contain `temporal_support` under `paired-evidence-v1`; it is `
 
 - `GET /api/health`: readiness, OpenCV version, local/container label, no COOL claim.
 - `GET /api/examples`: allowlisted examples and local availability.
+- `POST /api/examples/{id}/analyze` and `POST /api/lab/{id}/run` accept `?detector=learned|threshold`; `POST /api/analyze` takes the same value as a form field. Unavailable weights return 503. Synthetic lab exercises always use v1, because they test the rules around the detector.
 - `POST /api/examples/{id}/analyze`: optional GeoJSON body; no arbitrary paths/URLs.
 - `POST /api/analyze`: current TIFF; optional earlier TIFF; dates; same-orbit confirmation; optional GeoJSON.
 - `GET /api/lab`: fixed cases and local availability. `POST /api/lab/{id}/run`: fixed inputs only, no body or client-supplied paths. Uses the same two-slot admission limit as analysis. Missing real data returns actionable 503; unknown IDs return 404.

@@ -141,11 +141,11 @@ def classify(raster):
                      "warning": "Agreement is a heuristic, not a calibrated probability. Dark surfaces can mimic water; flooded vegetation can be missed."}
 
 
-def compare(current, reference):
+def compare(current, reference, classifier=classify):
     if current.dimensions != reference.dimensions or current.crs != reference.crs or not current.transform.almost_equals(reference.transform, precision=1e-10):
         raise InvalidRaster("Earlier and current rasters must share the exact CRS, grid and dimensions. Reproject upstream.")
-    now, policy = classify(current)
-    before, previous_policy = classify(reference)
+    now, policy = classifier(current)
+    before, previous_policy = classifier(reference)
     return now, (now == 2) & (before == 1), (now == 2) & (before == 2), before, policy, previous_policy
 
 

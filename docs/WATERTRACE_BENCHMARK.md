@@ -39,6 +39,8 @@ WaterTrace: TP 1,356,572; FP 438,521; FN 1,209,529; TN 17,512,745. Of the false 
 
 Pakistan and Sri Lanka are explicit failures relative to the baseline's IoU. Sri Lanka recall is only 21.7%; do not present pooled precision as universal reliability. Terrain, vegetation and calibration effects are plausible error sources, not diagnoses proven by this evaluation.
 
+The [learned v2 detector](WATERTRACE_LEARNED_MODEL.md) was later scored on this split and on the unseen Bolivia event. The v1 results on this page are unchanged and v1 remains the default.
+
 ## Limits and next evaluation
 
 These labels distinguish water/no-water, not newly flooded farmland, crop damage, depth, irrigation intent, duration or access safety. No field-boundary ground truth or human task-time study was run. No learned/published flood model comparison was run. Runtime measurements include local environment effects and are not a cloud/backend benchmark.

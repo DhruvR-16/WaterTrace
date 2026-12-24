@@ -1,0 +1,952 @@
+{
+  "policy": "surface-water-screen-v1",
+  "learned_policy": "surface-water-unet-v2",
+  "model_sha256": "607621bcab66778dc8f3cd60dae22e619b4d105f279cae53bcb3cd13a9c60f65",
+  "split": "bolivia",
+  "chips": 15,
+  "rejected_chips": 0,
+  "scope": "Water/no-water labels, not flood onset, agricultural impact, or inspection success.",
+  "protocol": "NoData truth excluded only during scoring. Unknown predictions count as negatives in full recall/IoU. Rejected scenes are entirely unknown for all methods and remain in scoring. Baseline is unfiltered VH Otsu under the same input-admission policy. Diagnostic ablations: fixed 3x3 median and valid-neighborhood erosion; unbounded Otsu on VH or agreement of VV and VH. No margin or component filtering. Exposed-test exploratory comparison, not blind validation or a learned-model benchmark.",
+  "manifest_sha256": "efc9f0b4c84aa453788f9a4769b74b6179c8c1221c9ab4748b8c77228b072ce9",
+  "runtime": {
+    "python": "3.13.6",
+    "opencv": "5.0.0",
+    "numpy": "2.2.6",
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2"
+  },
+  "pooled": {
+    "watertrace": {
+      "tp": 287027,
+      "fp": 32380,
+      "fn": 167837,
+      "tn": 2380571,
+      "labeled": 2867815,
+      "assessed": 2266423,
+      "unknown_water": 146209,
+      "precision": 0.8986246387837461,
+      "recall": 0.6310171831580429,
+      "iou": 0.5890826772623162,
+      "assessed_fraction": 0.7902960965055277
+    },
+    "vh_otsu": {
+      "tp": 391190,
+      "fp": 563558,
+      "fn": 63674,
+      "tn": 1849393,
+      "labeled": 2867815,
+      "assessed": 2824434,
+      "unknown_water": 2963,
+      "precision": 0.4097311541893777,
+      "recall": 0.8600153012768652,
+      "iou": 0.3841138545710914,
+      "assessed_fraction": 0.9848731525569118
+    },
+    "filtered_vh_otsu": {
+      "tp": 400213,
+      "fp": 538561,
+      "fn": 54651,
+      "tn": 1874390,
+      "labeled": 2867815,
+      "assessed": 2799528,
+      "unknown_water": 7598,
+      "precision": 0.4263145336364237,
+      "recall": 0.8798519997185972,
+      "iou": 0.4028618164431135,
+      "assessed_fraction": 0.976188491935498
+    },
+    "filtered_dual_otsu": {
+      "tp": 363053,
+      "fp": 289848,
+      "fn": 91811,
+      "tn": 2123103,
+      "labeled": 2867815,
+      "assessed": 2799528,
+      "unknown_water": 7598,
+      "precision": 0.5560613324225265,
+      "recall": 0.7981572513982201,
+      "iou": 0.4875079225257549,
+      "assessed_fraction": 0.976188491935498
+    },
+    "watertrace_v2": {
+      "tp": 277512,
+      "fp": 32150,
+      "fn": 177352,
+      "tn": 2380801,
+      "labeled": 2867815,
+      "assessed": 2759315,
+      "unknown_water": 32111,
+      "precision": 0.8961771221525405,
+      "recall": 0.6100988427310141,
+      "iou": 0.5698234547672141,
+      "assessed_fraction": 0.9621663182597204
+    }
+  },
+  "by_event": {
+    "Bolivia": {
+      "watertrace": {
+        "tp": 287027,
+        "fp": 32380,
+        "fn": 167837,
+        "tn": 2380571,
+        "labeled": 2867815,
+        "assessed": 2266423,
+        "unknown_water": 146209,
+        "precision": 0.8986246387837461,
+        "recall": 0.6310171831580429,
+        "iou": 0.5890826772623162,
+        "assessed_fraction": 0.7902960965055277
+      },
+      "vh_otsu": {
+        "tp": 391190,
+        "fp": 563558,
+        "fn": 63674,
+        "tn": 1849393,
+        "labeled": 2867815,
+        "assessed": 2824434,
+        "unknown_water": 2963,
+        "precision": 0.4097311541893777,
+        "recall": 0.8600153012768652,
+        "iou": 0.3841138545710914,
+        "assessed_fraction": 0.9848731525569118
+      },
+      "filtered_vh_otsu": {
+        "tp": 400213,
+        "fp": 538561,
+        "fn": 54651,
+        "tn": 1874390,
+        "labeled": 2867815,
+        "assessed": 2799528,
+        "unknown_water": 7598,
+        "precision": 0.4263145336364237,
+        "recall": 0.8798519997185972,
+        "iou": 0.4028618164431135,
+        "assessed_fraction": 0.976188491935498
+      },
+      "filtered_dual_otsu": {
+        "tp": 363053,
+        "fp": 289848,
+        "fn": 91811,
+        "tn": 2123103,
+        "labeled": 2867815,
+        "assessed": 2799528,
+        "unknown_water": 7598,
+        "precision": 0.5560613324225265,
+        "recall": 0.7981572513982201,
+        "iou": 0.4875079225257549,
+        "assessed_fraction": 0.976188491935498
+      },
+      "watertrace_v2": {
+        "tp": 277512,
+        "fp": 32150,
+        "fn": 177352,
+        "tn": 2380801,
+        "labeled": 2867815,
+        "assessed": 2759315,
+        "unknown_water": 32111,
+        "precision": 0.8961771221525405,
+        "recall": 0.6100988427310141,
+        "iou": 0.5698234547672141,
+        "assessed_fraction": 0.9621663182597204
+      }
+    }
+  },
+  "elapsed_seconds": 1.89,
+  "cases": [
+    {
+      "image": "Bolivia_103757_S1Hand.tif",
+      "sha256": "d7c7630e6540b3d32b063ed079d73e55c95b1c0347f5d94257b2b7300befb4c8",
+      "event": "Bolivia",
+      "label": "Bolivia_103757_LabelHand.tif",
+      "label_sha256": "3a48e1af6d70db96895a3a196dc86e6264c97772d85308039b0a2095e3154b6e",
+      "rejection": null,
+      "watertrace": {
+        "tp": 26392,
+        "fp": 755,
+        "fn": 8970,
+        "tn": 51960,
+        "labeled": 88077,
+        "assessed": 74076,
+        "unknown_water": 7594
+      },
+      "vh_otsu": {
+        "tp": 30522,
+        "fp": 2798,
+        "fn": 4840,
+        "tn": 49917,
+        "labeled": 88077,
+        "assessed": 88077,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 31019,
+        "fp": 2589,
+        "fn": 4343,
+        "tn": 50126,
+        "labeled": 88077,
+        "assessed": 87359,
+        "unknown_water": 366
+      },
+      "filtered_dual_otsu": {
+        "tp": 29887,
+        "fp": 1781,
+        "fn": 5475,
+        "tn": 50934,
+        "labeled": 88077,
+        "assessed": 87359,
+        "unknown_water": 366
+      },
+      "watertrace_v2": {
+        "tp": 31043,
+        "fp": 2484,
+        "fn": 4319,
+        "tn": 50231,
+        "labeled": 88077,
+        "assessed": 84657,
+        "unknown_water": 1823
+      }
+    },
+    {
+      "image": "Bolivia_129334_S1Hand.tif",
+      "sha256": "9d09909c8067a8e0bbe1e2d6199a4656d3cf059c6c599f060d8f08ece3392646",
+      "event": "Bolivia",
+      "label": "Bolivia_129334_LabelHand.tif",
+      "label_sha256": "8dc1ea3c75551a72dfe64ebf03286fdaa1c1c83e200f13a75c8c6b5c75a6bedf",
+      "rejection": null,
+      "watertrace": {
+        "tp": 111097,
+        "fp": 2755,
+        "fn": 45546,
+        "tn": 78416,
+        "labeled": 237814,
+        "assessed": 179289,
+        "unknown_water": 42471
+      },
+      "vh_otsu": {
+        "tp": 139687,
+        "fp": 7745,
+        "fn": 16956,
+        "tn": 73426,
+        "labeled": 237814,
+        "assessed": 237065,
+        "unknown_water": 576
+      },
+      "filtered_vh_otsu": {
+        "tp": 142077,
+        "fp": 7798,
+        "fn": 14566,
+        "tn": 73373,
+        "labeled": 237814,
+        "assessed": 234149,
+        "unknown_water": 2466
+      },
+      "filtered_dual_otsu": {
+        "tp": 132256,
+        "fp": 5231,
+        "fn": 24387,
+        "tn": 75940,
+        "labeled": 237814,
+        "assessed": 234149,
+        "unknown_water": 2466
+      },
+      "watertrace_v2": {
+        "tp": 127488,
+        "fp": 6691,
+        "fn": 29155,
+        "tn": 74480,
+        "labeled": 237814,
+        "assessed": 223348,
+        "unknown_water": 10858
+      }
+    },
+    {
+      "image": "Bolivia_195474_S1Hand.tif",
+      "sha256": "a12ec27a55d6779bc278c0a57928741980723b0e1f94e5cd17d2c4f013ebd3ff",
+      "event": "Bolivia",
+      "label": "Bolivia_195474_LabelHand.tif",
+      "label_sha256": "abde104335e832d1e928c89d8af7fa730397abbb21f6edbb186be60f375b2c3c",
+      "rejection": null,
+      "watertrace": {
+        "tp": 21,
+        "fp": 351,
+        "fn": 1530,
+        "tn": 259433,
+        "labeled": 261335,
+        "assessed": 231932,
+        "unknown_water": 863
+      },
+      "vh_otsu": {
+        "tp": 1269,
+        "fp": 97446,
+        "fn": 282,
+        "tn": 162338,
+        "labeled": 261335,
+        "assessed": 261335,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 1334,
+        "fp": 96315,
+        "fn": 217,
+        "tn": 163469,
+        "labeled": 261335,
+        "assessed": 259305,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 1175,
+        "fp": 53738,
+        "fn": 376,
+        "tn": 206046,
+        "labeled": 261335,
+        "assessed": 259305,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 15,
+        "fp": 368,
+        "fn": 1536,
+        "tn": 259416,
+        "labeled": 261335,
+        "assessed": 258722,
+        "unknown_water": 32
+      }
+    },
+    {
+      "image": "Bolivia_23014_S1Hand.tif",
+      "sha256": "b0ad4a308f49acb26ebe584f210410ea41f0e6e2bf2196cff2e8f25f1f6d2516",
+      "event": "Bolivia",
+      "label": "Bolivia_23014_LabelHand.tif",
+      "label_sha256": "f10968b70fd631dad0db2058e19dbc35904c380f9c5ed3b66cbb2b1a20ff9a5a",
+      "rejection": null,
+      "watertrace": {
+        "tp": 6223,
+        "fp": 335,
+        "fn": 1557,
+        "tn": 201364,
+        "labeled": 209479,
+        "assessed": 174164,
+        "unknown_water": 1322
+      },
+      "vh_otsu": {
+        "tp": 7059,
+        "fp": 2116,
+        "fn": 721,
+        "tn": 199583,
+        "labeled": 209479,
+        "assessed": 182995,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 6962,
+        "fp": 910,
+        "fn": 818,
+        "tn": 200789,
+        "labeled": 209479,
+        "assessed": 181057,
+        "unknown_water": 224
+      },
+      "filtered_dual_otsu": {
+        "tp": 6881,
+        "fp": 690,
+        "fn": 899,
+        "tn": 201009,
+        "labeled": 209479,
+        "assessed": 181057,
+        "unknown_water": 224
+      },
+      "watertrace_v2": {
+        "tp": 7034,
+        "fp": 1441,
+        "fn": 746,
+        "tn": 200258,
+        "labeled": 209479,
+        "assessed": 180585,
+        "unknown_water": 376
+      }
+    },
+    {
+      "image": "Bolivia_233925_S1Hand.tif",
+      "sha256": "81cd862bdd3189940d0e0ed85032b7c4553d28f64d1a0cfa4a0d60afe21ed6a7",
+      "event": "Bolivia",
+      "label": "Bolivia_233925_LabelHand.tif",
+      "label_sha256": "f792ca8b079652aaaf2b477436a49a7fce656315270730035e95a8fd0ae7ad40",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 251,
+        "fn": 1,
+        "tn": 150285,
+        "labeled": 150537,
+        "assessed": 107173,
+        "unknown_water": 0
+      },
+      "vh_otsu": {
+        "tp": 0,
+        "fp": 52756,
+        "fn": 1,
+        "tn": 97780,
+        "labeled": 150537,
+        "assessed": 146294,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 0,
+        "fp": 63179,
+        "fn": 1,
+        "tn": 87357,
+        "labeled": 150537,
+        "assessed": 144855,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 36234,
+        "fn": 1,
+        "tn": 114302,
+        "labeled": 150537,
+        "assessed": 144855,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 750,
+        "fn": 1,
+        "tn": 149786,
+        "labeled": 150537,
+        "assessed": 144641,
+        "unknown_water": 0
+      }
+    },
+    {
+      "image": "Bolivia_242570_S1Hand.tif",
+      "sha256": "bb9877cebc95a130bf2bc1005796748aefea742ded8956b5e2e5de646c83a9db",
+      "event": "Bolivia",
+      "label": "Bolivia_242570_LabelHand.tif",
+      "label_sha256": "6e3717264855a6054a7805614d902622cff98bae1c4a23d9b05f84fb9d61cac5",
+      "rejection": null,
+      "watertrace": {
+        "tp": 15387,
+        "fp": 17239,
+        "fn": 11959,
+        "tn": 130922,
+        "labeled": 175507,
+        "assessed": 100143,
+        "unknown_water": 10632
+      },
+      "vh_otsu": {
+        "tp": 23988,
+        "fp": 55013,
+        "fn": 3358,
+        "tn": 93148,
+        "labeled": 175507,
+        "assessed": 175507,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 24340,
+        "fp": 55515,
+        "fn": 3006,
+        "tn": 92646,
+        "labeled": 175507,
+        "assessed": 173824,
+        "unknown_water": 349
+      },
+      "filtered_dual_otsu": {
+        "tp": 21395,
+        "fp": 33394,
+        "fn": 5951,
+        "tn": 114767,
+        "labeled": 175507,
+        "assessed": 173824,
+        "unknown_water": 349
+      },
+      "watertrace_v2": {
+        "tp": 623,
+        "fp": 850,
+        "fn": 26723,
+        "tn": 147311,
+        "labeled": 175507,
+        "assessed": 172177,
+        "unknown_water": 1108
+      }
+    },
+    {
+      "image": "Bolivia_290290_S1Hand.tif",
+      "sha256": "bbf07831042482b409570d46a4c335e2b404a5d1aa341c89bc9dfbc1fcd67d93",
+      "event": "Bolivia",
+      "label": "Bolivia_290290_LabelHand.tif",
+      "label_sha256": "686089e1a8bcb602e3311900743a854313bb7d0718479e82a6ee0128b3fde0b6",
+      "rejection": null,
+      "watertrace": {
+        "tp": 6935,
+        "fp": 1191,
+        "fn": 12764,
+        "tn": 183743,
+        "labeled": 204633,
+        "assessed": 152544,
+        "unknown_water": 11024
+      },
+      "vh_otsu": {
+        "tp": 17479,
+        "fp": 20963,
+        "fn": 2220,
+        "tn": 163971,
+        "labeled": 204633,
+        "assessed": 204633,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 17327,
+        "fp": 16739,
+        "fn": 2372,
+        "tn": 168195,
+        "labeled": 204633,
+        "assessed": 203216,
+        "unknown_water": 243
+      },
+      "filtered_dual_otsu": {
+        "tp": 14745,
+        "fp": 9741,
+        "fn": 4954,
+        "tn": 175193,
+        "labeled": 204633,
+        "assessed": 203216,
+        "unknown_water": 243
+      },
+      "watertrace_v2": {
+        "tp": 4862,
+        "fp": 974,
+        "fn": 14837,
+        "tn": 183960,
+        "labeled": 204633,
+        "assessed": 199077,
+        "unknown_water": 3178
+      }
+    },
+    {
+      "image": "Bolivia_294583_S1Hand.tif",
+      "sha256": "599aa979e6a9c47df1a8a8dbd07ccf999c630618a0079cf39ea0e8dbf8c91cba",
+      "event": "Bolivia",
+      "label": "Bolivia_294583_LabelHand.tif",
+      "label_sha256": "aa0d9f8c3783ea88587161a556165a405c0b7be8ccf29d99a3ba8dabbf53ec16",
+      "rejection": null,
+      "watertrace": {
+        "tp": 12015,
+        "fp": 1605,
+        "fn": 2993,
+        "tn": 113859,
+        "labeled": 130472,
+        "assessed": 122169,
+        "unknown_water": 2330
+      },
+      "vh_otsu": {
+        "tp": 13866,
+        "fp": 6785,
+        "fn": 1142,
+        "tn": 108679,
+        "labeled": 130472,
+        "assessed": 130472,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 13784,
+        "fp": 5325,
+        "fn": 1224,
+        "tn": 110139,
+        "labeled": 130472,
+        "assessed": 129137,
+        "unknown_water": 105
+      },
+      "filtered_dual_otsu": {
+        "tp": 13207,
+        "fp": 2332,
+        "fn": 1801,
+        "tn": 113132,
+        "labeled": 130472,
+        "assessed": 129137,
+        "unknown_water": 105
+      },
+      "watertrace_v2": {
+        "tp": 13930,
+        "fp": 3635,
+        "fn": 1078,
+        "tn": 111829,
+        "labeled": 130472,
+        "assessed": 127566,
+        "unknown_water": 517
+      }
+    },
+    {
+      "image": "Bolivia_312675_S1Hand.tif",
+      "sha256": "3752c30bb4682c28927962e30af0d83aff5c51df79b012dc93adb302db794c07",
+      "event": "Bolivia",
+      "label": "Bolivia_312675_LabelHand.tif",
+      "label_sha256": "00d901a6687a31ff7a30a5bee7029fafb0eed33b88462f997981ab7b3ea4333e",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2717,
+        "fp": 566,
+        "fn": 6858,
+        "tn": 147867,
+        "labeled": 158008,
+        "assessed": 131324,
+        "unknown_water": 6043
+      },
+      "vh_otsu": {
+        "tp": 9237,
+        "fp": 33786,
+        "fn": 338,
+        "tn": 114647,
+        "labeled": 158008,
+        "assessed": 158008,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 9096,
+        "fp": 21581,
+        "fn": 479,
+        "tn": 126852,
+        "labeled": 158008,
+        "assessed": 156924,
+        "unknown_water": 207
+      },
+      "filtered_dual_otsu": {
+        "tp": 8215,
+        "fp": 12907,
+        "fn": 1360,
+        "tn": 135526,
+        "labeled": 158008,
+        "assessed": 156924,
+        "unknown_water": 207
+      },
+      "watertrace_v2": {
+        "tp": 449,
+        "fp": 181,
+        "fn": 9126,
+        "tn": 148252,
+        "labeled": 158008,
+        "assessed": 156180,
+        "unknown_water": 641
+      }
+    },
+    {
+      "image": "Bolivia_314919_S1Hand.tif",
+      "sha256": "aa49b10df661f2a4d63ac90221273d76c2653563a79fe3b2eceb3f4dbc887283",
+      "event": "Bolivia",
+      "label": "Bolivia_314919_LabelHand.tif",
+      "label_sha256": "8f4e3bdd6a36f5e85a88e8a02e30e63f3f215fda00b7c70f279081a90b39af18",
+      "rejection": null,
+      "watertrace": {
+        "tp": 51214,
+        "fp": 2624,
+        "fn": 32464,
+        "tn": 102543,
+        "labeled": 188845,
+        "assessed": 142091,
+        "unknown_water": 29492
+      },
+      "vh_otsu": {
+        "tp": 70628,
+        "fp": 9039,
+        "fn": 13050,
+        "tn": 96128,
+        "labeled": 188845,
+        "assessed": 188845,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 73044,
+        "fp": 8557,
+        "fn": 10634,
+        "tn": 96610,
+        "labeled": 188845,
+        "assessed": 187027,
+        "unknown_water": 615
+      },
+      "filtered_dual_otsu": {
+        "tp": 63438,
+        "fp": 4657,
+        "fn": 20240,
+        "tn": 100510,
+        "labeled": 188845,
+        "assessed": 187027,
+        "unknown_water": 615
+      },
+      "watertrace_v2": {
+        "tp": 44624,
+        "fp": 4551,
+        "fn": 39054,
+        "tn": 100616,
+        "labeled": 188845,
+        "assessed": 181463,
+        "unknown_water": 4511
+      }
+    },
+    {
+      "image": "Bolivia_360519_S1Hand.tif",
+      "sha256": "261c40008d449d1e5d35aeae4650748fafd5bd5685c31448d2c58f4e98fdddcd",
+      "event": "Bolivia",
+      "label": "Bolivia_360519_LabelHand.tif",
+      "label_sha256": "5f2df254fd117a7bbb8a4dbdce76ce1c96c629706c35fc975d7f54db8e5541b0",
+      "rejection": null,
+      "watertrace": {
+        "tp": 43,
+        "fp": 227,
+        "fn": 2758,
+        "tn": 251063,
+        "labeled": 254091,
+        "assessed": 213687,
+        "unknown_water": 2677
+      },
+      "vh_otsu": {
+        "tp": 383,
+        "fp": 89759,
+        "fn": 2418,
+        "tn": 161531,
+        "labeled": 254091,
+        "assessed": 243678,
+        "unknown_water": 2387
+      },
+      "filtered_vh_otsu": {
+        "tp": 373,
+        "fp": 88522,
+        "fn": 2428,
+        "tn": 162768,
+        "labeled": 254091,
+        "assessed": 241605,
+        "unknown_water": 2409
+      },
+      "filtered_dual_otsu": {
+        "tp": 355,
+        "fp": 50086,
+        "fn": 2446,
+        "tn": 201204,
+        "labeled": 254091,
+        "assessed": 241605,
+        "unknown_water": 2409
+      },
+      "watertrace_v2": {
+        "tp": 61,
+        "fp": 861,
+        "fn": 2740,
+        "tn": 250429,
+        "labeled": 254091,
+        "assessed": 241302,
+        "unknown_water": 2432
+      }
+    },
+    {
+      "image": "Bolivia_379434_S1Hand.tif",
+      "sha256": "95d0beda1c4b04449c0d9c4f24599116d3cb38009093cb4d7ef26131f9a26974",
+      "event": "Bolivia",
+      "label": "Bolivia_379434_LabelHand.tif",
+      "label_sha256": "70125223f6fe6493ae7c836eb839ced1f7b8731dd1ac04166363238907506de1",
+      "rejection": null,
+      "watertrace": {
+        "tp": 2347,
+        "fp": 1873,
+        "fn": 8443,
+        "tn": 249481,
+        "labeled": 262144,
+        "assessed": 234373,
+        "unknown_water": 4115
+      },
+      "vh_otsu": {
+        "tp": 8211,
+        "fp": 73146,
+        "fn": 2579,
+        "tn": 178208,
+        "labeled": 262144,
+        "assessed": 262144,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 8608,
+        "fp": 68825,
+        "fn": 2182,
+        "tn": 182529,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 58
+      },
+      "filtered_dual_otsu": {
+        "tp": 6248,
+        "fp": 23200,
+        "fn": 4542,
+        "tn": 228154,
+        "labeled": 262144,
+        "assessed": 260100,
+        "unknown_water": 58
+      },
+      "watertrace_v2": {
+        "tp": 4417,
+        "fp": 5635,
+        "fn": 6373,
+        "tn": 245719,
+        "labeled": 262144,
+        "assessed": 256954,
+        "unknown_water": 959
+      }
+    },
+    {
+      "image": "Bolivia_432776_S1Hand.tif",
+      "sha256": "f51074aa752e2db2400742c1dce5e6b4c61b836517f2835a1832328c25cd6d83",
+      "event": "Bolivia",
+      "label": "Bolivia_432776_LabelHand.tif",
+      "label_sha256": "436c22ee850e8e381cfc62106f44aafe0df5e8ef9d7597d16a5db449bd7ece85",
+      "rejection": null,
+      "watertrace": {
+        "tp": 44994,
+        "fp": 2217,
+        "fn": 27151,
+        "tn": 82527,
+        "labeled": 156889,
+        "assessed": 104080,
+        "unknown_water": 23569
+      },
+      "vh_otsu": {
+        "tp": 57752,
+        "fp": 15139,
+        "fn": 14393,
+        "tn": 69605,
+        "labeled": 156889,
+        "assessed": 155397,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 61575,
+        "fp": 16030,
+        "fn": 10570,
+        "tn": 68714,
+        "labeled": 156889,
+        "assessed": 153819,
+        "unknown_water": 455
+      },
+      "filtered_dual_otsu": {
+        "tp": 54940,
+        "fp": 5452,
+        "fn": 17205,
+        "tn": 79292,
+        "labeled": 156889,
+        "assessed": 153819,
+        "unknown_water": 455
+      },
+      "watertrace_v2": {
+        "tp": 34285,
+        "fp": 3070,
+        "fn": 37860,
+        "tn": 81674,
+        "labeled": 156889,
+        "assessed": 147158,
+        "unknown_water": 4506
+      }
+    },
+    {
+      "image": "Bolivia_60373_S1Hand.tif",
+      "sha256": "c2dd9a80bda30a35d4e569eb8a256b0e556c21439c8a3f3ec78cd84a9faf28ac",
+      "event": "Bolivia",
+      "label": "Bolivia_60373_LabelHand.tif",
+      "label_sha256": "1a8f9a061535da2976d813d194b6f2f02a69b3f8af943516de1758680863b0c1",
+      "rejection": null,
+      "watertrace": {
+        "tp": 7642,
+        "fp": 391,
+        "fn": 4838,
+        "tn": 186148,
+        "labeled": 199019,
+        "assessed": 157723,
+        "unknown_water": 4076
+      },
+      "vh_otsu": {
+        "tp": 11108,
+        "fp": 17518,
+        "fn": 1372,
+        "tn": 169021,
+        "labeled": 199019,
+        "assessed": 199019,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 10672,
+        "fp": 4650,
+        "fn": 1808,
+        "tn": 181889,
+        "labeled": 199019,
+        "assessed": 197771,
+        "unknown_water": 101
+      },
+      "filtered_dual_otsu": {
+        "tp": 10311,
+        "fp": 2531,
+        "fn": 2169,
+        "tn": 184008,
+        "labeled": 199019,
+        "assessed": 197771,
+        "unknown_water": 101
+      },
+      "watertrace_v2": {
+        "tp": 8681,
+        "fp": 659,
+        "fn": 3799,
+        "tn": 185880,
+        "labeled": 199019,
+        "assessed": 196119,
+        "unknown_water": 1170
+      }
+    },
+    {
+      "image": "Bolivia_76104_S1Hand.tif",
+      "sha256": "6ef58adb2287b582f2c5580732ea28ea0481a2856367aa75cd7578cc8b5e76b8",
+      "event": "Bolivia",
+      "label": "Bolivia_76104_LabelHand.tif",
+      "label_sha256": "754f397d38f8bce498e9f3bd0c38f18c6f25e6018e7bbb42e79dc2c7f1fa4ffa",
+      "rejection": null,
+      "watertrace": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 190960,
+        "labeled": 190965,
+        "assessed": 141655,
+        "unknown_water": 1
+      },
+      "vh_otsu": {
+        "tp": 1,
+        "fp": 79549,
+        "fn": 4,
+        "tn": 111411,
+        "labeled": 190965,
+        "assessed": 190965,
+        "unknown_water": 0
+      },
+      "filtered_vh_otsu": {
+        "tp": 2,
+        "fp": 82026,
+        "fn": 3,
+        "tn": 108934,
+        "labeled": 190965,
+        "assessed": 189380,
+        "unknown_water": 0
+      },
+      "filtered_dual_otsu": {
+        "tp": 0,
+        "fp": 47874,
+        "fn": 5,
+        "tn": 143086,
+        "labeled": 190965,
+        "assessed": 189380,
+        "unknown_water": 0
+      },
+      "watertrace_v2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 190960,
+        "labeled": 190965,
+        "assessed": 189366,
+        "unknown_water": 0
+      }
+    }
+  ]
+}

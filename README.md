@@ -14,11 +14,13 @@ Built for a proposed farming-cooperative / NGO post-flood workflow: **water obse
 
 - **Stack:** Python, OpenCV 5, FastAPI, Rasterio, PROJ and a buildless JavaScript interface.
 - **Core engineering:** bounded geospatial uploads, explicit unknown-pixel states, paired-date evidence accounting, recoverable review workflows and provenance-preserving exports.
-- **Evaluation:** reproducible 90-chip, 10-event benchmark with four methods, regional failure analysis and event-clustered uncertainty intervals. This is an exposed evaluation set, not a new blind test.
+- **Two detectors:** a transparent threshold screen (default) and an experimental U-Net run by OpenCV DNN, trained in this repository under a protocol written before training. Reports name the one that produced them.
+- **Evaluation:** reproducible 90-chip, 10-event benchmark with five methods, plus one flood event no model had seen, regional failure analysis and event-clustered uncertainty intervals. This is an exposed evaluation set, not a new blind test.
 - **Verification:** offline software tests, generated edge cases, cache-integrity checks and report replay. These verify software behavior and reproducibility, not field impact.
 
 Start with the [architecture](docs/WATERTRACE_ARCHITECTURE.md),
 [evaluation](docs/WATERTRACE_BENCHMARK.md),
+[learned detector](docs/WATERTRACE_LEARNED_MODEL.md),
 [engineering decisions](docs/WATERTRACE_ENGINEERING.md), or
 [demo and deployment guide](docs/WATERTRACE_DEMO_DEPLOYMENT.md).
 
@@ -47,6 +49,23 @@ Open [the local workspace](http://127.0.0.1:8000). Stop with `Ctrl+C`. The downl
 
 Without downloading, upload your own **trusted, north-up, calibrated VV/VH dB GeoTIFF**. Exactly two bands (VV, VH), at most 24 MiB and 2 million pixels, at least 16×16, with a CRS and local extent. Calibration and terrain correction happen upstream; the app cannot verify them from pixel values alone.
 
+## Fields to visit (prototype)
+
+After a flood, which fields should someone check first? This page ranks 30 plots using Copernicus flood maps of the August–September 2025 Beas flood near Sultanpur Lodhi, Punjab. It does not use this project's own detectors.
+
+```sh
+.venv/bin/python scripts/fetch_flood_case.py
+```
+
+The download is about 1 MB and needs no account. Start the app and open [Fields to visit](http://127.0.0.1:8000/fields).
+
+- **The plots are made up, the flood data is real.** One 4 ha plot is placed on random cropland in each cell of a grid, without looking at the flood maps. They are not farm boundaries.
+- **Ranking:** most flooded passes first, then the largest flooded area. A pass counts when at least 10% of the plot is flooded.
+- **Unknown is never dry.** Copernicus uses the same value for "no flood" and "cannot assess". This page separates them using its exclusion mask, and lists plots it cannot judge as "Can't tell".
+- **Limits:** passes are 4–8 days apart, water under crops can be missed, and nothing here confirms crop damage or safe access. Copernicus can also mark paddies flooded on purpose: it reported flood on 11.6% of this area on 16 June 2025, during rice transplanting. This case starts after that season; other dates and places would need a crop calendar.
+
+Contains modified Copernicus Emergency Management Service information 2025 and modified Copernicus Sentinel data. Plot placement uses [ESA WorldCover 2021](https://esa-worldcover.org), CC BY 4.0.
+
 ## What you can do
 
 - **No files? Choose “Try without files.”** A generated paired-radar practice case runs through the actual local analysis pipeline without a data download or account. It supports inspecting evidence, reviewing zones and exporting notes. Synthetic labels remain visible; this is not an analysis of a real location. For actual satellite imagery, use an installed historical example or upload calibrated radar. Missing examples are marked “Not downloaded” with setup instructions rather than starting a failing analysis. The WaterTrace service must still be running.
@@ -66,6 +85,7 @@ Without downloading, upload your own **trusted, north-up, calibrated VV/VH dB Ge
 - Compare an earlier/current pair on the exact same CRS, grid, and dimensions after confirming matching orbit, direction, polarization, and calibration. Report new-water candidates, water seen at both dates, and current water without a usable earlier baseline separately. **Two dates never imply continuous duration.**
 - Filter water/uncertainty queues, select zones on the image or list, add human review notes, and export a JSON evidence report with source digests, geometry, policy, dates, and trace.
 - Export all review boundaries as GeoJSON for a geographic handoff, retaining measured water/unknown areas, review gates, provenance and separate unverified notes. These polygons are **review zones, not detected water outlines**.
+- Switch **Water detector** in the sidebar to rerun the same observation with the experimental learned model. A switch that fails, or that you decline, keeps the previous result, notes and detector.
 - Run the same pipeline through a local CLI. Original imagery is excluded from CLI/report exports; coordinates and notes may still be sensitive.
 
 Reviews exist only in the current page memory. Draft notes are captured when selecting another zone or exporting. Switching observations or reanalyzing zones warns before replacing unexported notes; cancel to export first. If the request fails, times out or is cancelled, the previous accepted observation, original inputs, selection, queue filter and notes are restored and labeled **PREVIOUS RESULT**. The failed request has not produced a new result. Resubmit the attempted inputs to retry, or export the restored review.
@@ -108,6 +128,17 @@ Open **Evidence Lab** in the top bar. Test missing earlier pixels, repeated wate
 
 ## Evidence, not a headline accuracy score
 
+### Learned detector: better on known floods, not on an unseen one
+
+| Water IoU | Threshold v1 (default) | Learned v2 (experimental) |
+|---|---:|---:|
+| Test: 90 chips, 10 events also in training | 45.1% | **65.4%** |
+| Bolivia: 15 chips, event never seen | **58.9%** | 57.0% |
+
+v2 improved IoU on every known event and answered for 98% of pixels instead of 69%. It did not beat v1 on the unseen event, so by the rule recorded before training **v1 remains the default**. v2 also tends to call missed water dry where v1 says unknown: on Bolivia, 31.9% of labeled water against 4.8%. Never read a v2 no-water result as clearance. See the [protocol, all events and limits](docs/WATERTRACE_LEARNED_MODEL.md).
+
+### Threshold screen
+
 The [filtered-baseline experiment](docs/WATERTRACE_EXPERIMENTS.md) adds two fixed controls without changing production inference. The [demo and deployment guide](docs/WATERTRACE_DEMO_DEPLOYMENT.md) includes a technical report index, architecture diagram, walkthrough and local deployment rehearsal. The owner has requested AWS deployment; provisioning awaits an approved account/profile, region and spending cap. No AWS deployment is claimed.
 
 The initial fixed policy was evaluated on all **90 chips in the Sen1Floods11 v1.1 test split**, across 10 events and 20,517,367 labeled pixels. Inference never reads labels. One rejected scene remains in scoring as wholly unknown; unknown water counts as missed water, not as an excluded hard case.
@@ -124,7 +155,7 @@ The initial fixed policy was evaluated on all **90 chips in the Sen1Floods11 v1.
 For an interview-ready verification path, after setup run `make verify` (offline
 software checks). After downloading the test split, run
 `make reproduce OUT=artifacts/interview-run` with a new output directory. This
-verifies cached bytes, reruns all four methods and produces an event-clustered
+verifies cached bytes, reruns all five methods and produces an event-clustered
 [uncertainty audit](docs/WATERTRACE_UNCERTAINTY.md). It reproduces an exposed
 benchmark, not a new blind test. See the [engineering case studies](docs/WATERTRACE_ENGINEERING.md)
 for design decisions, failure modes and test references.
@@ -159,7 +190,7 @@ The test download is about 147 MB. The evaluator refuses to replace an existing 
 .venv/bin/python scripts/verify_watertrace_data.py --split demo
 ```
 
-Choose `demo`, `lab`, `valid`, or `test`; use `--data /absolute/cache/path` for a custom location. The command makes no network requests or file changes. It checks each manifest-listed object's size and SHA-256, reports `ok`, `missing`, `mismatch`, or `unreadable_or_unsafe`, and exits `0` for a matching cache, `1` for failed objects, or `2` for a missing/invalid manifest. This verifies consistency with a local record—not upstream authenticity, valid radar calibration, complete dataset membership, or scientific accuracy.
+Choose `demo`, `lab`, `train`, `valid`, `test`, or `bolivia`; use `--data /absolute/cache/path` for a custom location. The command makes no network requests or file changes. It checks each manifest-listed object's size and SHA-256, reports `ok`, `missing`, `mismatch`, or `unreadable_or_unsafe`, and exits `0` for a matching cache, `1` for failed objects, or `2` for a missing/invalid manifest. This verifies consistency with a local record—not upstream authenticity, valid radar calibration, complete dataset membership, or scientific accuracy.
 
 The downloader now checks existing manifests before reuse and refuses to silently record changed bytes as a fresh baseline. Missing objects can be downloaded again but must match their recorded hashes. Files not covered by a manifest must match a fresh download before reuse. On a mismatch, preserve or move the named file aside, then rerun the relevant download; do not delete the manifest to bypass the warning. Conflicting manifests require manual reconciliation. Downloaded objects are published without overwriting another writer, and manifests are replaced only after a complete staged write. A failed batch can leave completed objects for the next run, but does not publish a partial new manifest.
 
@@ -172,7 +203,7 @@ mkdir -p artifacts
   --date 2016-08-12 --output artifacts/india-review.json
 ```
 
-Use `--reference earlier.tif --reference-date YYYY-MM-DD --same-orbit` for a verified matching pair, and `--zones zones.geojson` for your own review polygons. Output is created with mode `0600` on POSIX. Reports are fully written and flushed to a private temporary file in the output directory, then published without replacing an existing path—including symlinks. A handled write/publication failure removes the temporary file and does not create a partial report. This requires filesystem hard-link support; unsupported filesystems return an output error. A process crash can leave a private `.watertrace-*.tmp` file, and power-loss durability is not guaranteed. Exit codes: `0` saved, `2` invalid/unreadable input or output error, `3` output already exists. A saved report is not a safety clearance.
+Add `--detector learned` for the experimental model. Use `--reference earlier.tif --reference-date YYYY-MM-DD --same-orbit` for a verified matching pair, and `--zones zones.geojson` for your own review polygons. Output is created with mode `0600` on POSIX. Reports are fully written and flushed to a private temporary file in the output directory, then published without replacing an existing path—including symlinks. A handled write/publication failure removes the temporary file and does not create a partial report. This requires filesystem hard-link support; unsupported filesystems return an output error. A process crash can leave a private `.watertrace-*.tmp` file, and power-loss durability is not guaranteed. Exit codes: `0` saved, `2` invalid/unreadable input or output error, `3` output already exists. A saved report is not a safety clearance.
 
 To create a geographic handoff instead, add `--format geojson` and choose a new output path such as `--output artifacts/india-zones.geojson`. The default remains `--format json`. CLI exports contain no browser-session notes; use the browser export to include those annotations. Both formats omit raster/preview payloads, but coordinates and notes can still disclose sensitive information.
 
@@ -181,7 +212,8 @@ To create a geographic handoff instead, add `--format geojson` and choose a new 
 ```text
 Trusted radar GeoTIFF(s) + dates + optional GeoJSON
   → bounded local FastAPI upload → Rasterio / PROJ validation
-  → OpenCV median filter → bounded Otsu → VV/VH agreement
+  → threshold screen: OpenCV median filter → bounded Otsu → VV/VH agreement
+    or learned U-Net: OpenCV DNN → calibrated abstention → out-of-range check
   → connected components + explicit unknown pixels
   → optional exact-grid earlier/current comparison
   → geodesic areas + separate human-review queues
