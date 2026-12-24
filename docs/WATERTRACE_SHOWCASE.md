@@ -17,6 +17,8 @@ All four were selected **after inspecting the exposed v1 test results**. The str
 | Pakistan, 2017-06-28 | Pakistan_167553 | 0.7% | 21.5% | 0.7% | 41,873 false alarms; a plausible-looking map can be wrong |
 | Sri Lanka, 2017-05-30 | Sri-Lanka_534068 | 99.6% | 1.0% | 1.0% | 254,594 missed-water pixels; high precision alone is misleading |
 
+The table shows the default v1 screen. The same chips under the experimental v2 detector, listed for contrast and not as an accuracy claim: India_80221 IoU 85.9%, India_44475 68 false alarms, Pakistan_167553 IoU 4.1% (382 false alarms, 1,383 missed-water pixels), Sri-Lanka_534068 IoU 98.8%.
+
 Values are computed from current inference, not inserted as UI fixtures. Water predicted on a water label is a true positive; water predicted on no-water is a false positive; a water label without a water prediction is missed, including unknown predictions. Unlabeled pixels are excluded only during scoring. Precision, recall and IoU are null when their denominators are zero. Reference labels are not flawless ground truth and do not measure crop damage.
 
 **Error map:** blue = correct water; coral = false alarm; violet = missed water, including unknown; grey = labeled no-water without a water prediction (possibly unknown); dark = unlabeled. Reference/error views suppress the inference overlay to avoid mixing meanings. The scene-level assessability card uses all scene pixels, while lab metrics use labeled pixels.
@@ -49,4 +51,4 @@ These artificial 96×96 scenes exercise the actual ingestion/classification/repo
 
 ## Boundaries before external use
 
-The pixel policy is still `surface-water-screen-v1`; these additions do not improve its measured segmentation accuracy. Real matched temporal validation, verified agricultural polygons, stronger event-disjoint comparisons, practitioner review and upstream data/media permissions remain necessary. Read [data provenance](WATERTRACE_DATA.md) before redistributing imagery or derived previews. AWS deployment remains deferred by the owner. Do not describe the prototype as a warning service or recommend entering a flood-affected field from its output.
+The default pixel policy is still `surface-water-screen-v1`. The optional [learned v2 detector](WATERTRACE_LEARNED_MODEL.md) scores higher on known events but not on the one unseen event tested. Real matched temporal validation, verified agricultural polygons, stronger event-disjoint comparisons, practitioner review and upstream data/media permissions remain necessary. Read [data provenance](WATERTRACE_DATA.md) before redistributing imagery or derived previews. AWS deployment remains deferred by the owner. Do not describe the prototype as a warning service or recommend entering a flood-affected field from its output.

@@ -49,6 +49,7 @@
     else detail+=' The two dates can be compared, but conditions between them are unknown.';
     const limited=(report.zones||[]).filter(z=>z.decision?.level==='insufficient_evidence').length;
     if(limited)detail+=` ${limited} review zone(s) need better coverage or resolution before a whole-zone interpretation.`;
+    if(report.engine?.policy==='surface-water-unet-v2')detail+=' Experimental detector: it can call real water dry, so do not read areas without a signal as clear.';
     if(report.lab?.kind==='synthetic'){title='Practice result: '+title.toLowerCase();detail='Generated exercise, not an actual satellite observation. '+detail;}
     return {title,detail};
   }

@@ -8,6 +8,10 @@ import numpy as np
 
 from watertrace.engine import POLICY, InvalidRaster, classify, compare, geographic_bounds, pixel_areas, read_raster, summarize_zones, temporal_summary
 from watertrace.decisions import review_decision
+from watertrace.detector import LEARNED_POLICY, classify_learned
+
+# run_analysis defaults to the frozen v1 screen so saved reports replay exactly.
+DETECTORS = {'threshold': (POLICY, classify), 'learned': (LEARNED_POLICY, classify_learned)}
 
 
 def png(array):
@@ -47,7 +51,7 @@ def change_preview(current, earlier):
 
 
 def run_analysis(raw, *, name="Radar scene", observed_on=None, reference_raw=None,
-                 reference_on=None, same_orbit=False, zones=None):
+                 reference_on=None, same_orbit=False, zones=None, detector='threshold'):
     start = time.perf_counter()
     try:
         current_date = date.fromisoformat(observed_on) if observed_on else None
@@ -60,15 +64,18 @@ def run_analysis(raw, *, name="Radar scene", observed_on=None, reference_raw=Non
         raise InvalidRaster("Use valid acquisition dates; an earlier scene must predate the current scene, with neither in the future.") from None
     if reference_raw is not None and not same_orbit:
         raise InvalidRaster("Confirm both acquisitions use matching relative orbit, direction, polarization and calibration before comparison.")
+    if detector not in DETECTORS:
+        raise InvalidRaster("Choose the 'learned' or 'threshold' detector.")
+    detector_policy, classifier = DETECTORS[detector]
     raster = read_raster(raw)
     steps = [{"action": "validate_input", "outcome": "Two georeferenced dB bands; bounded raster; invalid pixels preserved."}]
     new_water = persistent = before = previous_policy = reference = None
     if reference_raw is not None:
         reference = read_raster(reference_raw)
-        classes, new_water, persistent, before, policy, previous_policy = compare(raster, reference)
+        classes, new_water, persistent, before, policy, previous_policy = compare(raster, reference, classifier)
         steps.append({"action": "compare_earlier_observation", "outcome": "Same-grid earlier scene available. Compare independently screened water states; do not infer continuous duration."})
     else:
-        classes, policy = classify(raster)
+        classes, policy = classifier(raster)
         steps.append({"action": "withhold_change_claim", "outcome": "No earlier scene: report water-like evidence, not newly flooded area or flood duration."})
     area = pixel_areas(raster)
     total = float(area.sum())
@@ -90,7 +97,7 @@ def run_analysis(raw, *, name="Radar scene", observed_on=None, reference_raw=Non
                "inspect_water": sum(r["status"] == "inspect_water" for r in rows),
                "resolve_uncertainty": sum(r["status"] == "resolve_uncertainty" for r in rows),
                "no_signal": sum(r["status"] == "no_signal" for r in rows)}
-    result = {"schema_version": "1.0", "engine": {"name": "WaterTrace", "policy": POLICY, "opencv": cv2.__version__, "cool_verified": False},
+    result = {"schema_version": "1.0", "engine": {"name": "WaterTrace", "policy": detector_policy, "opencv": cv2.__version__, "cool_verified": False},
               "generated_at": datetime.now(timezone.utc).isoformat(), "name": str(name)[:120],
               "source": {"sha256": raster.sha256, "observed_on": observed_on, "bounds": bounds,
                          "width": raster.dimensions[1], "height": raster.dimensions[0], "crs": str(raster.crs),

@@ -28,7 +28,7 @@ The output path must be new. It includes all scene hashes and confusion counts. 
 - Compare *new-water candidates* against temporal truth, separately from ordinary surface-water segmentation. Report temporal coverage and missing baseline area even when accuracy is high.
 - Any retraining uses development events only. Record checkpoint, environment, seed and hashes; run the frozen holdout once, publish failures, then call it exposed.
 
-No learned-model comparison, new blind test, crop-impact validation or performance gain is claimed by this release.
+No crop-impact validation is claimed. A learned-model comparison with an event-disjoint test was added on 24 December 2026: see the [learned detector protocol and results](WATERTRACE_LEARNED_MODEL.md).
 
 ## Recorded exploratory results
 

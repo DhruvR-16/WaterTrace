@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fields to visit — WaterTrace</title><meta name="description" content="Rank fields to visit after a flood, using Copernicus flood maps."><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to the field list</a>
+<header class="topbar"><a class="brand" href="/" aria-label="WaterTrace home"><span class="brand-icon">⌁</span>WaterTrace<span class="beta">PROTOTYPE</span></a><div class="top-links"><a class="secondary link-button" href="/">Radar workspace</a></div></header>
+<main id="main-content" class="fields-page" tabindex="-1">
+<div class="heading-row"><div><div class="eyebrow">AFTER THE FLOOD</div><h1>Which fields to visit first</h1><p id="place">Loading the flood case…</p></div></div>
+<div id="message" class="message" role="alert" hidden></div>
+<div id="content" hidden>
+<p class="sample-note"><strong>These are made-up sample plots, not real farms.</strong> The flood data is real. A satellite cannot confirm crop damage or whether a road is passable.</p>
+<div class="fields-layout">
+<section aria-label="Ranked fields"><div id="list"></div></section>
+<section class="fields-map" id="map-section" aria-label="Flood map">
+<div id="detail" class="field-detail" aria-live="polite"><h2 id="detail-title">All sample plots</h2><p id="detail-reason">Choose a plot to zoom in and see each satellite pass.</p><p id="detail-place"></p></div>
+<div id="passes" class="passes" role="group" aria-label="Satellite pass"></div>
+<svg id="map" role="img" aria-label="Map of sample plots over flood water and a satellite photo"><image id="photo"/><image id="flood-layer"/><g id="plots"></g></svg>
+<div class="legend"><span><i class="water-swatch"></i>Flood water</span><span><i class="unassessable-swatch"></i>Copernicus cannot assess (trees, buildings, usual river)</span><label><input id="layer-toggle" type="checkbox" checked> Show flood map</label><button id="reset" class="text-button" hidden>Show all plots</button></div>
+<p class="map-caption">Background photo: Sentinel-2, 23 Sep 2025. It stays the same when you change the pass.</p>
+</section>
+</div>
+<details class="technical-details"><summary>How plots are ranked, and data sources</summary>
+<ul class="fields-method"><li>A pass counts as flooded when Copernicus marks at least 10% of the plot as flood.</li><li>Flooded plots come first: most flooded passes, then the largest flooded area on any pass.</li><li>If any pass could not assess more than half of a plot, and no flood was seen, it is listed as “Can’t tell”, never as dry.</li><li>Passes are 4–8 days apart. Water between passes is not seen, and water under standing crops can be missed.</li><li>Copernicus can also mark paddies flooded on purpose for rice planting. This case starts after planting season.</li></ul>
+<ul id="notices" class="fields-method"></ul></details>
+</div>
+<footer><span>WaterTrace / Not emergency guidance.</span></footer>
+</main>
+<script src="/static/fields.js"></script>
+</body></html>

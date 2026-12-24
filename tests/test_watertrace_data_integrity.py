@@ -217,6 +217,17 @@ def test_full_downloader_writes_verifiable_manifest_and_records_split(tmp_path, 
     assert not list(tmp_path.rglob('.watertrace-*.tmp'))
 
 
+@pytest.mark.parametrize('split', ['train', 'bolivia'])
+def test_training_and_blind_splits_download_only_radar_and_labels(tmp_path, monkeypatch, split):
+    prepare_download(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, 'argv', ['fetch_watertrace_data.py', '--split', split])
+    downloader.main()
+    keys = set(load_manifest(tmp_path, split))
+    assert f'splits/flood_handlabeled/flood_{split}_data.csv' in keys
+    assert len(keys) == 3 * 2 + 2 and not any('S2Hand' in key for key in keys)
+    assert verify_dataset(tmp_path, split)['passed']
+
+
 def test_manifest_publication_failure_preserves_previous_ledger(cache, monkeypatch):
     prepare_download(cache, monkeypatch)
     before = (cache / 'demo-manifest.json').read_bytes()

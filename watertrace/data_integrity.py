@@ -4,7 +4,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
-SPLITS = ('demo', 'lab', 'valid', 'test')
+SPLITS = ('demo', 'lab', 'train', 'valid', 'test', 'bolivia')
 MAX_OBJECT_BYTES = 32 * 1024 * 1024
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 

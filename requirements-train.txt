@@ -1,0 +1,4 @@
+# Only for scripts/train_watertrace_model.py. Use a separate environment; the app does not need these.
+-r requirements.txt
+torch==2.16.0
+onnx==1.24.0

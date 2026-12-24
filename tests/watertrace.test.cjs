@@ -659,3 +659,33 @@ test('practice cannot replace an in-flight request',async()=>{
   ui.run('state.controller=null;busy(false)');
   assert.equal(ui.get('try-practice').disabled,false);
 });
+
+test('switching detector reruns the same observation and names the detector in the request',async()=>{
+  const ui=await reviewUI();ui.run("state.acceptedInputs.detector='learned'");
+  const replacement=structuredClone(ui.run('JSON.parse(JSON.stringify(state.report))'));replacement.engine.policy='other-policy';
+  const calls=[];ui.context.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>replacement};};
+  ui.get('detector-select').value='threshold';
+  await ui.get('detector-select').listeners.change();
+  assert.deepEqual(calls,['/api/examples/original/analyze?detector=threshold']);
+  assert.equal(ui.run('state.report.engine.policy'),'other-policy');
+  assert.equal(ui.run('state.acceptedInputs.detector'),'threshold');
+});
+test('a declined or failed detector switch keeps the previous result, notes and detector together',async()=>{
+  const ui=await reviewUI();ui.run("state.acceptedInputs.detector='learned'");
+  ui.get('review-note').value='Keep me';ui.get('detector-select').value='threshold';
+  await ui.get('detector-select').listeners.change();
+  assert.equal(ui.captured.confirmCalls,1);assert.equal(ui.get('detector-select').value,'learned');
+  ui.captured.confirm=true;ui.get('detector-select').value='threshold';
+  ui.context.fetch=async()=>({ok:false,json:async()=>({detail:'Detector unavailable.'})});
+  await ui.get('detector-select').listeners.change();
+  assert.equal(ui.get('detector-select').value,'learned');
+  assert.equal(ui.run('state.report===fixture'),true);assert.equal(ui.run('state.reviews.a.note'),'Keep me');
+  assert.match(ui.get('message').textContent,/Detector unavailable/);
+});
+
+test('experimental detector results carry a visible dry-is-not-clear warning',()=>{
+  const report={summary:{water_observed_ha:0},zones:[],engine:{policy:'surface-water-unet-v2'}};
+  assert.match(model.sceneExplanation(report).detail,/do not read areas without a signal as clear/);
+  report.engine.policy='surface-water-screen-v1';
+  assert.doesNotMatch(model.sceneExplanation(report).detail,/Experimental/);
+});

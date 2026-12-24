@@ -16,6 +16,7 @@ from watertrace.cli import save_report
 
 KEYS = ('tp', 'fp', 'fn', 'tn', 'labeled', 'assessed', 'unknown_water')
 METHODS = ('watertrace', 'vh_otsu', 'filtered_vh_otsu', 'filtered_dual_otsu')
+LEARNED = 'watertrace_v2'  # Audited only when every case includes it.
 
 
 def validate_counts(counts):
@@ -54,6 +55,10 @@ def audit(report, *, replicates=2000, seed=20261019):
     cases = report.get('cases')
     if not isinstance(cases, list) or not cases:
         raise ValueError('Expected nonempty evaluation cases.')
+    present = [isinstance(case, dict) and LEARNED in case for case in cases]
+    if any(present) and not all(present):
+        raise ValueError('Learned-detector counts must cover every case or none.')
+    methods = (*METHODS, LEARNED) if all(present) else METHODS
     seen = set()
     for case in cases:
         if not isinstance(case, dict) or not isinstance(case.get('event'), str) or not case['event']:
@@ -62,32 +67,42 @@ def audit(report, *, replicates=2000, seed=20261019):
         if not isinstance(image, str) or not image or image in seen:
             raise ValueError('Expected unique image identifiers.')
         seen.add(image)
-        for method in METHODS:
+        for method in methods:
             validate_counts(case.get(method))
-        if len({case[m]['labeled'] for m in METHODS}) != 1:
+        if len({case[m]['labeled'] for m in methods}) != 1:
             raise ValueError('Methods must share labeled-pixel denominators.')
     events = sorted({case['event'] for case in cases})
     grouped = {event: {method: aggregate([c[method] for c in cases if c['event'] == event])
-                       for method in METHODS} for event in events}
-    pooled = {method: scores(aggregate([c[method] for c in cases])) for method in METHODS}
-    intervals = {method: {} for method in METHODS}
+                       for method in methods} for event in events}
+    pooled = {method: scores(aggregate([c[method] for c in cases])) for method in methods}
+    intervals = {method: {} for method in methods}
+    replicate_iou = {}
     rng = np.random.default_rng(seed)
     # Use the same event draws for all methods; never sample pixels independently.
     draws = rng.integers(0, len(events), size=(replicates, len(events)))
-    for method in METHODS:
+    for method in methods:
         samples = [scores(aggregate([grouped[events[i]][method] for i in draw])) for draw in draws]
+        replicate_iou[method] = [s['iou'] for s in samples]
         for metric in pooled[method]:
             values = [s[metric] for s in samples if s[metric] is not None]
             bounds = np.quantile(values, [.025, .975]).tolist() if values and len(events) >= 2 else None
             intervals[method][metric] = {'percentile_95': bounds, 'defined_replicates': len(values)}
+    paired = {}
+    if LEARNED in methods:
+        # Same event draws for both detectors, so shared event difficulty cancels.
+        differences = [b - a for a, b in zip(replicate_iou['watertrace'], replicate_iou[LEARNED]) if a is not None and b is not None]
+        paired['paired_iou_gain_over_v1'] = {
+            'point': pooled[LEARNED]['iou'] - pooled['watertrace']['iou'] if None not in (pooled[LEARNED]['iou'], pooled['watertrace']['iou']) else None,
+            'percentile_95': np.quantile(differences, [.025, .975]).tolist() if differences and len(events) >= 2 else None,
+            'defined_replicates': len(differences)}
     return {
         'schema': 'watertrace-uncertainty-audit-v1', 'source_policy': report.get('policy'),
         'events': len(events), 'chips': len(cases), 'seed': seed, 'replicates': replicates,
         'scope': 'Exploratory exposed-set audit. Different assessed subsets; not causal, calibrated, or unseen-event validation.',
         'interval_method': 'Whole-event cluster bootstrap; pooled ratios; percentile 2.5/97.5. Undefined ratios omitted and counted. Fewer than two events: no interval.',
         'pooled': pooled,
-        'by_event': {e: {m: scores(grouped[e][m]) for m in METHODS} for e in events},
-        'intervals': intervals,
+        'by_event': {e: {m: scores(grouped[e][m]) for m in methods} for e in events},
+        'intervals': intervals, **paired,
     }
 
 

@@ -114,3 +114,16 @@ def test_audit_publication_failure_removes_staging_file(tmp_path, monkeypatch):
     assert error.value.code == 2
     assert not target.exists()
     assert not list(tmp_path.glob('.watertrace-*.tmp'))
+
+
+def test_learned_detector_gain_is_paired_by_event_and_all_or_nothing():
+    better = counts(tp=9, fp=0, fn=0, tn=1, assessed=10, unknown_water=0)
+    worse = counts(tp=5, fp=0, fn=4, tn=1, assessed=10, unknown_water=0)
+    rows = [{**case(e, e, worse), audit.LEARNED: dict(better)} for e in 'ABC']
+    gain = audit.audit({'cases': rows}, replicates=50)['paired_iou_gain_over_v1']
+    # Identical per-event gains leave no spread, which unpaired resampling would invent.
+    assert gain['point'] == pytest.approx(4 / 9)
+    assert gain['percentile_95'] == pytest.approx([4 / 9, 4 / 9])
+    del rows[0][audit.LEARNED]
+    with pytest.raises(ValueError, match='every case'):
+        audit.audit({'cases': rows}, replicates=2)

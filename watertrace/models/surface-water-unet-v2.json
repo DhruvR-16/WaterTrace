@@ -1,0 +1,213 @@
+{
+  "policy": "surface-water-unet-v2",
+  "normalization": [
+    {
+      "low": -31.0278,
+      "high": 4.7938,
+      "mean": -10.3836,
+      "std": 4.0118
+    },
+    {
+      "low": -47.1269,
+      "high": -3.9076,
+      "mean": -17.2353,
+      "std": 4.7306
+    }
+  ],
+  "supported_range_db": [
+    [
+      -31.8621,
+      7.8781
+    ],
+    [
+      -47.1059,
+      -1.6808
+    ],
+    [
+      -2.9763,
+      26.2649
+    ]
+  ],
+  "calibration": {
+    "scale": 0.704047,
+    "offset": -0.062118
+  },
+  "abstention_half_width": 0.1,
+  "onnx_sha256": "607621bcab66778dc8f3cd60dae22e619b4d105f279cae53bcb3cd13a9c60f65",
+  "training": {
+    "dataset": "Sen1Floods11 v1.1 hand labels",
+    "train_chips": 251,
+    "valid_chips": 89,
+    "manifest_sha256": {
+      "train": "0d9dc54025439832903de9838d4709dcf46e4a2e84b1f4a9e1d0eba48183aef5",
+      "valid": "7e109c5bd9a61464a9621cbe1921d030af7d358fa8e074b18a0620b2d0fab507"
+    },
+    "width": 16,
+    "parameters": 1226305,
+    "steps": 2400,
+    "selected_step": 1800,
+    "seed": 0,
+    "torch": "2.16.0",
+    "python": "3.13.6",
+    "device": "mps",
+    "seconds": 565
+  },
+  "validation": {
+    "abstention_curve": [
+      {
+        "half_width": 0.0,
+        "pooled_iou": 0.63302,
+        "event_mean_iou": 0.59095,
+        "precision": 0.8559,
+        "recall": 0.70853,
+        "assessed": 0.99008
+      },
+      {
+        "half_width": 0.05,
+        "pooled_iou": 0.62912,
+        "event_mean_iou": 0.5875,
+        "precision": 0.86475,
+        "recall": 0.69778,
+        "assessed": 0.98549
+      },
+      {
+        "half_width": 0.1,
+        "pooled_iou": 0.62391,
+        "event_mean_iou": 0.58299,
+        "precision": 0.87375,
+        "recall": 0.68573,
+        "assessed": 0.98064
+      },
+      {
+        "half_width": 0.15,
+        "pooled_iou": 0.61705,
+        "event_mean_iou": 0.57703,
+        "precision": 0.88375,
+        "recall": 0.67156,
+        "assessed": 0.97519
+      },
+      {
+        "half_width": 0.2,
+        "pooled_iou": 0.60737,
+        "event_mean_iou": 0.56839,
+        "precision": 0.89497,
+        "recall": 0.65398,
+        "assessed": 0.9681
+      },
+      {
+        "half_width": 0.25,
+        "pooled_iou": 0.59381,
+        "event_mean_iou": 0.55596,
+        "precision": 0.90811,
+        "recall": 0.63177,
+        "assessed": 0.95901
+      },
+      {
+        "half_width": 0.3,
+        "pooled_iou": 0.57481,
+        "event_mean_iou": 0.53817,
+        "precision": 0.92313,
+        "recall": 0.6037,
+        "assessed": 0.94696
+      },
+      {
+        "half_width": 0.35,
+        "pooled_iou": 0.54642,
+        "event_mean_iou": 0.51071,
+        "precision": 0.93981,
+        "recall": 0.56624,
+        "assessed": 0.92983
+      },
+      {
+        "half_width": 0.4,
+        "pooled_iou": 0.49763,
+        "event_mean_iou": 0.46129,
+        "precision": 0.9581,
+        "recall": 0.50871,
+        "assessed": 0.89993
+      },
+      {
+        "half_width": 0.45,
+        "pooled_iou": 0.37762,
+        "event_mean_iou": 0.33376,
+        "precision": 0.98091,
+        "recall": 0.38042,
+        "assessed": 0.82804
+      }
+    ],
+    "history": [
+      {
+        "step": 300,
+        "loss": 0.951,
+        "selection": 0.5897,
+        "pooled_iou": 0.6008,
+        "event_mean_iou": 0.5785,
+        "precision": 0.8334,
+        "recall": 0.6829
+      },
+      {
+        "step": 600,
+        "loss": 0.6279,
+        "selection": 0.6047,
+        "pooled_iou": 0.6199,
+        "event_mean_iou": 0.5894,
+        "precision": 0.8392,
+        "recall": 0.7034
+      },
+      {
+        "step": 900,
+        "loss": 0.549,
+        "selection": 0.6058,
+        "pooled_iou": 0.628,
+        "event_mean_iou": 0.5836,
+        "precision": 0.8494,
+        "recall": 0.7067
+      },
+      {
+        "step": 1200,
+        "loss": 0.4826,
+        "selection": 0.6088,
+        "pooled_iou": 0.6286,
+        "event_mean_iou": 0.5889,
+        "precision": 0.8515,
+        "recall": 0.706
+      },
+      {
+        "step": 1500,
+        "loss": 0.4862,
+        "selection": 0.6129,
+        "pooled_iou": 0.6333,
+        "event_mean_iou": 0.5925,
+        "precision": 0.858,
+        "recall": 0.7075
+      },
+      {
+        "step": 1800,
+        "loss": 0.5229,
+        "selection": 0.6204,
+        "pooled_iou": 0.6415,
+        "event_mean_iou": 0.5993,
+        "precision": 0.8483,
+        "recall": 0.7247
+      },
+      {
+        "step": 2100,
+        "loss": 0.4907,
+        "selection": 0.6172,
+        "pooled_iou": 0.6384,
+        "event_mean_iou": 0.596,
+        "precision": 0.8426,
+        "recall": 0.7248
+      },
+      {
+        "step": 2400,
+        "loss": 0.5223,
+        "selection": 0.6196,
+        "pooled_iou": 0.6404,
+        "event_mean_iou": 0.5989,
+        "precision": 0.8376,
+        "recall": 0.7312
+      }
+    ]
+  }
+}
