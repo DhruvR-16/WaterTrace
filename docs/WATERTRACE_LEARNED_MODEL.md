@@ -134,10 +134,23 @@ valid chip (35 touch a train chip). Gains shrink away from them:
 A reasonable next step is to select models by leave-one-event-out validation and
 penalize confident misses, instead of selecting on chips from known events.
 
+## Weights
+
+The trained weights are not in this repository. They derive from
+[Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) labels, whose terms
+are unconfirmed, as with the [imagery itself](WATERTRACE_DATA.md). Confirm those
+terms before sharing weights.
+
+Without them the app uses the threshold screen, and choosing v2 gives an error, never
+a silent substitute. To use v2, train it with the commands below, then copy
+`surface-water-unet-v2.onnx` and its `.json` from the output folder into
+`watertrace/models/`. Keep the pair together: weights load only if their SHA-256
+matches the `.json`.
+
 ## Reproduce
 
 ```sh
-# Score the shipped weights (runtime environment only)
+# Score the installed weights (runtime environment only; without weights, v1 alone)
 .venv/bin/python scripts/fetch_watertrace_data.py --split test
 .venv/bin/python scripts/fetch_watertrace_data.py --split bolivia
 make reproduce OUT=artifacts/v2-reproduction
@@ -152,8 +165,4 @@ python3 -m venv .venv-train
 ```
 
 Retraining on a GPU is not bit-for-bit deterministic, so expect close scores and a
-different digest.
-
-The weights derive from [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11)
-labels. Confirm the dataset's terms before redistributing them, as with the
-[imagery itself](WATERTRACE_DATA.md).
+different digest, and scores that do not exactly match this page.

@@ -17,13 +17,15 @@ verify:
 # Requires the already-downloaded test cache. Use a NEW output directory.
 # mkdir deliberately fails if it exists; never replace prior evidence.
 OUT ?= artifacts/reproduction
+# The trained weights are not in Git; score v2 only where they are installed.
+LEARNED := $(if $(wildcard watertrace/models/surface-water-unet-v2.onnx),--learned)
 reproduce:
 	$(PYTHON) scripts/verify_watertrace_data.py --split test
 	mkdir "$(OUT)"
-	$(PYTHON) scripts/evaluate_watertrace.py --split test --experiments --learned --output "$(OUT)/evaluation.json"
+	$(PYTHON) scripts/evaluate_watertrace.py --split test --experiments $(LEARNED) --output "$(OUT)/evaluation.json"
 	$(PYTHON) scripts/audit_watertrace_uncertainty.py "$(OUT)/evaluation.json" --output "$(OUT)/uncertainty.json"
 
 # Event-disjoint check: Bolivia appears in no training, validation or test chip.
 blind:
 	$(PYTHON) scripts/verify_watertrace_data.py --split bolivia
-	$(PYTHON) scripts/evaluate_watertrace.py --split bolivia --learned
+	$(PYTHON) scripts/evaluate_watertrace.py --split bolivia $(LEARNED)
