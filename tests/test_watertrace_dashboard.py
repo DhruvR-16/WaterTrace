@@ -80,14 +80,33 @@ def test_guided_workspace_has_empty_state_and_progressive_technical_controls():
 def test_map_first_layout_uses_matching_reading_order_and_keeps_guidance_visible():
     html = (ROOT / 'index.html').read_text()
     assert html.index('class="metrics"') < html.index('class="workspace"')
-    assert html.index('class="workspace"') < html.index('id="result-guide"')
-    assert html.index('id="result-guide"') < html.index('id="zone-detail"')
+    assert html.index('id="map-frame"') < html.index('id="zone-list"') < html.index('id="zone-detail"')
+    assert html.index('id="zone-detail"') < html.index('id="result-guide"')
     guide = next(attrs for _, attrs in Elements(html).elements if attrs.get('id') == 'result-guide')
     assert 'hidden' not in guide
     css = (ROOT / 'style.css').read_text()
     assert '.getting-started :focus-visible { outline-color:var(--accent); }' in css
     assert '#examples { grid-template-columns:1fr; }' in css
     assert not re.search(r'(?<![\w-])order\s*:', css)  # Keep visual and keyboard order aligned.
+
+
+def test_choosing_a_zone_shows_its_review_form_beside_the_map():
+    html = (ROOT / 'index.html').read_text()
+    panel = html[html.index('<aside class="review-panel"'):]
+    panel = panel[:panel.index('</aside>')]
+    assert all(f'id="{name}"' in panel for name in ('zone-list', 'next-zone', 'zone-detail', 'review-outcome', 'save-review'))
+
+
+def test_no_text_is_smaller_than_twelve_pixels():
+    css = (ROOT / 'style.css').read_text()
+    sizes = [float(size) for size in re.findall(r'(?:font-size|font):[^;}]*?(\d+(?:\.\d+)?)px', css)]
+    assert len(sizes) > 50 and min(sizes) >= 12
+
+
+def test_zone_bars_fill_the_width_of_their_card():
+    script = (ROOT / 'app.js').read_text()
+    bar = script[script.index("const bar=svgElement('svg'"):]
+    assert "preserveAspectRatio:'none'" in bar[:bar.index(');')]
 
 
 @pytest.mark.parametrize('foreground,background', [

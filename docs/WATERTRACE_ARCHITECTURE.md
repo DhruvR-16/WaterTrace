@@ -17,6 +17,10 @@ Help a cooperative or NGO reviewer separate (1) areas with water-like evidence, 
 | `watertrace/catalog.py` | Three allowlisted historical examples and optical previews |
 | `watertrace/exports.py` | Image-free GeoJSON review-zone handoff; parity-tested against the browser serializer |
 | `watertrace/zone_input.py` | Shared bounded web/CLI GeoJSON parsing; rejects ambiguous keys, invalid Unicode, non-finite values and excessive nesting |
+| `watertrace/field_input.py` | Field outlines from GeoJSON or KML: names, validity, projection and size checks |
+| `watertrace/flood_fetch.py` | Copernicus flood maps for a padded area and dates; keeps every pass that shows some field and marks what it missed; the app's only outbound network code |
+| `watertrace/flood.py` | Combines flood, exclusion and usual-water layers; ranks fields and explains each rank |
+| `scripts/fetch_flood_case.py` | Installs the sample flood and its made-up plots |
 | `watertrace/static/` | Buildless UI, map/zone selection, drawing/import, in-memory human review and JSON/GeoJSON export |
 | `watertrace/cli.py` | Same analysis without a browser; private no-overwrite output |
 | `scripts/evaluate_watertrace.py` | Separate independent-label scoring; never imported by inference |

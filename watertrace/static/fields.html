@@ -3,27 +3,39 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fields to visit — WaterTrace</title><meta name="description" content="Rank fields to visit after a flood, using Copernicus flood maps."><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <a class="skip-link" href="#main-content">Skip to the field list</a>
-<header class="topbar"><a class="brand" href="/" aria-label="WaterTrace home"><span class="brand-icon">⌁</span>WaterTrace<span class="beta">PROTOTYPE</span></a><div class="top-links"><a class="secondary link-button" href="/">Radar workspace</a></div></header>
+<header class="topbar"><a class="brand" href="/" aria-label="WaterTrace home"><span class="brand-icon">⌁</span>WaterTrace</a><nav class="site-nav" aria-label="WaterTrace tools"><a href="/fields" aria-current="page">Fields to visit</a><a href="/">Radar workspace</a></nav><div class="top-links"></div></header>
 <main id="main-content" class="fields-page" tabindex="-1">
-<div class="heading-row"><div><div class="eyebrow">AFTER THE FLOOD</div><h1>Which fields to visit first</h1><p id="place">Loading the flood case…</p></div></div>
+<div class="heading-row"><div><h1>Which fields to visit first</h1><p id="place">Loading the sample flood…</p></div>
+<div class="review-actions"><button id="own-button" class="primary">Use your own fields</button><button id="print-button" class="secondary" disabled>Print visit list</button><button id="csv-button" class="secondary" disabled>Download CSV</button><button id="sample-button" class="text-button" hidden>Back to the sample</button></div></div>
 <div id="message" class="message" role="alert" hidden></div>
 <div id="content" hidden>
-<p class="sample-note"><strong>These are made-up sample plots, not real farms.</strong> The flood data is real. A satellite cannot confirm crop damage or whether a road is passable.</p>
+<p class="sample-note"><strong id="note-title"></strong> <span id="note-text"></span> A satellite cannot confirm crop damage or whether a road is passable, and it can mark paddies flooded on purpose.</p>
 <div class="fields-layout">
 <section aria-label="Ranked fields"><div id="list"></div></section>
 <section class="fields-map" id="map-section" aria-label="Flood map">
-<div id="detail" class="field-detail" aria-live="polite"><h2 id="detail-title">All sample plots</h2><p id="detail-reason">Choose a plot to zoom in and see each satellite pass.</p><p id="detail-place"></p></div>
+<div class="field-detail"><div aria-live="polite"><h2 id="detail-title"></h2><p id="detail-reason"></p></div>
+<p id="detail-place" hidden><span id="detail-location"></span> <a id="maps-link" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a> <small>Sends this location to Google.</small></p></div>
 <div id="passes" class="passes" role="group" aria-label="Satellite pass"></div>
-<svg id="map" role="img" aria-label="Map of sample plots over flood water and a satellite photo"><image id="photo"/><image id="flood-layer"/><g id="plots"></g></svg>
-<div class="legend"><span><i class="water-swatch"></i>Flood water</span><span><i class="unassessable-swatch"></i>Copernicus cannot assess (trees, buildings, usual river)</span><label><input id="layer-toggle" type="checkbox" checked> Show flood map</label><button id="reset" class="text-button" hidden>Show all plots</button></div>
-<p class="map-caption">Background photo: Sentinel-2, 23 Sep 2025. It stays the same when you change the pass.</p>
+<div class="map-shell"><svg id="map" role="img" aria-label="Map of fields over flood water and a satellite photo"><image id="photo"/><image id="flood-layer"/><g id="plots"></g></svg><button id="reset" class="secondary" hidden>← Show all fields</button></div>
+<div class="legend"><span><i class="water-swatch"></i>Flood water</span><span><i class="unassessable-swatch"></i>Copernicus cannot assess (trees, buildings, usual water)</span><span id="not-covered-key" hidden><i class="not-covered-swatch"></i>Outside this pass</span><label><input id="layer-toggle" type="checkbox" checked> Show flood map</label></div>
+<p id="photo-caption" class="map-caption"></p>
 </section>
 </div>
-<details class="technical-details"><summary>How plots are ranked, and data sources</summary>
-<ul class="fields-method"><li>A pass counts as flooded when Copernicus marks at least 10% of the plot as flood.</li><li>Flooded plots come first: most flooded passes, then the largest flooded area on any pass.</li><li>If any pass could not assess more than half of a plot, and no flood was seen, it is listed as “Can’t tell”, never as dry.</li><li>Passes are 4–8 days apart. Water between passes is not seen, and water under standing crops can be missed.</li><li>Copernicus can also mark paddies flooded on purpose for rice planting. This case starts after planting season.</li></ul>
+<details class="technical-details"><summary>How fields are ranked, and data sources</summary>
+<ul class="fields-method"><li>A pass counts as flooded when Copernicus marks at least 10% of the field and at least three 20 m pixels as flood, or at least half of a smaller field.</li><li>Flooded fields come first: most flooded passes, then the largest flooded area on any pass.</li><li>If any pass could not assess more than half of a field, and no flood was seen, it is listed as “Can’t tell”, never as dry. Fields under 0.4 ha are never called dry either.</li><li>“Can’t tell” fields are sorted by distance to the nearest flood water mapped on any pass, closest first. Being far from mapped water does not mean a field stayed dry: small patches are often missed, and water outside this map is not counted.</li><li>A pass that missed a field is not counted for that field.</li><li>Passes are days apart. Water between passes is not seen, and water under standing crops can be missed.</li><li>Copernicus can also mark paddies flooded on purpose for rice. Check your crop calendar before relying on dates in planting season.</li></ul>
 <ul id="notices" class="fields-method"></ul></details>
 </div>
+<section id="print-sheet" aria-hidden="true"></section>
 <footer><span>WaterTrace / Not emergency guidance.</span></footer>
 </main>
-<script src="/static/fields.js"></script>
+<dialog id="own-dialog" aria-labelledby="own-title"><form id="own-form"><div class="dialog-head"><h2 id="own-title">Rank your own fields</h2><button type="button" id="own-close" class="close-dialog" aria-label="Close">×</button></div>
+<label>Field outlines<input type="file" id="own-file" accept=".geojson,.json,.kml" required></label>
+<p class="fine-print">A GeoJSON or KML file, for example saved from Google Earth or QGIS. Up to 300 fields within 40 km of each other.</p>
+<div class="date-pair"><label>First day<input type="date" id="own-start" min="2015-01-01" required></label><label>Last day<input type="date" id="own-end" min="2015-01-01" required></label></div>
+<p class="fine-print">Start a few days before the flood, so water that was already there is easy to spot. Up to 60 days.</p>
+<p class="privacy-note"><strong>What leaves this computer:</strong> the dates and the rough area around your fields, sent to the Copernicus flood catalog and a public satellite photo catalog. Field outlines and names stay on this computer.</p>
+<p id="own-error" class="message" role="alert" hidden></p>
+<button type="submit" id="own-submit" class="primary wide">Rank my fields</button>
+<p id="own-progress" class="fine-print" role="status"></p></form></dialog>
+<script src="/static/model.js"></script><script src="/static/fields.js"></script>
 </body></html>

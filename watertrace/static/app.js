@@ -24,7 +24,7 @@ function clearReport() {
   $('lab-result').hidden=true;$('lab-legend').hidden=true;$('normal-legend').hidden=false;
   $('change-legend').hidden=true;
   $('analysis-content').hidden=true;$('getting-started').hidden=false;
-  $('session-state').textContent='No accepted observation';$('review-progress').textContent='No zones to review';
+  $('session-state').textContent='No image loaded';$('review-progress').textContent='No zones to review';
   ['water-value','unknown-value','coverage-value','date-value'].forEach(id=>$(id).textContent='—');
   $('map-stack').hidden=true;$('map-placeholder').hidden=false;$('zone-detail').hidden=true;
   $('comparison-controls').hidden=true;$('comparison-earlier').hidden=true;
@@ -107,6 +107,7 @@ function render() {
   $('coordinate-label').textContent=`Latitude ${r.source.bounds[1].toFixed(3)}° to ${r.source.bounds[3].toFixed(3)}° · ${r.source.crs}`;
   $('map-placeholder').hidden=true;$('map-stack').hidden=false;
   $('satellite').width=r.source.width;$('satellite').height=r.source.height;
+  $('map-stack').style.setProperty('--map-ratio',r.source.width/r.source.height);
   for(const option of $('view-select').options)option.disabled=!r.images[option.value];
   // Start with the actual inference input, not optional optical context.
   $('view-select').value='radar';
@@ -155,12 +156,11 @@ function renderZones() {
   $('zone-list').replaceChildren(...filtered.map(zone=>{
     const button=element('button',undefined,'zone-card');button.dataset.status=zone.status;button.setAttribute('aria-pressed',String(zone.id===state.selected));
     const title=element('div',undefined,'zone-line');title.append(element('span',zone.name),element('span',M.statuses[zone.status],'status-label'));
-    const bar=svgElement('svg',{viewBox:'0 0 100 4',height:4,width:'100%','aria-hidden':'true',class:'zone-bar'});
+    const bar=svgElement('svg',{viewBox:'0 0 100 4',preserveAspectRatio:'none',height:4,width:'100%','aria-hidden':'true',class:'zone-bar'});
     bar.append(svgElement('rect',{x:0,y:0,width:100,height:4,fill:'#e8eae1'}),svgElement('rect',{x:0,y:0,width:zone.water_fraction*100,height:4,fill:'#269dc6'}),svgElement('rect',{x:zone.water_fraction*100,y:0,width:(1-zone.coverage)*100,height:4,fill:'#e7bf63'}));
     const annotation=state.reviews[zone.id];
     const reviewLabel=annotation?(annotation.outcome==='unreviewed'?(annotation.note.trim()?' · note only':' · not reviewed'):' · reviewer decision'):'';
     button.append(title,bar,element('small',`${M.areaLabel(zone.water_observed_ha)} ha water · ${percent(1-zone.coverage)} uncertain${reviewLabel}`));
-    button.append(element('span',M.gateNames[zone.decision?.level]||'Review available evidence','zone-next-step'));
     button.addEventListener('click',()=>selectZone(zone.id));return button;
   }));
   if(!filtered.length)$('zone-list').append(element('p','No zones in this queue.','empty'));
@@ -183,7 +183,7 @@ function renderReviewProgress(){
   const zones=state.report.zones;
   const reviewed=zones.filter(z=>state.reviews[z.id]&&state.reviews[z.id].outcome!=='unreviewed').length;
   const progress=`${reviewed} / ${zones.length} zones with reviewer decisions · not verified findings`;
-  const session=state.reviewsDirty?'Unexported notes · export before leaving':'Session ready · review and export';
+  const session=state.reviewsDirty?'Unexported notes · export before leaving':'No unsaved notes';
   if($('review-progress').textContent!==progress)$('review-progress').textContent=progress;
   if($('session-state').textContent!==session)$('session-state').textContent=session;
   const plan=M.reviewPlan(state.report,state.reviews),next=plan.ordered_zones.find(z=>!z.reviewed);
@@ -316,7 +316,7 @@ $('upload-form').addEventListener('submit',event=>{event.preventDefault();const 
 });
 async function init(){
   try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);let examples;try{examples=await fetchJSON('/api/examples',{signal:controller.signal});}finally{clearTimeout(timer);}
-    $('examples').replaceChildren(...examples.map((item,index)=>{const button=element('button',undefined,'example');button.dataset.exampleId=item.id;button.dataset.available=String(item.available);button.setAttribute('aria-pressed','false');button.append(element('span',String(index+1).padStart(2,'0'),'example-number'));const caption=element('span');caption.append(element('strong',item.title),element('small',`${item.date} · ${item.available?'Ready to explore':'Not downloaded'}`));button.append(caption);button.addEventListener('click',()=>{if(!item.available){message('This satellite example is not installed. Use Try without files, or ask the app operator to run: python scripts/fetch_watertrace_data.py --split demo, then reload.');return;}if(!confirmReviewReplacement())return;state.example=item.id;state.lab=null;state.upload=null;state.zones=null;document.querySelectorAll('.example').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));analyze();});return button;}));
+    $('examples').replaceChildren(...examples.map((item,index)=>{const button=element('button',undefined,'example');button.dataset.exampleId=item.id;button.dataset.available=String(item.available);button.setAttribute('aria-pressed','false');button.append(element('span',String(index+1).padStart(2,'0'),'example-number'));const caption=element('span');caption.append(element('strong',item.title),element('small',`${item.date} · ${item.available?'Ready':'Not downloaded'}`));button.append(caption);button.addEventListener('click',()=>{if(!item.available){message('This satellite example is not installed. Use Try without files, or ask the app operator to run: python scripts/fetch_watertrace_data.py --split demo, then reload.');return;}if(!confirmReviewReplacement())return;state.example=item.id;state.lab=null;state.upload=null;state.zones=null;document.querySelectorAll('.example').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));analyze();});return button;}));
     busy(false);
     if(!examples.some(item=>item.available))message('No satellite examples are installed. Choose Try without files for generated practice data. For real imagery, the app operator can run: python scripts/fetch_watertrace_data.py --split demo, then reload. No download is needed for practice.');
   }catch(error){message('Cannot load examples. Start the WaterTrace service and reload this page.');}
