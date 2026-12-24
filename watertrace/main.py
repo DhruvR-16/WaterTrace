@@ -17,7 +17,9 @@ from watertrace import __version__
 from watertrace.catalog import DATA, examples, find_example, optical_preview, radar_path
 from watertrace.detector import DEFAULT_DETECTOR, ModelUnavailable
 from watertrace.engine import InvalidRaster, MAX_BYTES
+from watertrace.field_input import FieldInputError, MAX_FIELD_BYTES, parse_fields
 from watertrace.flood import FloodCaseUnavailable, flood_report, load_case
+from watertrace.flood_fetch import FloodRequestError, NETWORK_ERRORS, fetch_case
 from watertrace.limits import RequestLimits
 from watertrace.service import DETECTORS, run_analysis
 from watertrace.lab import cases, case_by_id, run_case
@@ -67,6 +69,35 @@ def flood_fields():
         return flood_report(load_case(DATA))
     except FloodCaseUnavailable as exc:
         raise HTTPException(503, str(exc)) from None
+
+
+def rank_own_fields(raw, start, end):
+    if not SLOTS.acquire(False):
+        raise HTTPException(429, "Two analyses are already running. Please retry shortly.")
+    try:
+        return flood_report(fetch_case(parse_fields(raw), start, end))
+    except (FieldInputError, FloodRequestError) as exc:
+        raise HTTPException(422, str(exc)) from None
+    except NETWORK_ERRORS as exc:
+        logging.getLogger(__name__).warning("Flood maps could not be downloaded (%s)", type(exc).__name__)
+        raise HTTPException(502, "The Copernicus flood maps could not be downloaded. Check the internet connection and try again.") from None
+    except Exception as exc:
+        logging.getLogger(__name__).error("Field ranking failed (%s)", type(exc).__name__)
+        raise HTTPException(500, "Ranking failed. No result was produced.") from None
+    finally:
+        SLOTS.release()
+
+
+@app.post("/api/flood")
+async def rank_uploaded_fields(request: Request):
+    if not request.headers.get("content-type", "").startswith("multipart/form-data"):
+        raise HTTPException(415, "Send the field file as multipart/form-data.")
+    async with request.form(max_files=1, max_fields=2, max_part_size=1_000) as form:
+        upload = form.get("fields")
+        if set(form) != {"fields", "start", "end"} or len(form.multi_items()) != 3 or not isinstance(upload, UploadFile):
+            raise HTTPException(422, "Choose a field file and two dates.")
+        raw = await upload.read(MAX_FIELD_BYTES + 1)
+        return await run_in_threadpool(rank_own_fields, raw, form["start"], form["end"])
 
 
 @app.get("/api/health")

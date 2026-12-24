@@ -689,3 +689,35 @@ test('experimental detector results carry a visible dry-is-not-clear warning',()
   report.engine.policy='surface-water-screen-v1';
   assert.doesNotMatch(model.sceneExplanation(report).detail,/Experimental/);
 });
+
+function visitReport(...fields){
+  return {sample:false,times:['2025-08-15T13:03:29Z','2025-08-27T13:03:29Z'],fields:fields.map((field,index)=>({rank:index+1,id:'A',group:'visit',
+    area_ha:4,peak_flooded_ha:1.2,passes_flooded:1,reason:'Flood water on 1 of 2 passes.',lat:31.2,lon:75.1,
+    passes:[{state:'flood',flooded_share:.3},{state:'unknown',flooded_share:0}],...field}))};
+}
+test('visit list CSV carries the ranking, coordinates, every pass and a blank findings column',()=>{
+  const [header,row,...rest]=model.visitCsv(visitReport({})).split('\r\n');
+  assert.equal(header,'\ufeffrank,field,advice,why,area_ha,peak_flooded_ha,flood_water_distance_m,latitude,longitude,2025-08-15,2025-08-27,found_on_visit');
+  assert.equal(row,'1,A,Visit,Flood water on 1 of 2 passes.,4,1.2,,31.2,75.1,30% flooded,cannot tell,');
+  assert.deepEqual(rest,['']);
+});
+test('visit list CSV gives the distance to flood water for fields that cannot be judged',()=>{
+  const rows=model.visitCsv(visitReport({group:'cannot_tell',flood_distance_m:60},{group:'cannot_tell',flood_distance_m:0},{group:'cannot_tell',flood_distance_m:null})).split('\r\n').slice(1,4);
+  assert.deepEqual(rows.map(row=>row.split(',')[6]),['60','0','']);
+});
+test('visit list CSV quotes separators and cannot start a spreadsheet formula from a field name',()=>{
+  const rows=model.visitCsv(visitReport({id:'=HYPERLINK("x")'},{id:'North, "old"'},{id:'-5'},{id:' @cmd'})).split('\r\n');
+  assert.ok(rows[1].startsWith(`1,"'=HYPERLINK(""x"")",`));assert.ok(rows[2].startsWith('2,"North, ""old""",'));
+  assert.ok(rows[3].startsWith("3,'-5,"));assert.ok(rows[4].startsWith("4,' @cmd,"));
+});
+test('visit list CSV labels made-up sample plots on every row',()=>{
+  const rows=model.visitCsv({...visitReport({},{id:'B'}),sample:true}).trim().split('\r\n');
+  assert.equal(rows.length,3);assert.ok(rows.slice(1).every(row=>row.endsWith(',made-up sample plot')));
+});
+test('visit list CSV says when a pass did not cover the field',()=>{
+  const passes=[{state:'not_covered',flooded_share:0},{state:'clear',flooded_share:0}];
+  assert.match(model.visitCsv(visitReport({passes})),/,not covered,no flood,/);
+});
+test('visit list CSV keeps negative coordinates as numbers',()=>{
+  assert.match(model.visitCsv(visitReport({lat:-1.25,lon:-0.39})),/,-1.25,-0.39,/);
+});

@@ -126,7 +126,20 @@
     while(taken.has('drawn-'+index))index++;
     return {type:'Feature',properties:{id:'drawn-'+index,name:'Drawn review zone '+index,crop:'unknown'},geometry:{type:'Polygon',coordinates:[ring]}};
   }
-  const api={statuses,gateNames,reviewPlan,sceneExplanation,areaLabel,validateResult,reviewExport,geojsonExport,reviewChanged,restoreReviews,pixelToGeo,featureFromPoints};
+  function visitCsv(report) {
+    // Names come from the user's file: quote them, and stop spreadsheets running them as formulas.
+    const cell=value=>{
+      const text=typeof value==='string'&&/^\s*[=+\-@]/.test(value)?`'${value}`:String(value);
+      return /[",\r\n]/.test(text)?`"${text.replaceAll('"','""')}"`:text;
+    };
+    const advice={visit:'Visit',cannot_tell:'Cannot tell - call or visit',no_flood_seen:'No flood seen'};
+    const seen=pass=>pass.state==='flood'?`${Math.round(pass.flooded_share*100)}% flooded`:{unknown:'cannot tell',not_covered:'not covered'}[pass.state]||'no flood';
+    const header=['rank','field','advice','why','area_ha','peak_flooded_ha','flood_water_distance_m','latitude','longitude',...report.times.map(time=>time.slice(0,10)),'found_on_visit'];
+    const rows=report.fields.map(f=>[f.rank,f.id,advice[f.group],f.reason,f.area_ha,f.peak_flooded_ha,f.flood_distance_m??'',f.lat,f.lon,...f.passes.map(seen),'']);
+    if(report.sample){header.push('note');rows.forEach(row=>row.push('made-up sample plot'));}
+    return '\ufeff'+[header,...rows].map(row=>row.map(cell).join(',')+'\r\n').join('');
+  }
+  const api={statuses,gateNames,reviewPlan,sceneExplanation,areaLabel,validateResult,reviewExport,geojsonExport,reviewChanged,restoreReviews,pixelToGeo,featureFromPoints,visitCsv};
   if (typeof module !== 'undefined' && module.exports) module.exports=api;
   else root.WaterTraceModel=api;
 })(typeof window !== 'undefined' ? window : globalThis);

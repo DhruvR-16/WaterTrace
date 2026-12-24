@@ -45,33 +45,36 @@ python3 -m venv .venv
 .venv/bin/python -m uvicorn watertrace.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the local workspace](http://127.0.0.1:8000). Stop with `Ctrl+C`. The download is about 11 MB and is saved under ignored `data/watertrace/`. After downloading, these examples and all analysis run offline. For Windows, substitute `.venv\Scripts\python.exe`; Windows has not been verified.
+Open [the local workspace](http://127.0.0.1:8000). Stop with `Ctrl+C`. The download is about 11 MB and is saved under ignored `data/watertrace/`. After downloading, these examples and all radar analysis run offline; only ranking your own fields goes online. For Windows, substitute `.venv\Scripts\python.exe`; Windows has not been verified.
 
 Without downloading, upload your own **trusted, north-up, calibrated VV/VH dB GeoTIFF**. Exactly two bands (VV, VH), at most 24 MiB and 2 million pixels, at least 16×16, with a CRS and local extent. Calibration and terrain correction happen upstream; the app cannot verify them from pixel values alone.
 
 ## Fields to visit (prototype)
 
-After a flood, which fields should someone check first? This page ranks 30 plots using Copernicus flood maps of the August–September 2025 Beas flood near Sultanpur Lodhi, Punjab. It does not use this project's own detectors.
+After a flood, which fields should someone check first? Open [Fields to visit](http://127.0.0.1:8000/fields), choose **Use your own fields**, and give it a GeoJSON or KML file of field outlines and the flood dates. You get a ranked list, a map of each satellite pass, a printable visit sheet and a CSV. It uses Copernicus flood maps, not this project's own detectors.
+
+- **Anywhere, from 2015 to now.** Up to 300 fields within 40 km of each other, and up to 60 days. No account is needed. A run took about 20 seconds for 60 parcels over four weeks.
+- **Needs the internet.** The dates and a padded rectangle around the fields go to the Copernicus flood catalog (EODC) and a public Sentinel-2 catalog (Element 84, on AWS). Field outlines and names stay on your computer. Results are not saved: print or download them.
+- **Ranking:** most flooded passes first, then the largest flooded area. A pass counts when at least 10% of the field and at least three 20 m pixels are flooded, or at least half of a smaller field. "Can't tell" fields are sorted by the distance to the nearest flood water mapped on any pass, closest first, and show that distance.
+- **Partial passes count where they looked.** A pass that missed a field is marked “not covered” for it and does not count for or against it.
+- **Unknown is never dry.** Copernicus uses the same value for "no flood" and "cannot assess". This page separates them using its exclusion mask, and lists fields it cannot judge as "Can't tell". Fields under 0.4 ha can be listed as flooded but are never called dry.
+- **Tested on 415 real Indian fields** in seven states. 98.7% of the mapped flood was water or wet crop in a near-same-day photo, but only 59% of the open water was found, and under 10% of patches smaller than 1 ha. Never read "No flood seen" as dry. 70% of the fields came back "Can't tell", nearly all because they are under 0.4 ha.
+- **Limits:** passes are days apart, water under crops can be missed, and nothing here confirms crop damage or safe access. Copernicus can also mark paddies flooded on purpose: it reported flood on 11.6% of the sample area on 16 June 2025, during rice transplanting. Compare the dates with your crop calendar, and start a few days before the flood so older water is easy to spot.
+
+The page opens on a sample: 30 made-up 4 ha plots on the August–September 2025 Beas flood near Sultanpur Lodhi, Punjab. The plots are placed on random cropland without looking at the flood maps; the flood data is real. Install it once (about 1 MB):
 
 ```sh
 .venv/bin/python scripts/fetch_flood_case.py
 ```
 
-The download is about 1 MB and needs no account. Start the app and open [Fields to visit](http://127.0.0.1:8000/fields).
-
-- **The plots are made up, the flood data is real.** One 4 ha plot is placed on random cropland in each cell of a grid, without looking at the flood maps. They are not farm boundaries.
-- **Ranking:** most flooded passes first, then the largest flooded area. A pass counts when at least 10% of the plot is flooded.
-- **Unknown is never dry.** Copernicus uses the same value for "no flood" and "cannot assess". This page separates them using its exclusion mask, and lists plots it cannot judge as "Can't tell".
-- **Limits:** passes are 4–8 days apart, water under crops can be missed, and nothing here confirms crop damage or safe access. Copernicus can also mark paddies flooded on purpose: it reported flood on 11.6% of this area on 16 June 2025, during rice transplanting. This case starts after that season; other dates and places would need a crop calendar.
-
-Contains modified Copernicus Emergency Management Service information 2025 and modified Copernicus Sentinel data. Plot placement uses [ESA WorldCover 2021](https://esa-worldcover.org), CC BY 4.0.
+Contains modified Copernicus Emergency Management Service information 2025 and modified Copernicus Sentinel data. Sample plot placement uses [ESA WorldCover 2021](https://esa-worldcover.org), CC BY 4.0.
 
 ## What you can do
 
 - **No files? Choose “Try without files.”** A generated paired-radar practice case runs through the actual local analysis pipeline without a data download or account. It supports inspecting evidence, reviewing zones and exporting notes. Synthetic labels remain visible; this is not an analysis of a real location. For actual satellite imagery, use an installed historical example or upload calibrated radar. Missing examples are marked “Not downloaded” with setup instructions rather than starting a failing analysis. The WaterTrace service must still be running.
 
-- Start with a guided empty state: **Try an available example** or **Upload my radar files**. Merely opening the page no longer starts an analysis. Results begin with a plain-language explanation and a suggested next review step; specialist file options, custom boundaries and processing history are collapsed until needed.
-- Use **Review next zone** and **Save & continue review**. The browser orders evidence gaps before context checks and water signals, preserving input order within each category. Unknown/missing gates come first rather than being treated as low risk. This is not severity ranking or field-dispatch priority. Notes alone do not complete a reviewer decision; queue filters preserve drafts and keep the detail panel consistent with the visible queue.
+- Start with a guided empty state: rank your own fields, or check one radar image with **Try without files**, **Explore real imagery** or **Upload radar files**. Merely opening the page no longer starts an analysis. Results begin with a plain-language explanation and a suggested next review step; specialist file options, custom boundaries and processing history are collapsed until needed.
+- Use **Next zone** and **Save & continue review**. The browser orders evidence gaps before context checks and water signals, preserving input order within each category. Unknown/missing gates come first rather than being treated as low risk. This is not severity ranking or field-dispatch priority. Notes alone do not complete a reviewer decision; queue filters preserve drafts and keep the detail panel consistent with the visible queue.
 - Browser review JSON now includes `review_guidance` under policy `evidence-review-order-v1`, recording the suggested order, pending decisions and next-step rationale. It is derived review-workflow metadata, not a new scientific prediction. CLI reports and geographic exports remain unchanged, and matching older review exports can still restore their annotations.
 - Use the observation → evidence → review workflow with a light observation library, dark teal welcome panel, grouped metrics and a map-first results layout. Expanded interpretation follows the map; technical history stays collapsed. Observation cards stack on narrow screens. Radar opens first; optical imagery remains optional context.
 - Track reviewer decisions independently from notes. Drafts are captured in session as you type, and the dashboard warns when notes have not been exported. This is not durable browser storage: export and verify the downloaded file before leaving.
@@ -239,4 +242,4 @@ docker run --rm --read-only --tmpfs /tmp:rw,nosuid,size=128m \
 
 Examples and evaluation use [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11), Bonafilia, Tellman, Anderson & Issenberg (2020), Cloud to Street; contains modified Copernicus Sentinel data. Downloads are kept outside Git. The upstream repository's licensing/redistribution terms need confirmation before distributing its rasters or derived previews; public access alone is not a redistribution license. See [data provenance](docs/WATERTRACE_DATA.md). The repository's code license does not grant rights to third-party data.
 
-This branch contains WaterTrace only. The previous ChartCourt project is recoverable from [`codex/chartcourt-v0.3`](https://github.com/DhruvR-16/WaterTrace/tree/codex/chartcourt-v0.3) and Git history; its app, samples, tests and documents are no longer included in `main`.
+This branch contains WaterTrace only. The previous ChartCourt project is recoverable from Git history at commit [`a424a54`](https://github.com/DhruvR-16/WaterTrace/tree/a424a549a8516a221f3a6a12539c96d023c4b3a2); its app, samples, tests and documents are no longer included in `main`.
