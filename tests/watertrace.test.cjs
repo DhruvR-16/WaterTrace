@@ -710,9 +710,9 @@ test('visit list CSV quotes separators and cannot start a spreadsheet formula fr
   assert.ok(rows[1].startsWith(`1,"'=HYPERLINK(""x"")",`));assert.ok(rows[2].startsWith('2,"North, ""old""",'));
   assert.ok(rows[3].startsWith("3,'-5,"));assert.ok(rows[4].startsWith("4,' @cmd,"));
 });
-test('visit list CSV labels made-up sample plots on every row',()=>{
+test('visit list CSV labels example fields on every row',()=>{
   const rows=model.visitCsv({...visitReport({},{id:'B'}),sample:true}).trim().split('\r\n');
-  assert.equal(rows.length,3);assert.ok(rows.slice(1).every(row=>row.endsWith(',made-up sample plot')));
+  assert.equal(rows.length,3);assert.ok(rows.slice(1).every(row=>row.endsWith(',example field - not your own')));
 });
 test('visit list CSV says when a pass did not cover the field',()=>{
   const passes=[{state:'not_covered',flooded_share:0},{state:'clear',flooded_share:0}];
@@ -720,4 +720,111 @@ test('visit list CSV says when a pass did not cover the field',()=>{
 });
 test('visit list CSV keeps negative coordinates as numbers',()=>{
   assert.match(model.visitCsv(visitReport({lat:-1.25,lon:-0.39})),/,-1.25,-0.39,/);
+});
+
+const DAYS=['2026-08-07','2026-08-13','2026-08-19'];
+const seen=(...states)=>states.map((state,index)=>({state,time:`${DAYS[index]}T00:18:00Z`,flooded_share:state==='flood'?.5:0}));
+test('what changed compares the last two passes that covered a field',()=>{
+  assert.equal(model.fieldChange({passes:seen('clear','clear','flood')}),'new');
+  assert.equal(model.fieldChange({passes:seen('clear','flood','clear')}),'gone');
+  assert.equal(model.fieldChange({passes:seen('clear','flood','not_covered')}),'new');
+  for(const states of [['clear','flood','flood'],['flood','clear','clear'],['clear','unknown','flood'],['clear','flood','unknown'],['flood'],['not_covered']])
+    assert.equal(model.fieldChange({passes:seen(...states)}),null,states.join());
+});
+test('the age of a satellite pass is given in plain words',()=>{
+  const now=Date.parse('2026-08-19T12:00:00Z'),ago=time=>model.passAge(time,now);
+  assert.equal(ago('2026-08-19T11:40:00Z'),'less than an hour ago');
+  assert.equal(ago('2026-08-19T10:50:00Z'),'1 hour ago');
+  assert.equal(ago('2026-08-19T06:10:00Z'),'5 hours ago');
+  assert.equal(ago('2026-08-17T11:00:00Z'),'2 days ago');
+  assert.equal(ago('2026-08-05T11:00:00Z'),'14 days ago');
+});
+test('the headline answers which fields need a visit and never calls the rest dry',()=>{
+  const answer=(...groups)=>model.headline({fields:groups.map(group=>({group}))});
+  assert.deepEqual(answer('visit','visit','cannot_tell','no_flood_seen'),{title:'2 of 4 fields had flood water',
+    detail:'Visit these first. The satellite can’t tell for 1 more, so call or visit to find out.'});
+  assert.deepEqual(answer('visit','no_flood_seen'),{title:'1 of 2 fields had flood water',detail:'Visit this one first.'});
+  assert.deepEqual(answer('cannot_tell','cannot_tell'),{title:'No flood water seen on 2 fields',
+    detail:'That does not prove they stayed dry. The satellite can’t tell for any of them, so call or visit to find out.'});
+  assert.match(answer('cannot_tell','no_flood_seen').detail,/can’t tell for 1 of them/);
+  assert.deepEqual(answer('no_flood_seen'),{title:'No flood water seen on 1 field',detail:'That does not prove it stayed dry.'});
+});
+test('a live check says how old the map is and what changed since the pass before',()=>{
+  const now=Date.parse('2026-08-19T06:18:00Z'),report={times:DAYS.map(day=>`${day}T00:18:00Z`),fields:[
+    {group:'visit',passes:seen('clear','clear','flood')},{group:'visit',passes:seen('clear','flood','clear')},{group:'visit',passes:seen('flood','flood','flood')}]};
+  assert.equal(model.liveStatus(report,now),'Latest satellite pass: 19 Aug, 6 hours ago. 2 fields were flooded when last seen, 1 of them newly. Flood is no longer seen on 1 field.');
+  assert.equal(model.liveStatus({...report,fields:report.fields.slice(2)},now+5*864e5),
+    'Latest satellite pass: 19 Aug, 5 days ago. 1 field was flooded when last seen. Water may have moved since then.');
+  assert.equal(model.liveStatus({...report,fields:[{group:'cannot_tell',passes:seen('unknown','unknown','unknown')}]},now),'Latest satellite pass: 19 Aug, 6 hours ago.');
+});
+test('each satellite pass counts every field once, by what was seen on it',()=>{
+  const report={fields:[{passes:seen('flood','unknown')},{passes:seen('flood','clear')},{passes:seen('unknown','not_covered')}]};
+  assert.deepEqual(model.passCounts(report,0),{flood:2,unknown:1,clear:0,not_covered:0});
+  assert.deepEqual(model.passCounts(report,1),{flood:0,unknown:1,clear:1,not_covered:1});
+});
+test('dates are read as the service wrote them, whatever zone the browser is in',()=>{
+  assert.equal(model.day('2025-08-28T05:20:00+05:30'),'28 Aug');assert.equal(model.day('2025-09-01T00:10:00+05:30'),'1 Sep');
+});
+test('the period names each year once and counts the passes',()=>{
+  const period=(...days)=>model.period({times:days.map(day=>`${day}T05:49:54+05:30`)});
+  assert.equal(period('2021-08-07','2021-08-16','2021-08-31'),'7 Aug to 31 Aug 2021, 3 satellite passes');
+  assert.equal(period('2020-12-28','2021-01-03'),'28 Dec 2020 to 3 Jan 2021, 2 satellite passes');
+  assert.equal(period('2021-08-07'),'7 Aug 2021, 1 satellite pass');
+});
+test('a list row gives the size and the one fact that places the field',()=>{
+  const note=field=>model.rowNote({area_ha:.25,...field});
+  assert.equal(note({group:'visit',passes:seen('flood','flood','unknown')}),'0.25 ha, last seen 13 Aug');
+  assert.equal(note({group:'visit',passes:seen('clear','flood','not_covered')}),'0.25 ha, still flooded 13 Aug');
+  assert.equal(note({group:'cannot_tell',flood_distance_m:2200,passes:seen('unknown')}),'0.25 ha, water 2.2\u00a0km away');
+  assert.equal(note({group:'cannot_tell',flood_distance_m:60,passes:seen('unknown')}),'0.25 ha, water 60\u00a0m away');
+  assert.equal(note({group:'cannot_tell',flood_distance_m:0,passes:seen('unknown')}),'0.25 ha, water at its edge');
+  assert.equal(note({group:'cannot_tell',flood_distance_m:null,passes:seen('unknown')}),'0.25 ha, no water mapped nearby');
+  assert.equal(note({group:'no_flood_seen',area_ha:3.36,passes:seen('clear','clear')}),'3.4 ha, no flood on 2 passes');
+});
+test('a pass that saw only part of the map says so next to its count',()=>{
+  const report={covered_share:[1,.62],fields:[{passes:seen('flood','not_covered')},{passes:seen('unknown','flood')}]};
+  assert.equal(model.passNote(report,0),'1 of 2 fields flooded');
+  assert.equal(model.passNote(report,1),'1 of 2 fields flooded. This pass saw 62% of the map.');
+});
+test('what one pass says about one field never reads as dry unless it was checked',()=>{
+  const say=(state,flooded_share=0)=>model.seenText({state,flooded_share});
+  assert.deepEqual([say('flood',.254),say('unknown'),say('not_covered'),say('clear')],['25% flooded','can’t tell','not seen that day','no flood seen']);
+});
+test('the chart scale is three round steps that hold the largest flood',()=>{
+  assert.deepEqual([158.58,0,.4,3,1200].map(model.chartStep),[60,1,.15,1,400]);
+  for(const most of [.04,7,19.9,61,333,5120]){const step=model.chartStep(most);assert.ok(step*3>=most&&step*3<most*1.7,`${most}: ${step}`);}
+});
+
+const {bounds,cover,hold,aim,clusters,FieldMap}=require('../watertrace/static/map.js');
+const view={width:1000,height:500,under:0,size:[1000,1000]};
+test('the photo always fills the window, however far the map is dragged or zoomed out',()=>{
+  assert.equal(cover(view),1);
+  assert.deepEqual(hold({s:1,x:-900,y:5000},view),{s:1,x:500,y:750});
+  assert.deepEqual(hold({s:.1,x:500,y:500},view),{s:1,x:500,y:500});
+  assert.deepEqual(hold({s:4,x:0,y:1000},view),{s:4,x:125,y:937.5});
+});
+test('a sheet over the bottom of a phone screen still lets the lowest field rise above it',()=>{
+  const phone={width:400,height:800,under:400,size:[1000,1000]};
+  assert.equal(cover(phone),.4);
+  assert.equal(hold({s:1,x:500,y:5000},phone).y,1000);
+});
+test('fields are framed inside the space the panels leave free',()=>{
+  const free={l:400,r:0,t:0,b:100},camera=aim([600,400,700,440],{...view,size:[2000,2000]},free,9,1);
+  assert.equal(camera.s,6);
+  const left=(600-camera.x)*camera.s+500,right=(700-camera.x)*camera.s+500,middle=(420-camera.y)*camera.s+250;
+  assert.deepEqual([left,right,middle].map(Math.round),[400,1000,200]);
+  assert.equal(aim([650,420,650,420],{...view,size:[2000,2000]},free,9,1).s,9);
+});
+test('pins that would overlap become one, led by the field that comes first',()=>{
+  const at={A:[0,0],B:[30,10],C:[80,0],D:[30,40]};
+  assert.deepEqual(clusters(Object.keys(at),name=>at[name]).map(group=>group.items.join('')),['AB','C','D']);
+});
+test('the box around fields spans every outline, holes and all',()=>{
+  assert.deepEqual(bounds([{rings:[[[1,2],[5,2],[5,9]]]},{rings:[[[0,4],[3,4]],[[2,20],[2,21]]]}]),[0,2,5,21]);
+});
+test('going back to a date while the next one loads keeps the first date',async()=>{
+  let loaded;const map=Object.assign(Object.create(FieldMap.prototype),{pass:0,next:0,report:{times:[1,2,3]},water:pass=>pass===1?new Promise(done=>{loaded=done;}):Promise.resolve()});
+  const forward=map.to(1);
+  map.to(0);loaded();await forward;
+  assert.equal(map.pass,0);
 });

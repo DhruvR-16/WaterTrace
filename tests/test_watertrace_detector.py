@@ -145,7 +145,7 @@ def test_detector_is_explicit_in_reports_and_validated_by_the_api():
         assert client.post('/api/analyze', files=files, data={'detector': 'other'}).status_code == 422
         policies = {name: client.post('/api/analyze', files=files, data={'detector': name} if name else {}).json()['engine']['policy']
                     for name in ('threshold', None)}
-        page = client.get('/').text
+        page = client.get('/radar').text
     assert policies['threshold'] == POLICY
     assert policies[None] == policies[DEFAULT_DETECTOR]
     assert f'<option value="{DEFAULT_DETECTOR}" selected>' in page

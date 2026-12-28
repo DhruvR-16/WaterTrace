@@ -40,7 +40,8 @@ jobs:
           python scripts/check_watertrace_lab.py
           node --check watertrace/static/app.js
           node --check watertrace/static/model.js
-          node --check watertrace/static/fields.js
+          node --check watertrace/static/map.js
+          node --check watertrace/static/dashboard.js
           node --test tests/watertrace.test.cjs
       - name: Build and smoke-test local-only container
         run: |

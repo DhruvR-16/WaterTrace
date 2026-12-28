@@ -1,0 +1,45 @@
+/* Shared by both pages: colours, top bar and buttons. System fonts and local files only. */
+:root {
+  color-scheme:dark;
+  --ink:#eceeeb; --soft:#c9d0cb; --mute:#9fa8a2; --faint:#8a938d;
+  --ground:#0c0e0d; --panel:#121513; --line:rgb(255 255 255 / .09); --edge:rgb(255 255 255 / .15); --lift:rgb(255 255 255 / .08);
+  --water:#74c3ea; --visit:#ff7d5c; --call:#e2b75a; --clear:#93a29a;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+body { margin:0; font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif; color:var(--ink); background:var(--ground); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button { padding:0; border:0; background:none; cursor:pointer; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--water); outline-offset:1px; }
+.skip-link { position:fixed; z-index:9; left:12px; top:-60px; padding:8px 12px; border-radius:7px; background:var(--ink); color:var(--ground); }
+.skip-link:focus { top:10px; }
+header svg, .button svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+header { min-height:52px; display:flex; align-items:center; gap:8px; padding:0 12px 0 16px; }
+.logo { display:flex; align-items:center; gap:9px; margin-right:12px; font-size:14px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; text-decoration:none; }
+.logo svg { width:20px; height:20px; stroke:var(--water); stroke-width:1.8; }
+header nav { display:flex; gap:4px; margin-right:auto; }
+header nav a { padding:5px 11px; border-radius:7px; color:var(--soft); white-space:nowrap; text-decoration:none; }
+header nav a:hover { background:var(--lift); }
+header nav a[aria-current] { background:rgb(255 255 255 / .13); color:#fff; }
+.button { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:32px; padding:0 12px; border:1px solid var(--edge); border-radius:7px; font-weight:500; white-space:nowrap; text-decoration:none; }
+.button:hover:not(:disabled) { background:var(--lift); }
+.button.main { border-color:#f2f4f1; background:#f2f4f1; color:#101311; }
+.button.main:hover:not(:disabled) { background:#fff; }
+#menu-button { display:none; }
+
+@media (max-width:1000px) {
+  header { padding:0 10px; }
+  .logo { margin-right:2px; }
+  header nav a { padding:5px 9px; }
+}
+@media (max-width:600px) {
+  .logo { margin-right:auto; }
+  #menu-button { display:inline-flex; width:34px; padding:0; }
+  header nav { position:absolute; z-index:4; right:10px; top:48px; display:none; flex-direction:column; width:180px; padding:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:0 12px 40px rgb(0 0 0 / .5); }
+  header nav a { padding:10px 12px; }
+  header nav:has(~ #menu-button[aria-expanded=true]) { display:flex; }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; } }

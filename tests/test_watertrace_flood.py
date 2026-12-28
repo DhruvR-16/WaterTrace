@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from rasterio.transform import from_origin
 from rasterio.warp import transform_geom
-from shapely.geometry import Point, shape
+from shapely.geometry import Point, box, shape
 
 from scripts import fetch_flood_case as fetcher
 from watertrace import flood, flood_fetch, main
@@ -23,7 +23,9 @@ TIMES = ['2025-08-15T13:04:19Z', '2025-08-27T13:04:19Z', '2025-09-08T13:04:19Z']
 
 def square(name, row, col, size=10):
     """A field whose edges follow pixel edges, so expected counts are exact."""
-    return fetcher.field_feature(name, row, col, size, GRID, CRS)
+    corners = [GRID @ (col + dx * size, row + dy * size) for dx, dy in ((0, 0), (1, 0), (1, 1), (0, 1), (0, 0))]
+    geometry = transform_geom(CRS, 'EPSG:4326', {'type': 'Polygon', 'coordinates': [corners]})
+    return {'type': 'Feature', 'properties': {'id': name}, 'geometry': geometry}
 
 
 def ranked(passes, *fields):
@@ -39,7 +41,21 @@ def test_excluded_pixels_coded_zero_upstream_become_unknown_not_dry():
     reported = np.array([[0, 0, 1, 0, 255]], np.uint8)
     excluded = np.array([[0, 1, 0, 0, 0]], np.uint8)
     usual = np.array([[0, 0, 0, 2, 0]], np.uint8)
-    assert flood.pass_status(reported, excluded, usual).tolist() == [[0, 255, 1, 255, 255]]
+    assert flood.pass_status(reported, excluded, usual).tolist() == [[0, 255, 1, flood.USUAL_WATER, 255]]
+
+
+def test_the_usual_river_is_not_shown_as_land_the_satellite_cannot_read():
+    zero = np.zeros((1, 3), np.uint8)
+    status = flood.pass_status(np.array([[1, 0, 0]], np.uint8), np.array([[0, 1, 1]], np.uint8), np.array([[1, 2, 0]], np.uint8))
+    assert status.tolist() == [[flood.USUAL_WATER, flood.USUAL_WATER, flood.UNKNOWN]]
+    assert (flood.pass_status(zero, zero, zero) == flood.CLEAR).all()
+
+
+def test_a_field_in_the_usual_river_is_still_never_called_dry():
+    river = blank()
+    river[0:10, 0:6] = flood.USUAL_WATER
+    row = ranked([river, river], square('A', 0, 0))[0]
+    assert row['group'] == 'cannot_tell' and row['passes'][0]['unknown_share'] == .6
 
 
 def test_missing_mask_values_are_unknown():
@@ -239,14 +255,9 @@ def test_items_are_grouped_into_passes_by_time_not_by_scene():
     assert [len(group) for group in flood_fetch.group_passes(items)] == [2, 2]
 
 
-def test_sample_fields_use_only_eligible_land_and_are_repeatable():
-    eligible = np.zeros((120, 100), bool)
-    eligible[:, 50:] = True
-    one, two = (fetcher.sample_fields(eligible, GRID, CRS) for _ in range(2))
-    assert one == two and len(one['features']) > 5
-    rows = flood.rank_fields(np.where(eligible, 1, 0).astype(np.uint8)[None], TIMES[:1], one, GRID, CRS)
-    assert all(row['peak_flooded_ha'] == row['area_ha'] == 4.0 for row in rows)
-    assert all(f['properties']['sample'] is True for f in one['features'])
+def downloaded(passes, fields):
+    return {'passes': passes, 'times': TIMES[:len(passes)], 'transform': GRID, 'crs': CRS, 'fields': fields,
+            'photo': b'jpeg', 'photo_date': '2025-09-23', 'sources': []}
 
 
 @pytest.fixture
@@ -256,7 +267,7 @@ def case(tmp_path):
     passes[:, 20:30, 20:30] = 255
     fields = {'type': 'FeatureCollection', 'features': [square('Plot 01', 0, 0), square('Plot 02', 20, 20), square('Plot 03', 40, 40)]}
     target = tmp_path / flood.CASE_ID
-    fetcher.save_case(target, passes, TIMES[:2], GRID, CRS, fields, np.zeros((120, 120, 3), np.uint8), sources=[])
+    fetcher.save_case(target, downloaded(passes, fields))
     return target
 
 
@@ -269,8 +280,7 @@ def test_saved_case_reloads_exactly(case):
 def test_existing_case_is_never_overwritten(case):
     before = (case / 'manifest.json').read_bytes()
     with pytest.raises(FileExistsError):
-        fetcher.save_case(case, np.zeros((1, 60, 60), np.uint8), TIMES[:1], GRID, CRS,
-                          {'type': 'FeatureCollection', 'features': []}, np.zeros((120, 120, 3), np.uint8), sources=[])
+        fetcher.save_case(case, downloaded(np.zeros((1, 60, 60), np.uint8), {'type': 'FeatureCollection', 'features': []}))
     assert (case / 'manifest.json').read_bytes() == before
 
 
@@ -296,7 +306,7 @@ def test_api_returns_ranked_fields_layers_and_source_notice(case, monkeypatch):
     with TestClient(main.app) as client:
         body = client.get('/api/flood').json()
     assert [f['group'] for f in body['fields']] == ['visit', 'cannot_tell', 'no_flood_seen']
-    assert body['size'] == [60, 60] and len(body['images']['passes']) == len(body['times']) == 2
+    assert body['size'] == [60, 60] and len(body['images']['flood']) == len(body['images']['unknown']) == len(body['times']) == 2
     assert body['fields'][0]['rings'][0][0] == pytest.approx([0, 0], abs=.01)
     assert body['sample'] is True and body['photo_date'] == '2025-09-23'
     assert 30 < body['fields'][0]['lat'] < 32 and 74 < body['fields'][0]['lon'] < 76
@@ -304,13 +314,57 @@ def test_api_returns_ranked_fields_layers_and_source_notice(case, monkeypatch):
     json.dumps(body, allow_nan=False)
 
 
-def test_every_unknown_pixel_is_painted_so_zooming_in_never_makes_it_look_dry(case):
-    encoded = flood.flood_report(flood.load_case(case.parent))['images']['passes'][0].split(',')[1]
-    image = cv2.imdecode(np.frombuffer(base64.b64decode(encoded), np.uint8), cv2.IMREAD_UNCHANGED)
-    assert (image[20:30, 20:30, 3] > 0).all()   # unknown
-    assert (image[0:10, 0:10, 3] > 0).all()     # flood
-    assert (image[40:50, 40:50, 3] == 0).all()  # no flood seen
-    assert (image[20, 20] != image[0, 0]).any()
+def test_every_pixel_the_satellite_cannot_judge_is_marked_on_the_map(case):
+    images = flood.flood_report(flood.load_case(case.parent))['images']
+    water, unknown = decoded(images['flood'][0]), decoded(images['unknown'][0])
+    detail = water.shape[0] // 60
+    assert (unknown[20:30, 20:30, 3] > 0).all() and (unknown[40:50, 40:50, 3] == 0).all()
+    assert (water[0:9 * detail, 0:9 * detail, 3] > 0).all() and (water[40 * detail:50 * detail, 40 * detail:50 * detail, 3] == 0).all()
+
+
+def decoded(address):
+    return cv2.imdecode(np.frombuffer(base64.b64decode(address.split(',')[1]), np.uint8), cv2.IMREAD_UNCHANGED)
+
+
+def test_water_on_the_map_has_a_shoreline_and_no_small_patch_disappears():
+    layer = blank()
+    layer[10:40, 10:40] = flood.FLOOD
+    layer[50, 50] = flood.FLOOD
+    image = decoded(flood.paint_flood(layer))
+    detail = image.shape[0] // 60
+    assert detail >= 2 and image.shape[1] == 60 * detail
+    seen = image[..., 3].reshape(60, detail, 60, detail).max((1, 3)) > 0
+    assert seen[10:40, 10:40].all() and seen[50, 50]
+    assert not seen[:9].any() and not seen[42:49].any()
+    middle, shore = image[25 * detail, 25 * detail], image[25 * detail, 10 * detail:12 * detail]
+    assert (shore[..., :3].max(0) > middle[:3]).all()  # Lighter than the water.
+
+
+def test_land_a_pass_missed_is_dimmed_and_land_it_cannot_read_has_its_own_layer():
+    layer = blank()
+    layer[:, :20], layer[:, 20:30], layer[:, 30:40] = flood.NOT_COVERED, flood.UNKNOWN, flood.USUAL_WATER
+    water, unknown = decoded(flood.paint_flood(layer)), decoded(flood.paint_unknown(layer))
+    detail = water.shape[0] // 60
+    assert (water[:, :19 * detail, 3] > 0).all() and (water[:, 21 * detail:, 3] == 0).all()
+    assert ((unknown[..., 3] > 0) == (layer == flood.UNKNOWN)).all()
+
+
+def test_report_gives_the_flooded_area_and_how_much_each_pass_saw(case):
+    data = flood.load_case(case.parent)
+    data['passes'][1, :, 30:] = flood.NOT_COVERED
+    report = flood.flood_report(data)
+    assert report['area_km2'] == 1.44  # 60 x 60 pixels of 20 m.
+    assert report['flooded_km2'] == [.04, .04] and report['covered_share'] == [1, .5]
+    assert len(report['images']['flood']) == len(report['images']['unknown']) == 2
+
+
+def test_passes_are_dated_in_indian_time_everywhere(case):
+    """A pass at 23:50 UTC is the next morning in India."""
+    data = {**flood.load_case(case.parent), 'times': ['2025-08-15T13:04:19Z', '2025-08-27T23:50:00Z']}
+    report = flood.flood_report(data)
+    assert report['times'] == ['2025-08-15T18:34:19+05:30', '2025-08-28T05:20:00+05:30']
+    assert report['fields'][0]['passes'][1]['time'] == report['times'][1]
+    assert report['fields'][0]['reason'].endswith('Still there on 28 Aug.')
 
 
 # --- Any place, any dates: a fake catalog and fake downloads stand in for the network. ---
@@ -383,12 +437,6 @@ def test_a_field_no_pass_covered_is_never_called_dry(copernicus):
     assert rows['West']['group'] == 'cannot_tell'
     assert rows['West']['reason'] == (
         'No satellite pass covered this field in this period. No flood water was mapped in this area, but small patches are often missed. Call or visit to find out.')
-
-
-def test_land_outside_a_pass_is_painted_differently_from_land_that_cannot_be_assessed():
-    layer = np.array([[flood.CLEAR, flood.FLOOD, flood.UNKNOWN, flood.NOT_COVERED]], np.uint8)
-    image = cv2.imdecode(np.frombuffer(base64.b64decode(flood.paint(layer).split(',')[1]), np.uint8), cv2.IMREAD_UNCHANGED)
-    assert image[0, 0, 3] == 0 and len({tuple(pixel) for pixel in image[0]}) == 4
 
 
 def test_a_record_published_without_its_mask_shows_flood_but_never_dry(copernicus):
@@ -477,43 +525,147 @@ def test_api_separates_bad_files_bad_dates_and_an_unreachable_service(copernicus
     assert failed.status_code == 502 and 'secret' not in failed.text and 'Copernicus' in failed.json()['detail']
 
 
-def test_page_is_reachable_and_keeps_the_strict_content_policy():
-    static = Path(main.STATIC)
+def test_each_real_step_is_reported_while_the_maps_are_fetched(copernicus):
+    steps = []
+    flood_fetch.fetch_case(own_fields(square('Mine', 0, 0)), '2025-08-10', '2025-09-10', progress=lambda **now: steps.append(now))
+    assert steps[:2] == [{'step': 'search'}, {'step': 'maps', 'passes': 3, 'files': 0, 'total': 7}]
+    assert steps[-1] == {'step': 'maps', 'passes': 3, 'files': 7, 'total': 7}  # Three floods, three masks, one usual-water map.
+
+
+def test_a_running_check_can_be_followed_and_is_forgotten_when_it_ends(copernicus, monkeypatch):
+    run, seen = '0b1c7e9a-5d1f-4c55-9d0e-1a2b3c4d5e6f', []
+    def layer(url, shape):
+        seen.append(dict(main.RUNS))
+        return np.zeros(shape, np.uint8)
+    copernicus.layer = layer
+    good = json.dumps(own_fields(square('Mine', 0, 0)))
     with TestClient(main.app) as client:
-        page = client.get('/fields')
-        home = client.get('/').text
-    assert page.status_code == 200 and 'href="/fields"' in home
-    html, script = page.text, (static / 'fields.js').read_text()
-    assert not re.search(r'\sstyle=|\son\w+=', html)
+        for header in (run, 'not a run id'):
+            done = client.post('/api/flood', data={'start': '2025-08-10', 'end': '2025-09-10'}, files={'fields': ('f.geojson', good)}, headers={'X-WaterTrace-Run': header})
+            assert done.status_code == 200
+        assert client.get(f'/api/flood/progress/{run}').json() == {}
+        monkeypatch.setitem(main.RUNS, run, {'step': 'maps', 'passes': 3, 'files': 2})
+        assert client.get(f'/api/flood/progress/{run}').json() == {'step': 'maps', 'passes': 3, 'files': 2}
+    assert seen[0][run]['step'] == 'maps' and seen[0][run]['fields'] == 1 and seen[-1] == {}
+
+
+def test_the_example_is_real_fields_ranked_the_same_way_as_your_own(copernicus, tmp_path, monkeypatch):
+    monkeypatch.setattr(fetcher, 'DATA', tmp_path)
+    monkeypatch.setattr(flood_fetch, 'find_photo', lambda *args: (b'jpeg', '2021-09-10'))
+    copernicus.layer = lambda url, shape: np.full(shape, int('flood_extent-2025-08-27' in url), np.uint8)
+    fetcher.main()
+    report = flood.flood_report(flood.load_case(tmp_path))
+    assert copernicus.asked[-1][1:] == ('2021-08-05', '2021-09-05')
+    assert len(report['fields']) == 15 and {f['group'] for f in report['fields']} == {'visit'}
+    assert report['sample'] is True and report['photo_date'] == '2021-09-10' and 'Bihar' in report['title']
+    assert any('Wang et al. 2022' in n and 'CC BY 4.0' in n for n in report['notices'])
+
+
+def test_an_example_without_its_photo_is_not_saved(copernicus, tmp_path, monkeypatch):
+    monkeypatch.setattr(fetcher, 'DATA', tmp_path)
+    with pytest.raises(OSError, match='photo'):
+        fetcher.main()
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_field_page_is_home_and_the_radar_tool_has_its_own_address():
+    with TestClient(main.app) as client:
+        home, old, radar = (client.get(path) for path in ('/', '/fields', '/radar'))
+        example = client.get('/static/example-fields.geojson')
+    assert home.status_code == old.status_code == radar.status_code == example.status_code == 200
+    assert home.text == old.text and 'id="check-form"' in home.text and 'href="/radar"' in home.text
+    assert 'id="getting-started"' in radar.text
+
+
+# --- The dashboard ---
+
+def dashboard(name):
+    return (Path(main.STATIC) / f'dashboard.{name}').read_text()
+
+
+def shared():
+    return (Path(main.STATIC) / 'base.css').read_text()
+
+
+def test_the_dashboard_keeps_the_strict_content_policy_and_every_control_exists():
+    with TestClient(main.app) as client:
+        html = client.get('/').text
+    script, drawing = dashboard('js'), (Path(main.STATIC) / 'map.js').read_text()
+    assert html == dashboard('html') and not re.search(r'\sstyle=|\son\w+=', html)
     ids = re.findall(r'\bid="([^"]+)"', html)
     assert len(ids) == len(set(ids)) and set(re.findall(r"\$\('([^']+)'\)", script)) <= set(ids)
-    assert 'innerHTML' not in script
-    assert 'made-up sample plots' in html + script
+    assert 'innerHTML' not in script + drawing
+    assert set(re.findall(r'href="#(i-[^"]+)"', html)) <= set(ids)
 
 
-def test_page_says_what_leaves_the_computer_and_what_a_satellite_cannot_know():
-    static = Path(main.STATIC)
-    html = (static / 'fields.html').read_text()
-    dialog = html[html.index('id="own-dialog"'):html.index('</dialog>')]
-    assert 'stay on this computer' in dialog and 'rough area' in dialog
-    assert 'flooded on purpose' in html and 'cannot confirm crop damage' in html
-    assert 'accept=".geojson,.json,.kml"' in dialog
-    script = (static / 'fields.js').read_text()
-    assert 'Sends this location to Google' in html and 'noopener noreferrer' in html + script
+def test_the_dashboard_says_what_a_satellite_cannot_know_without_a_click():
+    html = dashboard('html')
+    always = html[html.index('class="foot"'):html.index('<details>')]
+    assert 'does not mean dry' in always and 'cannot confirm crop damage' in always
+    assert 'Sends this location to Google' in html and 'rel="noopener noreferrer"' in html
 
 
-def test_both_pages_share_one_navigation_that_marks_the_current_page():
-    static = Path(main.STATIC)
-    for page, current in (('index.html', '/'), ('fields.html', '/fields')):
-        html = (static / page).read_text()
-        nav = html[html.index('<nav class="site-nav"'):]
-        nav = nav[:nav.index('</nav>')]
-        links = re.findall(r'<a href="([^"]+)"( aria-current="page")?', nav)
-        assert [link for link, _ in links] == ['/fields', '/']
-        assert [link for link, marked in links if marked] == [current]
+def test_every_feature_can_be_reached_from_the_top_bar():
+    header = dashboard('html').split('<header>')[1].split('</header>')[0]
+    words = re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', header))
+    assert all(name in words for name in ('Fields', 'Radar images', 'Accuracy', 'Help', 'Export', 'New check', 'Print visit list', 'Download for Excel'))
+    phone = shared().split('@media (max-width:600px)')[1]
+    assert 'id="menu-button"' in header and '#menu-button { display:inline-flex' in phone  # Hidden links stay one tap away.
 
 
-def test_printed_visit_list_hides_the_screen_layout():
-    css = (Path(main.STATIC) / 'style.css').read_text()
-    printing = css[css.index('@media print'):]
-    assert '#print-sheet' in printing and '.fields-layout' in printing
+def test_the_dashboard_uses_small_but_readable_type():
+    sizes = [float(size) for size in re.findall(r'(?:font-size|font):[^;}]*?(\d+(?:\.\d+)?)px', shared() + dashboard('css'))]
+    assert len(sizes) > 12 and min(sizes) >= 12 and sorted(sizes)[-2] <= 22 and max(sizes) <= 26
+
+
+def test_the_check_panel_says_what_leaves_the_computer():
+    html, script = dashboard('html'), dashboard('js')
+    form = html[html.index('id="check"'):html.index('<dialog')]
+    assert 'stay on this computer' in form and 'rough area' in form
+    assert 'accept=".geojson,.json,.kml"' in form
+    assert all(f'id="{name}"' in form for name in ('file', 'use-example', 'when-live', 'when-past', 'start', 'end', 'run', 'stop'))
+    assert 'flooded for rice' in html and 'innerHTML' not in script
+
+
+def test_the_accuracy_page_gives_the_weak_numbers_with_the_strong_ones():
+    html = dashboard('html')
+    page = html[html.index('id="accuracy"'):html.index('</dialog>', html.index('id="accuracy"'))]
+    assert all(number in page for number in ('98.7%', '59%', '70%', 'under 10%', '14%', '1%'))
+    assert 'No farmer or field visit has confirmed' in page
+
+
+def test_the_printed_visit_list_hides_the_screen_layout():
+    printing = dashboard('css').split('@media print')[1]
+    assert 'body > :not(#print-sheet) { display:none!important; }' in printing
+
+
+def test_a_small_farm_still_gets_a_map_that_fills_the_screen():
+    def size(*fields):
+        grid = flood_fetch.grid_around(own_fields(*fields))
+        return grid.width * flood_fetch.PIXEL, grid.height * flood_fetch.PIXEL
+    width, height = size(square('Mine', 0, 0))
+    assert 24_000 <= width <= 24_400 and 15_000 <= height <= 15_400
+    far = square('Far', 0, 0)
+    far['geometry']['coordinates'] = [[[x + .5, y] for x, y in ring] for ring in far['geometry']['coordinates']]
+    assert size(square('Mine', 0, 0), far)[0] > 45_000  # Never cuts off fields that are far apart.
+
+
+def photo_tile(day, clouds, west, east, host=flood_fetch.PHOTO_HOST):
+    return {'geometry': {'type': 'Polygon', 'coordinates': [[[west, 0], [east, 0], [east, 1], [west, 1], [west, 0]]]},
+            'properties': {'datetime': f'{day}T05:00:00Z', 'eo:cloud_cover': clouds}, 'assets': {'visual': {'href': f'{host}{day}-{west}.tif'}}}
+
+
+def test_photo_tiles_of_one_day_are_joined_and_full_views_come_first():
+    tiles = [photo_tile('2025-09-01', 0, 0, .4), photo_tile('2025-09-05', 20, 0, .6), photo_tile('2025-09-05', 10, .5, 1),
+             photo_tile('2025-09-09', 5, 0, 1), photo_tile('2025-09-10', 0, 0, 1, 'https://elsewhere.example/')]
+    days = flood_fetch.photo_days(tiles, box(0, 0, 1, 1))
+    assert [(day, len(items)) for day, items in days] == [('2025-09-09', 1), ('2025-09-05', 2), ('2025-09-01', 1)]
+
+
+@pytest.mark.parametrize('ink', ['ink', 'soft', 'mute', 'faint', 'visit', 'call', 'clear', 'water'])
+def test_text_colours_on_the_dark_panels_have_readable_contrast(ink):
+    colours = dict(re.findall(r'--(\w+):#([0-9a-f]{6})', shared()))
+    def luminance(colour):
+        parts = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        return sum(weight * (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c, weight in zip(parts, (.2126, .7152, .0722)))
+    assert (luminance(colours[ink]) + .05) / (luminance(colours['panel']) + .05) >= 4.5

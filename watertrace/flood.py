@@ -1,6 +1,6 @@
 """Rank fields to visit from Copernicus Global Flood Monitoring passes. No detection happens here."""
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 import json
 import math
@@ -16,16 +16,16 @@ from shapely.geometry import shape
 from watertrace.data_integrity import IntegrityError, cache_path, fingerprint, unique_object
 from watertrace.service import png
 
-CASE_ID = 'flood-beas-2025'
-TITLE = 'Beas floodplain near Sultanpur Lodhi, Punjab, India'
-PHOTO_DATE = '2025-09-23'
+CASE_ID = 'flood-bihar-2021'
+TITLE = 'Ganga floodplain, Bihar'
 FILES = ('flood.tif', 'fields.geojson', 'photo.jpg')
 NOTICES = [
-    'Contains modified Copernicus Emergency Management Service information 2025 (Global Flood Monitoring).',
-    'Background photo and WorldCover: contains modified Copernicus Sentinel data 2025 and 2021.',
-    'Sample plots were placed on cropland from ESA WorldCover 2021 v200, © ESA WorldCover project, CC BY 4.0.',
+    'Contains modified Copernicus Emergency Management Service information 2021 (Global Flood Monitoring).',
+    'Background photo: contains modified Copernicus Sentinel data 2021.',
+    'Example field outlines: Wang et al. 2022, 10,000 Crop Field Boundaries across India, https://zenodo.org/records/7315090, CC BY 4.0. Fifteen outlines were selected; their shapes are unchanged.',
 ]
-CLEAR, FLOOD, NOT_COVERED, UNKNOWN = 0, 1, 254, 255
+CLEAR, FLOOD, USUAL_WATER, NOT_COVERED, UNKNOWN = 0, 1, 253, 254, 255  # From USUAL_WATER up, a pixel says nothing about flooding.
+INDIA = timezone(timedelta(hours=5, minutes=30))
 FLOODED_SHARE = 0.10  # Share of a field that must be flooded before a pass counts.
 FLOODED_PIXELS = 3  # One or two wet pixels are often just a field's edge, unless they are half of a tiny field.
 UNKNOWN_SHARE = 0.50  # Above this, a pass without flood says nothing about the field.
@@ -38,17 +38,18 @@ class FloodCaseUnavailable(ValueError):
 
 
 def pass_status(flood, exclusion, usual_water):
-    """Combine the published layers into clear, flood or unknown.
+    """Combine the published layers into clear, flood, usual water or unknown.
 
     Copernicus reports 0 both for "no flood" and for land it excludes, so the
     exclusion mask must be applied here. Usual rivers and ponds cannot be judged
-    for flooding either.
+    for flooding either, but the map shows them as water, not as unread land.
     """
     for name, layer, codes in (('flood', flood, (0, 1, 255)), ('exclusion', exclusion, (0, 1, 255)),
                                ('usual water', usual_water, (0, 1, 2, 255))):
         if not np.isin(layer, codes).all():
             raise ValueError(f'Unrecognised code in the {name} layer.')
-    return np.where((exclusion != 0) | (usual_water != 0), UNKNOWN, flood).astype(np.uint8)
+    status = np.where((exclusion != 0) | (usual_water == 255), UNKNOWN, flood)
+    return np.where((usual_water == 1) | (usual_water == 2), USUAL_WATER, status).astype(np.uint8)
 
 
 def day(time):
@@ -140,7 +141,7 @@ def rank_fields(stack, times, collection, grid_transform, crs):
         passes = []
         for time, values in zip(times, pixels, strict=True):
             wet, flooded = int((values == FLOOD).sum()), float((values == FLOOD).mean())
-            unseen, unknown = float((values == NOT_COVERED).mean()), float((values >= NOT_COVERED).mean())
+            unseen, unknown = float((values == NOT_COVERED).mean()), float((values >= USUAL_WATER).mean())
             state = ('flood' if flooded >= FLOODED_SHARE and wet >= FLOODED_PIXELS or flooded >= .5
                      else 'not_covered' if unseen > UNKNOWN_SHARE else 'unknown' if small or unknown > UNKNOWN_SHARE else 'clear')
             passes.append({'time': time, 'state': state, 'flooded_share': round(flooded, 4), 'unknown_share': round(unknown, 4)})
@@ -168,26 +169,47 @@ def load_case(root):
                 raise IntegrityError(f'{name} changed after it was downloaded.')
         with rasterio.open(folder / 'flood.tif') as source:
             passes, grid_transform, crs = source.read(), source.transform, source.crs
-        return {'title': TITLE, 'sample': True, 'photo_date': PHOTO_DATE, 'notices': NOTICES,
+        return {'title': TITLE, 'sample': True, 'photo_date': manifest['photo_date'], 'notices': NOTICES,
                 'passes': passes, 'transform': grid_transform, 'crs': crs, 'times': manifest['times'],
                 'fields': json.loads((folder / 'fields.geojson').read_bytes()), 'photo': (folder / 'photo.jpg').read_bytes()}
     except (OSError, KeyError, TypeError, ValueError) as exc:
         raise FloodCaseUnavailable('The flood case is missing or changed. Fetch it with: python scripts/fetch_flood_case.py') from exc
 
 
-def paint(layer):
-    """Fill unknown pixels completely: the page zooms in, where a hatch would leave gaps that look dry."""
+def paint_flood(layer):
+    """Flood water with a light shoreline, its 20 m steps rounded. Land the pass missed is dimmed."""
+    height, width = layer.shape
+    detail = max(1, min(3, 5000 // max(layer.shape)))
+    def enlarged(mask):
+        return cv2.resize(mask.astype(np.uint8), (width * detail, height * detail), interpolation=cv2.INTER_NEAREST)
+    flood = layer == FLOOD
+    water = cv2.GaussianBlur(enlarged(flood) * np.uint8(255), (0, 0), .7 * detail) > 105
+    kept = water.reshape(height, detail, width, detail).any((1, 3))
+    water |= enlarged(flood & ~kept) > 0  # Rounding must not drop a small patch.
+    inner = cv2.erode(water.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    image = np.zeros((*water.shape, 4), np.uint8)  # BGRA
+    image[enlarged(layer == NOT_COVERED) > 0] = (13, 14, 12, 170)
+    image[water] = (252, 226, 176, 220)
+    image[inner] = (214, 150, 52, 150)
+    return png(image)
+
+
+def paint_unknown(layer):
+    """A plain mask; the page draws it as stripes that stay the same size at every zoom."""
     image = np.zeros((*layer.shape, 4), np.uint8)
-    image[layer == FLOOD] = (221, 169, 25, 200)  # BGRA blue
-    image[layer == UNKNOWN] = (51, 173, 230, 120)  # amber
-    image[layer == NOT_COVERED] = (110, 95, 85, 190)  # grey
+    image[layer == UNKNOWN] = 255
     return png(image)
 
 
 def flood_report(case):
-    stack, photo = case['passes'], case['photo']
-    return {**{key: case[key] for key in ('title', 'sample', 'times', 'photo_date', 'notices')},
+    stack, photo, grid = case['passes'], case['photo'], case['transform']
+    pixel_km2 = abs(grid.a * grid.e) / 1e6
+    times = [datetime.fromisoformat(time).astimezone(INDIA).isoformat(timespec='seconds') for time in case['times']]
+    return {**{key: case[key] for key in ('title', 'sample', 'photo_date', 'notices')}, 'times': times,
             'skipped_items': case['fields'].get('skipped', 0), 'size': [stack.shape[2], stack.shape[1]],
-            'fields': rank_fields(stack, case['times'], case['fields'], case['transform'], case['crs']),
+            'area_km2': round(stack[0].size * pixel_km2, 2),
+            'flooded_km2': [round(int((layer == FLOOD).sum()) * pixel_km2, 2) for layer in stack],
+            'covered_share': [round(float((layer != NOT_COVERED).mean()), 4) for layer in stack],
+            'fields': rank_fields(stack, times, case['fields'], grid, case['crs']),
             'images': {'photo': photo and 'data:image/jpeg;base64,' + base64.b64encode(photo).decode('ascii'),
-                       'passes': [paint(layer) for layer in stack]}}
+                       'flood': [paint_flood(layer) for layer in stack], 'unknown': [paint_unknown(layer) for layer in stack]}}

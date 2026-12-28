@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0e0d"><title>WaterTrace — Which fields to visit after a flood</title><meta name="description" content="Upload your fields and see which ones to visit first after a flood, on satellite flood maps from Copernicus."><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/dashboard.css"></head>
+<body>
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="i-logo" viewBox="0 0 20 20"><path d="M2 7c2.700-3 5.300-3 8 0s5.300 3 8 0M2 13c2.700-3 5.300-3 8 0s5.300 3 8 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+<symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+<symbol id="i-fit" viewBox="0 0 16 16"><path d="M2.500 6V2.500H6M10 2.500h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10"/></symbol>
+<symbol id="i-water" viewBox="0 0 16 16"><path d="M8 2s4.500 4.700 4.500 7.500a4.500 4.500 0 0 1-9 0C3.500 6.700 8 2 8 2z"/></symbol>
+<symbol id="i-stripes" viewBox="0 0 16 16"><path d="M2.500 9.500l7-7M2.500 13.500l11-11M6.500 13.500l7-7"/></symbol>
+<symbol id="i-find" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.500"/><path d="m10.500 10.500 3 3"/></symbol>
+<symbol id="i-export" viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 13.500h10"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path class="solid" d="M5 3l8 5-8 5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.500 3.500v9M10.500 3.500v9"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h11"/></symbol>
+<symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+</defs></svg>
+<a class="skip-link" href="#list-panel">Skip to the field list</a>
+<main>
+<div id="map" role="group" aria-label="Map of the fields, flood water and a satellite photo"></div>
+
+<section class="panel" id="list-panel" aria-labelledby="headline" tabindex="-1">
+<div class="summary" aria-live="polite"><p><span id="kind"></span><span id="period">Loading the example flood…</span></p><h1 id="headline">Which fields to visit first</h1><p id="detail"></p><p id="status" hidden></p><button type="button" class="link" id="example-button" hidden>Back to the example flood</button></div>
+<div id="results" hidden>
+<div id="groups" role="group" aria-label="Choose which fields to show"></div>
+<label class="find"><svg><use href="#i-find"/></svg><input type="search" id="search" placeholder="Find a field" aria-label="Find a field by name"></label>
+<ol id="list"></ol><p id="list-empty" hidden></p>
+</div>
+<div class="foot"><p class="legend"><span><i class="flood"></i>Flood water</span><span><i class="unknown"></i>Can’t tell</span><span><i class="clear"></i>No flood seen</span><span id="not-covered-key" hidden><i class="not_covered"></i>Not seen that day</span></p>
+<p>“No flood seen” does not mean dry. A satellite cannot confirm crop damage or safe roads.</p>
+<details><summary>Sources</summary><ul id="notices"></ul></details></div>
+</section>
+
+<div class="panel" id="tools" role="group" aria-label="Map tools">
+<button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-plus"/></svg></button>
+<button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-minus"/></svg></button>
+<button type="button" id="fit" aria-label="Show all fields in the list" title="Show all fields in the list"><svg><use href="#i-fit"/></svg></button>
+<button type="button" id="show-flood" aria-label="Flood water" title="Flood water" aria-pressed="true"><svg><use href="#i-water"/></svg></button>
+<button type="button" id="show-unknown" aria-label="Where the satellite can’t tell" title="Where the satellite can’t tell" aria-pressed="true"><svg><use href="#i-stripes"/></svg></button>
+</div>
+
+<section class="panel" id="card" aria-labelledby="card-title" hidden>
+<div class="card-head"><h2 id="card-title"></h2><span id="card-tag"></span><button type="button" id="card-close" aria-label="Close and show all fields" title="Close"><svg><use href="#i-close"/></svg></button></div>
+<p id="card-reason"></p>
+<div id="film" role="group" aria-label="This field on each satellite pass"></div>
+<dl id="facts"></dl>
+<div class="actions"><a class="button" id="open-maps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><button type="button" class="button" id="copy-place">Copy location</button></div>
+<p class="note">Sends this location to Google, in a new tab.</p>
+</section>
+
+<section class="panel" id="time" aria-label="Flood over time" hidden>
+<div class="now"><p id="when"></p><p class="big"><span id="area">0.0</span> <small>km² under water</small></p><p id="pass-note"></p><button type="button" class="button" id="play"></button></div>
+<div id="chart" role="group" aria-label="Flooded area on each satellite pass. Choose a pass to see it on the map."></div>
+</section>
+
+<section class="panel" id="check" aria-labelledby="check-title" hidden>
+<div><h2 id="check-title">New check</h2><p>See which of your fields to visit first.</p></div>
+<form id="check-form"><fieldset id="inputs">
+<h3 id="fields-title">1. Your fields</h3>
+<div class="drop" id="drop"><b id="file-name"></b><small id="file-help"></small><input type="file" id="file" accept=".geojson,.json,.kml" aria-labelledby="fields-title file-name" aria-describedby="file-help"></div>
+<p class="aside">No file? <button type="button" class="link" id="use-example">Use the 15 example fields</button></p>
+<h3 id="when-title">2. When</h3>
+<div class="pick" role="radiogroup" aria-labelledby="when-title"><label><input type="radio" name="when" id="when-live" checked><span>Live, last 30 days</span></label><label><input type="radio" name="when" id="when-past"><span>A past flood</span></label></div>
+<div class="dates" id="dates" hidden><label>First day<input type="date" id="start" min="2015-01-01"></label><label>Last day<input type="date" id="end" min="2015-01-01"></label><p>Up to 60 days. Start a few days before the flood, so older water is easy to spot.</p></div>
+</fieldset>
+<button type="submit" class="button main" id="run">Run check</button></form>
+<p class="problem" id="problem" role="alert" hidden></p>
+<div><h3>What is happening</h3><ol id="steps"></ol>
+<p id="running" role="status" hidden><span id="elapsed"></span><button type="button" class="button" id="stop">Stop</button></p></div>
+<p class="aside">Field outlines and names stay on this computer. Only the dates and the rough area are sent, to the Copernicus flood catalog and a public satellite photo catalog.</p>
+<button type="button" class="button" id="check-close">Back to the results</button>
+</section>
+</main>
+
+<header><a class="logo" href="/"><svg><use href="#i-logo"/></svg>WaterTrace</a>
+<nav id="menu" aria-label="Main"><a href="/" aria-current="page">Fields</a><a href="/radar">Radar images</a><a href="#accuracy">Accuracy</a><a href="#help">Help</a></nav>
+<span id="source" hidden></span>
+<div class="export"><button type="button" class="button" id="export-button" aria-label="Export" aria-controls="export-menu" aria-expanded="false" disabled><svg><use href="#i-export"/></svg><span>Export</span></button>
+<div class="panel" id="export-menu" hidden><button type="button" id="print-button"><b>Print visit list</b><span>In order, with room to write what you found</span></button><button type="button" id="csv-button"><b>Download for Excel</b><span>Every field and every satellite date (CSV)</span></button><p>WaterTrace does not save your results. Print or download them to keep them.</p></div></div>
+<button type="button" class="button main" id="check-button"><svg><use href="#i-plus"/></svg><span id="check-label">New check</span></button><button type="button" class="button" id="menu-button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button></header>
+
+<dialog class="reader" id="accuracy" aria-labelledby="accuracy-title">
+<div class="reader-head"><h2 id="accuracy-title">How far to trust it</h2><button type="button" class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+<p>In December 2026 we compared the flood maps with satellite photos around 415 real fields in seven Indian states, over eight flood periods.</p>
+<dl class="facts-list">
+<dt>98.7%</dt><dd><strong>When it shows flood, it is almost always water.</strong>This share of the mapped flood area was water or wet crop in a photo taken within 30 hours.</dd>
+<dt>59%</dt><dd><strong>It misses a lot.</strong>This is how much of the open water in those photos the map found.</dd>
+<dt>70%</dt><dd><strong>It often can’t tell.</strong>This many fields got “Call or visit”, nearly all because they are under 0.4 hectares (about 1 acre).</dd>
+<dt>0</dt><dd><strong>No false alarms in dry months.</strong>None of 2,217 checks from February to April showed a flood.</dd>
+</dl>
+<h3>Small floods are mostly missed</h3>
+<p>Share of flooded patches the map found, by size of the patch.</p>
+<div class="bars"><span>Under 1 ha</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="10%" height="10" rx="3"/></svg><b>under 10%</b><span>4 to 20 ha</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="60%" height="10" rx="3"/></svg><b>60%</b><span>Over 20 ha</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="88%" height="10" rx="3"/></svg><b>88%</b></div>
+<h3>It works better in some places</h3>
+<p>Share of open water found on four days, from best to worst.</p>
+<div class="bars"><span>Punjab, Sep 2025</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="92%" height="10" rx="3"/></svg><b>92%</b><span>Assam, Jul 2022</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="79%" height="10" rx="3"/></svg><b>79%</b><span>Uttar Pradesh, Oct 2022</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="14%" height="10" rx="3"/></svg><b>14%</b><span>Odisha, Aug 2022</span><svg aria-hidden="true"><rect class="track" width="100%" height="10" rx="3"/><rect class="value" width="1%" height="10"/></svg><b>1%</b></div>
+<h3>What it cannot tell you</h3>
+<ul><li>Crop damage, how deep the water was, or whether a road is safe.</li><li>What happened between two satellite passes.</li><li>If the water was put there on purpose. Paddies flooded for rice can show as flood, so check your crop calendar.</li><li>No farmer or field visit has confirmed these results yet.</li></ul>
+<details><summary>Exact rules</summary><ul><li>A pass counts as flooded when Copernicus marks at least 10% of the field and at least three 20 m pixels as flood, or at least half of a smaller field.</li><li>Flooded fields are sorted by the number of flooded passes, then by the largest flooded area.</li><li>If any pass could not assess more than half of a field, and no flood was seen, the field is listed under “Call or visit”. Fields under 0.4 ha are never called dry.</li><li>“Call or visit” fields are sorted by distance to the nearest mapped flood water. Water outside this map is not counted.</li><li>A pass that missed a field is not counted for that field.</li><li>Dates are in Indian time.</li></ul></details>
+</dialog>
+
+<dialog class="reader" id="help" aria-labelledby="help-title">
+<div class="reader-head"><h2 id="help-title">Help</h2><button type="button" class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+<p>WaterTrace tells you which fields to visit first after a flood. It compares your field outlines with free flood maps from the Copernicus satellites.</p>
+<h3>Check your own fields</h3>
+<ol><li>Draw your fields in Google Earth and save them as <b>KML</b>, or export <b>GeoJSON</b> from QGIS. One outline per field, up to 300 fields within 40 km of each other.</li><li>Press <b>New check</b> and drop the file in.</li><li>Choose <b>Live</b> for the last 30 days, or the dates of a past flood.</li><li>Press <b>Run check</b>. It usually takes under a minute and needs the internet.</li><li>Press <b>Export</b> to print the list or open it in Excel. Results are not saved.</li></ol>
+<h3>What the groups mean</h3>
+<dl class="groups"><dt class="visit">Visit</dt><dd>Flood water was seen on the field.</dd><dt class="cannot_tell">Call</dt><dd>The satellite can’t tell. Most fields under 0.4 hectares end up here. The ones closest to flood water come first.</dd><dt class="no_flood_seen">No flood</dt><dd>No water was seen, but the field may still have been wet.</dd></dl>
+<h3>Reading the map</h3>
+<ul class="plain keys"><li><svg aria-hidden="true"><use href="#i-water"/></svg><span><b>Blue</b> is flood water on the chosen date. Rivers and ponds that are always there keep their natural look.</span></li><li><svg aria-hidden="true"><use href="#i-stripes"/></svg><span><b>Stripes</b> mark land the satellite can’t judge, such as towns and trees.</span></li><li><svg aria-hidden="true"><use href="#i-fit"/></svg><span><b>Numbers</b> are the visit order. “2 fields” means they are close together: click to zoom in.</span></li><li><svg aria-hidden="true"><use href="#i-play"/></svg><span><b>Replay flood</b> plays the dates one after another. Or click a date in the chart.</span></li></ul>
+<h3>Live checks</h3>
+<p>Copernicus usually publishes a map 3 to 5 hours after a satellite pass. Passes over one place can be a week or more apart, so look at the date of the latest one.</p>
+<h3>Your privacy</h3>
+<p>Field outlines and names stay on this computer. Only the dates and a rectangle around the fields are sent, at least 24 by 15 km. “Open in Google Maps” sends that field’s location to Google.</p>
+<h3>Radar images</h3>
+<p>The <a href="/radar">radar page</a> is for specialists who want to check a single radar image themselves.</p>
+</dialog>
+<section id="print-sheet" aria-hidden="true"></section>
+<script src="/static/model.js"></script><script src="/static/map.js"></script><script src="/static/dashboard.js"></script>
+</body></html>

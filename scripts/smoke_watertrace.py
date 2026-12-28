@@ -24,10 +24,11 @@ def main():
                 time.sleep(1)
         assert health.json()['opencv'].startswith('5.')
         assert health.json()['cool_verified'] is False
-        page = client.get('/')
-        page.raise_for_status()
-        assert 'WaterTrace' in page.text and 'id="getting-started"' in page.text
-        for asset in ('style.css', 'model.js', 'app.js', 'favicon.svg'):
+        for address, marker in (('/', 'id="check-form"'), ('/radar', 'id="getting-started"')):
+            page = client.get(address)
+            page.raise_for_status()
+            assert 'WaterTrace' in page.text and marker in page.text
+        for asset in ('base.css', 'dashboard.css', 'dashboard.js', 'map.js', 'example-fields.geojson', 'style.css', 'model.js', 'app.js', 'favicon.svg'):
             served = client.get('/static/' + asset)
             served.raise_for_status()
             assert served.content

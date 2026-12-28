@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_http_branding_and_static_module_are_consistent():
     with TestClient(app) as client:
-        html = client.get('/').text
+        html = client.get('/radar').text
         assert '<title>WaterTrace — Satellite evidence. Grounded decisions.</title>' in html
         assert 'aria-label="WaterTrace home"' in html
         assert 'FieldWatch' not in html

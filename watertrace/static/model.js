@@ -136,10 +136,70 @@
     const seen=pass=>pass.state==='flood'?`${Math.round(pass.flooded_share*100)}% flooded`:{unknown:'cannot tell',not_covered:'not covered'}[pass.state]||'no flood';
     const header=['rank','field','advice','why','area_ha','peak_flooded_ha','flood_water_distance_m','latitude','longitude',...report.times.map(time=>time.slice(0,10)),'found_on_visit'];
     const rows=report.fields.map(f=>[f.rank,f.id,advice[f.group],f.reason,f.area_ha,f.peak_flooded_ha,f.flood_distance_m??'',f.lat,f.lon,...f.passes.map(seen),'']);
-    if(report.sample){header.push('note');rows.forEach(row=>row.push('made-up sample plot'));}
+    if(report.sample){header.push('note');rows.forEach(row=>row.push('example field - not your own'));}
     return '\ufeff'+[header,...rows].map(row=>row.map(cell).join(',')+'\r\n').join('');
   }
-  const api={statuses,gateNames,reviewPlan,sceneExplanation,areaLabel,validateResult,reviewExport,geojsonExport,reviewChanged,restoreReviews,pixelToGeo,featureFromPoints,visitCsv};
+  // The service dates every pass in Indian time; read that date as written, whatever zone this browser is in.
+  const day=time=>new Date(time.slice(0,10)).toUTCString().slice(5,11).replace(/^0/,'');
+  const plural=(count,one,many=`${one}s`)=>`${count} ${count===1?one:many}`;
+  const covered=field=>field.passes.filter(pass=>pass.state!=='not_covered');
+  const HOUR=36e5;
+  function passAge(time,now=Date.now()) {
+    const hours=Math.floor((now-Date.parse(time))/HOUR);
+    return hours<1?'less than an hour ago':hours<48?`${plural(hours,'hour')} ago`:`${plural(Math.floor(hours/24),'day')} ago`;
+  }
+  // Only two clear readings make a change: "cannot tell" on either side proves nothing.
+  function fieldChange(field) {
+    const [before,last]=covered(field).slice(-2).map(pass=>pass.state);
+    return before==='clear'&&last==='flood'?'new':before==='flood'&&last==='clear'?'gone':null;
+  }
+  function headline(report) {
+    const total=report.fields.length,count=group=>report.fields.filter(field=>field.group===group).length;
+    const visit=count('visit'),unsure=count('cannot_tell'),find=', so call or visit to find out.';
+    if(visit)return {title:`${visit} of ${plural(total,'field')} had flood water`,
+      detail:`Visit ${visit===1?'this one':'these'} first.${unsure?` The satellite can’t tell for ${unsure} more${find}`:''}`};
+    return {title:`No flood water seen on ${plural(total,'field')}`,
+      detail:`That does not prove ${total===1?'it':'they'} stayed dry.${unsure?` The satellite can’t tell for ${total===1?'it':`${unsure===total?'any':unsure} of them`}${find}`:''}`};
+  }
+  function liveStatus(report,now=Date.now()) {
+    const latest=report.times.at(-1),changed=kind=>report.fields.filter(field=>fieldChange(field)===kind).length;
+    const flooded=report.fields.filter(field=>covered(field).at(-1)?.state==='flood').length,fresh=changed('new'),gone=changed('gone');
+    return [`Latest satellite pass: ${day(latest)}, ${passAge(latest,now)}.`,
+      flooded&&`${plural(flooded,'field was','fields were')} flooded when last seen${fresh?`, ${fresh} of them newly`:''}.`,
+      gone&&`Flood is no longer seen on ${plural(gone,'field')}.`,
+      now-Date.parse(latest)>=48*HOUR&&'Water may have moved since then.'].filter(Boolean).join(' ');
+  }
+  function passCounts(report,index) {
+    const counts={flood:0,unknown:0,clear:0,not_covered:0};
+    for(const field of report.fields)counts[field.passes[index].state]++;
+    return counts;
+  }
+  const hectares=area=>`${area.toFixed(area<1?2:1)} ha`;
+  const distance=metres=>metres<1000?`${metres}\u00a0m`:`${(metres/1000).toFixed(1)}\u00a0km`;
+  function period(report) {
+    const first=report.times[0],last=report.times.at(-1),full=time=>`${day(time)} ${time.slice(0,4)}`;
+    const from=report.times.length===1?'':`${first.slice(0,4)===last.slice(0,4)?day(first):full(first)} to `;
+    return `${from}${full(last)}, ${plural(report.times.length,'satellite pass','satellite passes')}`;
+  }
+  function rowNote(field) {
+    const passes=covered(field),metres=field.flood_distance_m,wet=passes.findLast(pass=>pass.state==='flood');
+    const note=field.group==='visit'?`${wet===passes.at(-1)?'still flooded':'last seen'} ${day(wet.time)}`
+      :field.group==='no_flood_seen'?`no flood on ${plural(passes.length,'pass','passes')}`
+      :metres===0?'water at its edge':metres?`water ${distance(metres)} away`:'no water mapped nearby';
+    return `${hectares(field.area_ha)}, ${note}`;
+  }
+  function passNote(report,index) {
+    const share=report.covered_share[index];
+    return `${passCounts(report,index).flood} of ${plural(report.fields.length,'field')} flooded${share<.995?`. This pass saw ${Math.round(share*100)}% of the map.`:''}`;
+  }
+  const seenText=seen=>({flood:`${Math.round(seen.flooded_share*100)}% flooded`,unknown:'can’t tell',not_covered:'not seen that day',clear:'no flood seen'}[seen.state]);
+  // The smallest round step that fits the largest value in three of them.
+  function chartStep(most) {
+    if(!(most>0))return 1;
+    const unit=10**Math.floor(Math.log10(most/3));
+    return Number(([1,1.5,2,3,4,5,6,8,10].find(step=>step*unit*3>=most*.999)*unit).toPrecision(2));
+  }
+  const api={statuses,gateNames,reviewPlan,sceneExplanation,areaLabel,validateResult,reviewExport,geojsonExport,reviewChanged,restoreReviews,pixelToGeo,featureFromPoints,visitCsv,passAge,fieldChange,headline,liveStatus,passCounts,day,plural,hectares,period,rowNote,passNote,seenText,chartStep};
   if (typeof module !== 'undefined' && module.exports) module.exports=api;
   else root.WaterTraceModel=api;
 })(typeof window !== 'undefined' ? window : globalThis);

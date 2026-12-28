@@ -1,6 +1,7 @@
 """Local review workspace. Public hosting requires a separate access-control review."""
 import logging
 import os
+import re
 from pathlib import Path
 from threading import BoundedSemaphore
 from urllib.parse import urlsplit
@@ -27,6 +28,7 @@ from watertrace.zone_input import load_zones, MAX_ZONE_BYTES
 
 STATIC = Path(__file__).parent / "static"
 SLOTS = BoundedSemaphore(2)
+RUNS = {}  # Current step of each field check that is running; at most two.
 app = FastAPI(title="WaterTrace", version=__version__, description="Satellite surface-water evidence and human inspection review. Not emergency guidance.")
 app.add_middleware(RequestLimits)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"])
@@ -54,13 +56,15 @@ async def boundaries(request, call_next):
 
 
 @app.get("/")
-def index():
+@app.get("/fields")  # Earlier addresses of this page.
+@app.get("/map")
+def dashboard():
+    return FileResponse(STATIC / "dashboard.html")
+
+
+@app.get("/radar")
+def radar_page():
     return FileResponse(STATIC / "index.html")
-
-
-@app.get("/fields")
-def fields_page():
-    return FileResponse(STATIC / "fields.html")
 
 
 @app.get("/api/flood")
@@ -71,11 +75,23 @@ def flood_fields():
         raise HTTPException(503, str(exc)) from None
 
 
-def rank_own_fields(raw, start, end):
+@app.get("/api/flood/progress/{run}")
+def flood_progress(run: str):
+    return RUNS.get(run, {})
+
+
+def rank_own_fields(raw, start, end, run=None):
     if not SLOTS.acquire(False):
         raise HTTPException(429, "Two analyses are already running. Please retry shortly.")
+
+    def progress(**now):
+        if run:
+            RUNS[run] = {"fields": len(collection["features"]), **now}
     try:
-        return flood_report(fetch_case(parse_fields(raw), start, end))
+        collection = parse_fields(raw)
+        case = fetch_case(collection, start, end, progress)
+        progress(step="compare")
+        return flood_report(case)
     except (FieldInputError, FloodRequestError) as exc:
         raise HTTPException(422, str(exc)) from None
     except NETWORK_ERRORS as exc:
@@ -85,6 +101,7 @@ def rank_own_fields(raw, start, end):
         logging.getLogger(__name__).error("Field ranking failed (%s)", type(exc).__name__)
         raise HTTPException(500, "Ranking failed. No result was produced.") from None
     finally:
+        RUNS.pop(run, None)
         SLOTS.release()
 
 
@@ -97,7 +114,8 @@ async def rank_uploaded_fields(request: Request):
         if set(form) != {"fields", "start", "end"} or len(form.multi_items()) != 3 or not isinstance(upload, UploadFile):
             raise HTTPException(422, "Choose a field file and two dates.")
         raw = await upload.read(MAX_FIELD_BYTES + 1)
-        return await run_in_threadpool(rank_own_fields, raw, form["start"], form["end"])
+        run = request.headers.get("x-watertrace-run", "")
+        return await run_in_threadpool(rank_own_fields, raw, form["start"], form["end"], run if re.fullmatch(r"[0-9a-f-]{36}", run) else None)
 
 
 @app.get("/api/health")

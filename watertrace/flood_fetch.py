@@ -16,7 +16,7 @@ from rasterio.errors import RasterioError
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_bounds
-from shapely.geometry import shape
+from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
 from watertrace.flood import NOT_COVERED, UNKNOWN, field_window, pass_status
@@ -26,7 +26,8 @@ GFM_HOST = 'https://data.eodc.eu/'
 PHOTO_SEARCH = 'https://earth-search.aws.element84.com/v1/search'
 PHOTO_HOST = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
 PIXEL, SNAP, MARGIN = 20, 200, 1500  # Metres.
-MAX_DAYS, MAX_PASSES, PHOTO_SIDE = 60, 40, 2000
+LEAST = 24_000, 15_000  # Metres across and down, so a few small fields still get a map that fills the screen.
+MAX_DAYS, MAX_PASSES, PHOTO_SIDE = 60, 40, 3200
 LAYERS = ('ensemble_flood_extent', 'exclusion_mask', 'reference_water_mask')
 NETWORK_ERRORS = (httpx.HTTPError, RasterioError, OSError, KeyError)
 
@@ -55,13 +56,18 @@ def grid_from_edges(west, south, east, north, crs):
     return Grid(from_origin(west, north, PIXEL, PIXEL), round((east - west) / PIXEL), round((north - south) / PIXEL), crs)
 
 
+def padded(low, high, least):
+    extra = max(MARGIN, (least - (high - low)) / 2)
+    return math.floor((low - extra) / SNAP) * SNAP, math.ceil((high + extra) / SNAP) * SNAP
+
+
 def grid_around(collection):
     west, south, east, north = unary_union([shape(f['geometry']).envelope for f in collection['features']]).bounds
     zone = min(60, int(((west + east) / 2 + 180) // 6) + 1)
     crs = f'EPSG:{(32600 if south + north >= 0 else 32700) + zone}'
     left, bottom, right, top = transform_bounds('EPSG:4326', crs, west, south, east, north)
-    return grid_from_edges(math.floor((left - MARGIN) / SNAP) * SNAP, math.floor((bottom - MARGIN) / SNAP) * SNAP,
-                           math.ceil((right + MARGIN) / SNAP) * SNAP, math.ceil((top + MARGIN) / SNAP) * SNAP, crs)
+    (west, east), (south, north) = padded(left, right, LEAST[0]), padded(bottom, top, LEAST[1])
+    return grid_from_edges(west, south, east, north, crs)
 
 
 def search(client, bbox, start, end):
@@ -107,23 +113,38 @@ def read_layer(url, grid, bands=1):
         return view.read(bands)
 
 
-def fetch_passes(client, grid, start, end, needed, least_cover=0):
-    """Read every pass that shows some of the needed pixels, or at least the given share of them."""
+def fetch_passes(client, grid, start, end, needed, progress):
+    """Read every pass that shows some of the needed pixels."""
+    progress(step='search')
     groups = group_passes(search(client, grid.bounds(), start, end))
     if not groups:
         raise FloodRequestError('Copernicus has no satellite pass over these fields in this period. Choose more days.')
     if len(groups) > MAX_PASSES:
         raise FloodRequestError(f'This period has {len(groups)} satellite passes; the limit is {MAX_PASSES}. Choose a shorter one.')
 
-    def layer(url):
-        if not url.startswith(GFM_HOST):
-            raise OSError('Unexpected download host.')
-        return read_layer(url, grid)
+    extents, masks, waters = LAYERS
 
     def addresses(items, asset):
         return tuple(sorted({item['assets'][asset]['href'] for item in items}))
 
-    extents, masks, waters = LAYERS
+    def files_needed(chosen):
+        """Flood maps of every pass, then masks and usual water for the chosen ones."""
+        return (sum(len(addresses(items, extents)) for items in groups) + sum(len(items) for items in chosen)
+                + sum(len(urls) for urls in {addresses(items, waters) for items in chosen}))
+
+    read, total = [], files_needed(groups)
+
+    def report():
+        progress(step='maps', passes=len(groups), files=len(read), total=total)
+    report()
+
+    def layer(url):
+        if not url.startswith(GFM_HOST):
+            raise OSError('Unexpected download host.')
+        data = read_layer(url, grid)
+        read.append(url)
+        report()
+        return data
 
     def mask(item):
         if masks in item['assets']:
@@ -134,9 +155,10 @@ def fetch_passes(client, grid, start, end, needed, least_cover=0):
     with ThreadPoolExecutor(8) as pool:
         merged = list(pool.map(lambda items: merge_scenes([layer(url) for url in addresses(items, extents)]), groups))
         covered = [(extent[needed] != UNKNOWN).mean() for extent in merged]
-        full = [pair for *pair, share in zip(groups, merged, covered) if share > 0 and share >= least_cover]
+        full = [pair for *pair, share in zip(groups, merged, covered) if share > 0]
         if not full:
             raise FloodRequestError('No satellite pass covered these fields in this period. Choose more days.')
+        total = files_needed([items for items, _ in full])  # Passes that missed the fields need no more files.
         excluded = list(pool.map(lambda pair: merge_scenes([mask(item) for item in pair[0]]), full))
         monthly = {addresses(items, waters) for items, _ in full}
         usual = dict(zip(monthly, pool.map(lambda urls: merge_tiles([layer(url) for url in urls]), monthly)))
@@ -150,24 +172,37 @@ def fetch_passes(client, grid, start, end, needed, least_cover=0):
                         for items, _ in full]}
 
 
+def photo_days(items, area):
+    """Photo tiles of one day belong together. Days that show the whole area come first, the least cloudy leading."""
+    days = {}
+    for item in items:
+        if item['assets']['visual']['href'].startswith(PHOTO_HOST):
+            days.setdefault(item['properties']['datetime'][:10], []).append(item)
+
+    def order(day):
+        missing = 1 - unary_union([shape(item['geometry']) for item in days[day]]).intersection(area).area / area.area
+        clouds = [item['properties']['eo:cloud_cover'] for item in days[day]]
+        return (missing if missing > .01 else 0), sum(clouds) / len(clouds)
+    return [(day, days[day]) for day in sorted(days, key=order)]
+
+
 def find_photo(client, grid, start, end):
     """Least cloudy Sentinel-2 view from these dates or the month after. For orientation only, never for ranking."""
     until = min(date.fromisoformat(end) + timedelta(days=30), datetime.now(timezone.utc).date())
     try:
         response = client.post(PHOTO_SEARCH, json={
-            'collections': ['sentinel-2-l2a'], 'bbox': grid.bounds(), 'datetime': f'{start}T00:00:00Z/{until}T23:59:59Z', 'limit': 4,
+            'collections': ['sentinel-2-l2a'], 'bbox': grid.bounds(), 'datetime': f'{start}T00:00:00Z/{until}T23:59:59Z', 'limit': 60,
             'query': {'eo:cloud_cover': {'lt': 40}}, 'sortby': [{'field': 'properties.eo:cloud_cover', 'direction': 'asc'}]})
         response.raise_for_status()
         view = grid.finer(min(2, PHOTO_SIDE / max(grid.width, grid.height)))
-        for item in response.json()['features']:
-            url = item['assets']['visual']['href']
-            if not url.startswith(PHOTO_HOST):
-                continue
-            photo = read_layer(url, view, [1, 2, 3])
-            if (photo.max(0) == 0).mean() < .01:
+        for taken, items in photo_days(response.json()['features'], box(*grid.bounds()))[:3]:
+            with ThreadPoolExecutor(4) as pool:
+                tiles = list(pool.map(lambda item: read_layer(item['assets']['visual']['href'], view, [1, 2, 3]), items))
+            photo = np.maximum.reduce(tiles)  # Outside its own tile, a file reads as 0.
+            if (photo.max(0) == 0).mean() < .5:
                 written, encoded = cv2.imencode('.jpg', photo.transpose(1, 2, 0)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 85])
                 if written:
-                    return encoded.tobytes(), item['properties']['datetime'][:10]
+                    return encoded.tobytes(), taken
     except (*NETWORK_ERRORS, ValueError):
         pass  # The ranking does not depend on the photo.
     return None, None
@@ -189,7 +224,8 @@ def check_dates(start, end):
     return first.isoformat(), last.isoformat()
 
 
-def fetch_case(collection, start, end):
+def fetch_case(collection, start, end, progress=lambda **now: None):
+    """progress is told each step as it starts: finding passes, then reading map files."""
     start, end = check_dates(start, end)
     grid = grid_around(collection)
     needed = np.zeros((grid.height, grid.width), bool)
@@ -200,7 +236,7 @@ def fetch_case(collection, start, end):
         raise FloodRequestError('These fields are smaller than one 20 m satellite pixel.')
     with httpx.Client(timeout=60) as client, ThreadPoolExecutor(1) as pool:
         photo = pool.submit(find_photo, client, grid, start, end)
-        found = fetch_passes(client, grid, start, end, needed)
+        found = fetch_passes(client, grid, start, end, needed, progress)
         image, taken = photo.result()
     notices = [f'Contains modified Copernicus Emergency Management Service information {found["times"][-1][:4]} (Global Flood Monitoring).']
     if image:
