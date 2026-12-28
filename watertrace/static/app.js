@@ -157,7 +157,7 @@ function renderZones() {
     const button=element('button',undefined,'zone-card');button.dataset.status=zone.status;button.setAttribute('aria-pressed',String(zone.id===state.selected));
     const title=element('div',undefined,'zone-line');title.append(element('span',zone.name),element('span',M.statuses[zone.status],'status-label'));
     const bar=svgElement('svg',{viewBox:'0 0 100 4',preserveAspectRatio:'none',height:4,width:'100%','aria-hidden':'true',class:'zone-bar'});
-    bar.append(svgElement('rect',{x:0,y:0,width:100,height:4,fill:'#e8eae1'}),svgElement('rect',{x:0,y:0,width:zone.water_fraction*100,height:4,fill:'#269dc6'}),svgElement('rect',{x:zone.water_fraction*100,y:0,width:(1-zone.coverage)*100,height:4,fill:'#e7bf63'}));
+    bar.append(svgElement('rect',{x:0,y:0,width:100,height:4,fill:'#2c312e'}),svgElement('rect',{x:0,y:0,width:zone.water_fraction*100,height:4,fill:'#74c3ea'}),svgElement('rect',{x:zone.water_fraction*100,y:0,width:(1-zone.coverage)*100,height:4,fill:'#e2b75a'}));
     const annotation=state.reviews[zone.id];
     const reviewLabel=annotation?(annotation.outcome==='unreviewed'?(annotation.note.trim()?' · note only':' · not reviewed'):' · reviewer decision'):'';
     button.append(title,bar,element('small',`${M.areaLabel(zone.water_observed_ha)} ha water · ${percent(1-zone.coverage)} uncertain${reviewLabel}`));
@@ -341,4 +341,5 @@ $('lab-button').addEventListener('click',async()=>{
       button.addEventListener('click',()=>openLabCase(item.id));return button;}));
   }catch(error){message('Cannot load the Evidence Lab. Check the local service and reopen the library.');}
 });
+$('menu-button').addEventListener('click',()=>$('menu-button').setAttribute('aria-expanded',String($('menu-button').getAttribute('aria-expanded')!=='true')));
 init();

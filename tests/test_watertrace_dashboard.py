@@ -34,11 +34,12 @@ def test_all_dashboard_bindings_resolve_to_unique_elements():
 
 def test_radar_geometry_and_range_control_are_not_squeezed_by_generic_input_rules():
     css = (ROOT / 'style.css').read_text()
+    assert 'href="/static/base.css"' in (ROOT / 'index.html').read_text()
     assert re.search(r'\.map-stack #satellite\s*\{[^}]*height:auto', css)
     assert re.search(r'#comparison-position\s*\{[^}]*width:clamp\(100px', css)
     assert not re.search(r'\.map-toolbar input\s*\{', css)
-    assert 'prefers-reduced-motion:reduce' in css
-    assert '[hidden] { display:none!important; }' in css
+    assert 'prefers-reduced-motion:reduce' in (ROOT / 'base.css').read_text()
+    assert '[hidden] { display:none!important; }' in (ROOT / 'base.css').read_text()
     assert '@import' not in css
 
 
@@ -109,12 +110,23 @@ def test_zone_bars_fill_the_width_of_their_card():
     assert "preserveAspectRatio:'none'" in bar[:bar.index(');')]
 
 
-@pytest.mark.parametrize('foreground,background', [
-    ('142d36', 'ffffff'), ('526871', 'ffffff'), ('526871', 'f4f6f5'),
-    ('adc5ce', '102b35'), ('142d36', 'e8f3f5'), ('102b35', 'b8ec75'),
-    ('ffffff', '176979'), ('775214', 'faf5e9'),
-])
-def test_primary_dashboard_text_palette_has_readable_contrast(foreground, background):
+def test_the_radar_page_links_back_to_every_dashboard_section():
+    html = (ROOT / 'index.html').read_text()
+    assert all(f'href="{address}"' in html for address in ('/', '/#accuracy', '/#help'))
+
+
+def test_the_phone_menu_style_reaches_only_the_top_bar():
+    """The list of example images is a nav too; it must not become a floating menu."""
+    css = re.sub(r'/\*.*?\*/', '', (ROOT / 'base.css').read_text(), flags=re.S)
+    assert not re.search(r'(?<!header )\bnav\b[^{},]*\{', css)
+
+
+@pytest.mark.parametrize('foreground', ['ink', 'soft', 'mute', 'faint', 'water', 'visit', 'call'])
+@pytest.mark.parametrize('background', ['ground', 'panel', 'raised'])
+def test_radar_page_text_has_readable_contrast(foreground, background):
+    css = (ROOT / 'base.css').read_text() + (ROOT / 'style.css').read_text()
+    colours = dict(re.findall(r'--(\w+):#([0-9a-f]{6})', css))
+    foreground, background = colours[foreground], colours[background]
     def luminance(hex_color):
         components = [int(hex_color[i:i+2], 16) / 255 for i in (0, 2, 4)]
         linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in components]
