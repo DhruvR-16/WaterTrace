@@ -62,6 +62,7 @@ temp/
 .DS_Store
 Thumbs.db
 .idea/
+.claude/
 .vscode/
 *.swp
 *.swo

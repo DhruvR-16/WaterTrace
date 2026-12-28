@@ -20,8 +20,11 @@ Help a cooperative or NGO reviewer separate (1) areas with water-like evidence, 
 | `watertrace/field_input.py` | Field outlines from GeoJSON or KML: names, validity, projection and size checks |
 | `watertrace/flood_fetch.py` | Copernicus flood maps for a padded area and dates; keeps every pass that shows some field and marks what it missed; the app's only outbound network code |
 | `watertrace/flood.py` | Combines flood, exclusion and usual-water layers; ranks fields and explains each rank |
-| `scripts/fetch_flood_case.py` | Installs the sample flood and its made-up plots |
-| `watertrace/static/` | Buildless UI, map/zone selection, drawing/import, in-memory human review and JSON/GeoJSON export |
+| `scripts/fetch_flood_case.py` | Installs the example: 15 real fields in the August 2021 Ganga flood in Bihar |
+| `watertrace/static/dashboard.*` | Dashboard (`/`): New check panel with upload and dates, step-by-step progress (polled from `/api/flood/progress/{run}`, held in memory only while a check runs), field list, water chart, print, CSV, Accuracy and Help |
+| `watertrace/static/map.js` | The dashboard's canvas map: pan, zoom, replay, field numbers that group when they are close |
+| `watertrace/static/base.css` | Colours, top bar and buttons shared by both pages |
+| `watertrace/static/index.html`, `app.js`, `style.css` | Radar workspace (`/radar`): buildless UI, map/zone selection, drawing/import, in-memory human review and JSON/GeoJSON export |
 | `watertrace/cli.py` | Same analysis without a browser; private no-overwrite output |
 | `scripts/evaluate_watertrace.py` | Separate independent-label scoring; never imported by inference |
 | `scripts/train_watertrace_model.py` | Offline training, calibration and ONNX export from train/valid only; needs `requirements-train.txt`, never imported by the app |
@@ -93,7 +96,7 @@ Reports and zones contain `temporal_support` under `paired-evidence-v1`; it is `
 
 ## Deliberate trade-offs
 
-- No external map service: avoids keys and leaking user field coordinates. The image has selectable georeferenced overlays, not a global basemap. No geocoding, pan/zoom or live satellite ingestion is implemented.
+- No external map service: avoids keys and leaking user field coordinates. The radar page has selectable georeferenced overlays, and the dashboard pans and zooms one satellite photo of the checked area. Neither is a global basemap, and there is no place search. The dashboard fetches published Copernicus flood maps; it does not process live radar.
 - No LLM: outputs follow inspectable policies; this is not claimed as an autonomous agent.
 - No database: local images are not intentionally retained on the server; browser-session reviewer notes are temporary and must be exported. Drafts survive zone selection, and replacement/leave guards warn about unexported changes. A local JSON restoration flow validates an exact analysis-context match and restores only human notes. This is not automatic persistence or authenticated collaboration; both remain future work.
 - Analysis replacement is transactional within page memory. A snapshot retains the previous accepted report, notes/dirty flag, selection/filter/layer and accepted input references while the old map is hidden. Request rejection, network failure, timeout, cancellation or a new-response rendering failure restores that state with an explicit **PREVIOUS RESULT** label. Partly rendered new results are cleared before rollback; a first failure leaves no exportable report. A late result after cancellation cannot commit. Pending unexported notes still participate in the leave warning. A successful new analysis commits new inputs and releases the snapshot. A completed synthetic rejection check is also a successful transition, intentionally clearing old evidence and notes without a usable map. Attempted inputs must be resubmitted after rollback; no automatic retry occurs.
