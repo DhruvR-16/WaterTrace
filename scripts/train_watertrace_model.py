@@ -34,10 +34,10 @@ class Block(nn.Sequential):
 
 
 class UNet(nn.Module):
-    def __init__(self, width):
+    def __init__(self, width, inputs=3):
         super().__init__()
         sizes = [width, width * 2, width * 4, width * 8, width * 8]
-        self.down = nn.ModuleList(Block(a, b) for a, b in zip([3, *sizes], sizes))
+        self.down = nn.ModuleList(Block(a, b) for a, b in zip([inputs, *sizes], sizes))
         self.up = nn.ModuleList(Block(deep + skip, skip) for deep, skip in zip(sizes[:0:-1], sizes[-2::-1]))
         self.head = nn.Conv2d(width, 1, 1)
 

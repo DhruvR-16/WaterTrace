@@ -57,6 +57,8 @@ temp/
 
 # Trained weights: the terms of their training data are unconfirmed
 *.onnx
+# Except v3, trained only on open data by scripts in this repository.
+!watertrace/models/flood-unet-v3.onnx
 
 # Editor and operating-system files
 .DS_Store
