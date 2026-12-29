@@ -62,6 +62,11 @@ def dashboard():
     return FileResponse(STATIC / "dashboard.html")
 
 
+@app.get("/model")
+def model_page():
+    return FileResponse(STATIC / "flood-model.html")
+
+
 @app.get("/radar")
 def radar_page():
     return FileResponse(STATIC / "index.html")

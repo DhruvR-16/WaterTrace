@@ -11,6 +11,7 @@ verify:
 	$(NODE) --check watertrace/static/model.js
 	$(NODE) --check watertrace/static/map.js
 	$(NODE) --check watertrace/static/dashboard.js
+	$(NODE) --check watertrace/static/flood-model.js
 	$(NODE) --test --test-reporter=dot tests/watertrace.test.cjs
 	$(PYTHON) scripts/check_watertrace_lab.py
 	git diff --check

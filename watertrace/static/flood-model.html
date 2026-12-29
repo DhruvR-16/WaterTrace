@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0e0d"><title>WaterTrace — Our flood model</title><meta name="description" content="A computer vision model trained on floods in India and Bangladesh, tested against the Copernicus flood map on places it had never seen."><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/flood-model.css"></head>
+<body>
+<a class="skip-link" href="#view">Skip to the comparison</a>
+<header><a class="logo" href="/" aria-label="WaterTrace home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7c2.700-3 5.300-3 8 0s5.300 3 8 0M2 13c2.700-3 5.300-3 8 0s5.300 3 8 0"/></svg>WaterTrace</a>
+<nav id="menu" aria-label="Main"><a href="/">Fields</a><a href="/model" aria-current="page">Our model</a><a href="/radar">Radar images</a><a href="/#accuracy">Accuracy</a><a href="/#help">Help</a></nav><button type="button" class="button" id="menu-button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h11"/></svg></button></header>
+<main>
+<aside class="panel" aria-labelledby="title">
+<div class="block"><h1 id="title">Our flood model</h1><p>It looks at two radar images of a place, dry season and monsoon, and marks open water. Radar sees through cloud, day and night.</p><p id="verdict"></p></div>
+<div class="block"><h2>Test places</h2><p class="note">The six test squares with the most unusual water, 10 × 10 km each. The model never saw them while learning.</p><ol id="places"></ol></div>
+</aside>
+
+<section id="view" aria-labelledby="place" tabindex="-1">
+<div class="view-head"><div><h2 id="place">Loading…</h2><p id="place-note"></p></div>
+<div class="pick" role="radiogroup" aria-label="Picture underneath"><label><input type="radio" name="base" value="photo" checked><span>Photo</span></label><label><input type="radio" name="base" value="during"><span>Radar, monsoon</span></label><label><input type="radio" name="base" value="before"><span>Radar, dry season</span></label></div></div>
+<div id="stage"><img id="base" alt=""><img id="left" class="overlay" alt=""><img id="right" class="overlay" alt="">
+<span class="side" id="left-name">Copernicus</span><span class="side" id="right-name">Our model</span>
+<i id="divider" aria-hidden="true"></i><input type="range" id="slider" min="0" max="100" value="50" aria-label="Slide between Copernicus on the left and our model on the right"></div>
+<p class="legend"><span><i class="found"></i>Water found</span><span><i class="missed"></i>Water missed</span><span><i class="wrong"></i>Marked, but not water</span><span class="note">Judged against the photo. Usual rivers and ponds, and clouds, are left plain.</span></p>
+</section>
+
+<aside class="panel" aria-labelledby="scores-title">
+<div class="block"><h2 id="scores-title">This place</h2><table><thead><tr><th scope="col"><span class="hidden-label">Measure</span></th><th scope="col">Copernicus</th><th scope="col">Our model</th></tr></thead><tbody id="place-scores"></tbody></table></div>
+<div class="block"><h2>All test places</h2><div id="overall"></div></div>
+<div class="block"><h2>How it was made</h2><ol class="steps" id="steps"></ol></div>
+<div class="block"><h2>What it cannot do</h2><ul class="limits"><li>See water under tall crops, or in very small fields.</li><li>Confirm crop damage, depth or a safe road.</li><li>Prove land is dry. “Not marked” only means no open water was seen.</li></ul><p class="note">The answers it was judged by come from satellite photos and a fixed rule, not from visits.</p></div>
+<p class="note block">Contains modified Copernicus Sentinel data 2021–2026 and Copernicus Emergency Management Service information. Radar processed by Microsoft Planetary Computer, CC BY 4.0.</p>
+</aside>
+</main>
+<script src="/static/flood-model.js" type="module"></script>
+</body>
+</html>

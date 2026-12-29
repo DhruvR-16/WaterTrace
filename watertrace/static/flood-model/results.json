@@ -1,0 +1,858 @@
+{
+ "use_in_app": true,
+ "splits": {
+  "test-2026": {
+   "squares": 41,
+   "photo_dates": 21,
+   "v3": {
+    "found": 0.8023,
+    "right": 0.9674,
+    "open_water_only": 0.9336,
+    "open_water_ha": 10458,
+    "marked_ha": 8986
+   },
+   "copernicus": {
+    "found": 0.3181,
+    "right": 0.9786,
+    "open_water_only": 0.9383,
+    "open_water_ha": 10458,
+    "marked_ha": 3545
+   },
+   "threshold": {
+    "found": 0.5863,
+    "right": 0.9751,
+    "open_water_only": 0.9546,
+    "open_water_ha": 10458,
+    "marked_ha": 6423
+   },
+   "v3_shared": {
+    "found": 0.74,
+    "right": 0.9554,
+    "open_water_only": 0.9027,
+    "open_water_ha": 4457,
+    "marked_ha": 3654
+   },
+   "copernicus_shared": {
+    "found": 0.7463,
+    "right": 0.9786,
+    "open_water_only": 0.9383,
+    "open_water_ha": 4457,
+    "marked_ha": 3545
+   },
+   "gain": 0.4842,
+   "gain_interval_95": [
+    0.2683,
+    0.6032
+   ],
+   "gain_interval_95_shared": [
+    -0.0981,
+    0.0647
+   ],
+   "by_region": {
+    "bahraich": {
+     "v3": {
+      "found": 0.5702,
+      "right": 0.9924,
+      "open_water_only": 0.9236,
+      "open_water_ha": 801,
+      "marked_ha": 494
+     },
+     "copernicus": {
+      "found": 0.5807,
+      "right": 0.9413,
+      "open_water_only": 0.8255,
+      "open_water_ha": 801,
+      "marked_ha": 563
+     },
+     "threshold": {
+      "found": 0.4951,
+      "right": 0.9837,
+      "open_water_only": 0.9121,
+      "open_water_ha": 801,
+      "marked_ha": 435
+     },
+     "v3_shared": {
+      "found": 0.5955,
+      "right": 0.9923,
+      "open_water_only": 0.932,
+      "open_water_ha": 527,
+      "marked_ha": 337
+     },
+     "copernicus_shared": {
+      "found": 0.8827,
+      "right": 0.9413,
+      "open_water_only": 0.8255,
+      "open_water_ha": 527,
+      "marked_ha": 563
+     }
+    },
+    "ballia": {
+     "v3": {
+      "found": 0.9097,
+      "right": 1.0,
+      "open_water_only": 0.9981,
+      "open_water_ha": 389,
+      "marked_ha": 354
+     },
+     "copernicus": {
+      "found": 0.1285,
+      "right": 1.0,
+      "open_water_only": 0.9984,
+      "open_water_ha": 389,
+      "marked_ha": 50
+     },
+     "threshold": {
+      "found": 0.8286,
+      "right": 0.9999,
+      "open_water_only": 0.9991,
+      "open_water_ha": 389,
+      "marked_ha": 322
+     },
+     "v3_shared": {
+      "found": 0.827,
+      "right": 1.0,
+      "open_water_only": 0.991,
+      "open_water_ha": 64,
+      "marked_ha": 53
+     },
+     "copernicus_shared": {
+      "found": 0.7795,
+      "right": 1.0,
+      "open_water_only": 0.9984,
+      "open_water_ha": 64,
+      "marked_ha": 50
+     }
+    },
+    "barpeta": {
+     "v3": {
+      "found": 0.7525,
+      "right": 0.993,
+      "open_water_only": 0.9734,
+      "open_water_ha": 924,
+      "marked_ha": 715
+     },
+     "copernicus": {
+      "found": 0.4987,
+      "right": 0.97,
+      "open_water_only": 0.939,
+      "open_water_ha": 924,
+      "marked_ha": 491
+     },
+     "threshold": {
+      "found": 0.7269,
+      "right": 0.9936,
+      "open_water_only": 0.9811,
+      "open_water_ha": 924,
+      "marked_ha": 685
+     },
+     "v3_shared": {
+      "found": 0.7436,
+      "right": 0.9931,
+      "open_water_only": 0.9727,
+      "open_water_ha": 561,
+      "marked_ha": 429
+     },
+     "copernicus_shared": {
+      "found": 0.8223,
+      "right": 0.97,
+      "open_water_only": 0.939,
+      "open_water_ha": 561,
+      "marked_ha": 491
+     }
+    },
+    "chandpur": {
+     "v3": {
+      "found": 0.131,
+      "right": 0.882,
+      "open_water_only": 0.1067,
+      "open_water_ha": 6,
+      "marked_ha": 7
+     },
+     "copernicus": {
+      "found": 0.0207,
+      "right": 0.9375,
+      "open_water_only": 0.1875,
+      "open_water_ha": 6,
+      "marked_ha": 1
+     },
+     "threshold": {
+      "found": 0.1241,
+      "right": 0.9583,
+      "open_water_only": 0.375,
+      "open_water_ha": 6,
+      "marked_ha": 2
+     },
+     "v3_shared": {
+      "found": 0.0806,
+      "right": 0.8507,
+      "open_water_only": 0.0746,
+      "open_water_ha": 5,
+      "marked_ha": 5
+     },
+     "copernicus_shared": {
+      "found": 0.0242,
+      "right": 0.9375,
+      "open_water_only": 0.1875,
+      "open_water_ha": 5,
+      "marked_ha": 1
+     }
+    },
+    "dhemaji": {
+     "v3": {
+      "found": 0.0533,
+      "right": 1.0,
+      "open_water_only": 1.0,
+      "open_water_ha": 56,
+      "marked_ha": 3
+     },
+     "copernicus": {
+      "found": 0.0115,
+      "right": 1.0,
+      "open_water_only": 0.8,
+      "open_water_ha": 56,
+      "marked_ha": 1
+     },
+     "threshold": {
+      "found": 0.1527,
+      "right": 0.8885,
+      "open_water_only": 0.8154,
+      "open_water_ha": 56,
+      "marked_ha": 10
+     },
+     "v3_shared": {
+      "found": 0.054,
+      "right": 1.0,
+      "open_water_only": 1.0,
+      "open_water_ha": 25,
+      "marked_ha": 1
+     },
+     "copernicus_shared": {
+      "found": 0.0254,
+      "right": 1.0,
+      "open_water_only": 0.8,
+      "open_water_ha": 25,
+      "marked_ha": 1
+     }
+    },
+    "faridpur": {
+     "v3": {
+      "found": 0.3607,
+      "right": 0.9582,
+      "open_water_only": 0.7555,
+      "open_water_ha": 166,
+      "marked_ha": 79
+     },
+     "copernicus": {
+      "found": 0.0282,
+      "right": 1.0,
+      "open_water_only": 0.936,
+      "open_water_ha": 166,
+      "marked_ha": 5
+     },
+     "threshold": {
+      "found": 0.2558,
+      "right": 0.9904,
+      "open_water_only": 0.9235,
+      "open_water_ha": 166,
+      "marked_ha": 46
+     },
+     "v3_shared": {
+      "found": 0.3212,
+      "right": 0.9288,
+      "open_water_only": 0.6024,
+      "open_water_ha": 76,
+      "marked_ha": 40
+     },
+     "copernicus_shared": {
+      "found": 0.0617,
+      "right": 1.0,
+      "open_water_only": 0.936,
+      "open_water_ha": 76,
+      "marked_ha": 5
+     }
+    },
+    "gorakhpur": {
+     "v3": {
+      "found": 0.9285,
+      "right": 0.9236,
+      "open_water_only": 0.8382,
+      "open_water_ha": 793,
+      "marked_ha": 879
+     },
+     "copernicus": {
+      "found": 0.8371,
+      "right": 0.9788,
+      "open_water_only": 0.9186,
+      "open_water_ha": 793,
+      "marked_ha": 723
+     },
+     "threshold": {
+      "found": 0.7462,
+      "right": 0.9493,
+      "open_water_only": 0.9023,
+      "open_water_ha": 793,
+      "marked_ha": 656
+     },
+     "v3_shared": {
+      "found": 0.9361,
+      "right": 0.9214,
+      "open_water_only": 0.8361,
+      "open_water_ha": 733,
+      "marked_ha": 820
+     },
+     "copernicus_shared": {
+      "found": 0.9065,
+      "right": 0.9788,
+      "open_water_only": 0.9186,
+      "open_water_ha": 733,
+      "marked_ha": 723
+     }
+    },
+    "gurdaspur": {
+     "v3": {
+      "found": 0.3722,
+      "right": 0.4771,
+      "open_water_only": 0.3125,
+      "open_water_ha": 16,
+      "marked_ha": 19
+     },
+     "copernicus": {
+      "found": 0.2035,
+      "right": 1.0,
+      "open_water_only": 0.8723,
+      "open_water_ha": 16,
+      "marked_ha": 4
+     },
+     "threshold": {
+      "found": 0.3921,
+      "right": 0.4062,
+      "open_water_only": 0.2743,
+      "open_water_ha": 16,
+      "marked_ha": 23
+     },
+     "v3_shared": {
+      "found": 0.4737,
+      "right": 0.3735,
+      "open_water_only": 0.25,
+      "open_water_ha": 7,
+      "marked_ha": 13
+     },
+     "copernicus_shared": {
+      "found": 0.4795,
+      "right": 1.0,
+      "open_water_only": 0.8723,
+      "open_water_ha": 7,
+      "marked_ha": 4
+     }
+    },
+    "kapurthala": {
+     "v3": {
+      "found": 0.6533,
+      "right": 0.9779,
+      "open_water_only": 0.9483,
+      "open_water_ha": 360,
+      "marked_ha": 248
+     },
+     "copernicus": {
+      "found": 0.3716,
+      "right": 0.9679,
+      "open_water_only": 0.9314,
+      "open_water_ha": 360,
+      "marked_ha": 143
+     },
+     "threshold": {
+      "found": 0.6771,
+      "right": 0.9684,
+      "open_water_only": 0.9369,
+      "open_water_ha": 360,
+      "marked_ha": 260
+     },
+     "v3_shared": {
+      "found": 0.6188,
+      "right": 0.9814,
+      "open_water_only": 0.9538,
+      "open_water_ha": 156,
+      "marked_ha": 101
+     },
+     "copernicus_shared": {
+      "found": 0.8562,
+      "right": 0.9679,
+      "open_water_only": 0.9314,
+      "open_water_ha": 156,
+      "marked_ha": 143
+     }
+    },
+    "malda": {
+     "v3": {
+      "found": 0.8788,
+      "right": 0.9458,
+      "open_water_only": 0.8966,
+      "open_water_ha": 1262,
+      "marked_ha": 1237
+     },
+     "copernicus": {
+      "found": 0.1443,
+      "right": 0.9686,
+      "open_water_only": 0.9399,
+      "open_water_ha": 1262,
+      "marked_ha": 194
+     },
+     "threshold": {
+      "found": 0.1069,
+      "right": 0.9387,
+      "open_water_only": 0.8691,
+      "open_water_ha": 1262,
+      "marked_ha": 155
+     },
+     "v3_shared": {
+      "found": 0.8042,
+      "right": 0.8912,
+      "open_water_only": 0.7732,
+      "open_water_ha": 303,
+      "marked_ha": 315
+     },
+     "copernicus_shared": {
+      "found": 0.6015,
+      "right": 0.9686,
+      "open_water_only": 0.9399,
+      "open_water_ha": 303,
+      "marked_ha": 194
+     }
+    },
+    "morigaon": {
+     "v3": {
+      "found": 0.6759,
+      "right": 0.9326,
+      "open_water_only": 0.9025,
+      "open_water_ha": 1612,
+      "marked_ha": 1207
+     },
+     "copernicus": {
+      "found": 0.1203,
+      "right": 0.9969,
+      "open_water_only": 0.99,
+      "open_water_ha": 1612,
+      "marked_ha": 196
+     },
+     "threshold": {
+      "found": 0.6289,
+      "right": 0.9281,
+      "open_water_only": 0.9043,
+      "open_water_ha": 1612,
+      "marked_ha": 1121
+     },
+     "v3_shared": {
+      "found": 0.4101,
+      "right": 0.9063,
+      "open_water_only": 0.8589,
+      "open_water_ha": 571,
+      "marked_ha": 273
+     },
+     "copernicus_shared": {
+      "found": 0.3395,
+      "right": 0.9969,
+      "open_water_only": 0.99,
+      "open_water_ha": 571,
+      "marked_ha": 196
+     }
+    },
+    "rajshahi": {
+     "v3": {
+      "found": 0.8662,
+      "right": 0.9686,
+      "open_water_only": 0.9485,
+      "open_water_ha": 801,
+      "marked_ha": 731
+     },
+     "copernicus": {
+      "found": 0.1827,
+      "right": 0.9986,
+      "open_water_only": 0.9932,
+      "open_water_ha": 801,
+      "marked_ha": 147
+     },
+     "threshold": {
+      "found": 0.23,
+      "right": 0.997,
+      "open_water_only": 0.9869,
+      "open_water_ha": 801,
+      "marked_ha": 187
+     },
+     "v3_shared": {
+      "found": 0.8113,
+      "right": 0.9905,
+      "open_water_only": 0.9621,
+      "open_water_ha": 189,
+      "marked_ha": 159
+     },
+     "copernicus_shared": {
+      "found": 0.7736,
+      "right": 0.9986,
+      "open_water_only": 0.9932,
+      "open_water_ha": 189,
+      "marked_ha": 147
+     }
+    },
+    "sirajganj": {
+     "v3": {
+      "found": 0.9017,
+      "right": 0.9912,
+      "open_water_only": 0.9795,
+      "open_water_ha": 3273,
+      "marked_ha": 3013
+     },
+     "copernicus": {
+      "found": 0.3122,
+      "right": 0.9987,
+      "open_water_only": 0.9944,
+      "open_water_ha": 3273,
+      "marked_ha": 1028
+     },
+     "threshold": {
+      "found": 0.7682,
+      "right": 0.9996,
+      "open_water_only": 0.9974,
+      "open_water_ha": 3273,
+      "marked_ha": 2521
+     },
+     "v3_shared": {
+      "found": 0.8635,
+      "right": 0.984,
+      "open_water_only": 0.9686,
+      "open_water_ha": 1241,
+      "marked_ha": 1106
+     },
+     "copernicus_shared": {
+      "found": 0.8233,
+      "right": 0.9987,
+      "open_water_only": 0.9944,
+      "open_water_ha": 1241,
+      "marked_ha": 1028
+     }
+    }
+   },
+   "passes_rule": true
+  },
+  "test-unseen": {
+   "squares": 43,
+   "photo_dates": 24,
+   "v3": {
+    "found": 0.469,
+    "right": 0.9561,
+    "open_water_only": 0.8763,
+    "open_water_ha": 13317,
+    "marked_ha": 7127
+   },
+   "copernicus": {
+    "found": 0.1556,
+    "right": 0.973,
+    "open_water_only": 0.9273,
+    "open_water_ha": 13317,
+    "marked_ha": 2235
+   },
+   "threshold": {
+    "found": 0.2262,
+    "right": 0.9741,
+    "open_water_only": 0.9237,
+    "open_water_ha": 13317,
+    "marked_ha": 3261
+   },
+   "v3_shared": {
+    "found": 0.4729,
+    "right": 0.9549,
+    "open_water_only": 0.8721,
+    "open_water_ha": 10776,
+    "marked_ha": 5844
+   },
+   "copernicus_shared": {
+    "found": 0.1923,
+    "right": 0.973,
+    "open_water_only": 0.9273,
+    "open_water_ha": 10776,
+    "marked_ha": 2235
+   },
+   "gain": 0.3134,
+   "gain_interval_95": [
+    0.1866,
+    0.4416
+   ],
+   "gain_interval_95_shared": [
+    0.1312,
+    0.43
+   ],
+   "by_region": {
+    "bhadrak": {
+     "v3": {
+      "found": 0.0854,
+      "right": 0.95,
+      "open_water_only": 0.7049,
+      "open_water_ha": 1472,
+      "marked_ha": 178
+     },
+     "copernicus": {
+      "found": 0.0116,
+      "right": 0.9429,
+      "open_water_only": 0.8366,
+      "open_water_ha": 1472,
+      "marked_ha": 20
+     },
+     "threshold": {
+      "found": 0.0785,
+      "right": 0.9605,
+      "open_water_only": 0.7463,
+      "open_water_ha": 1472,
+      "marked_ha": 155
+     },
+     "v3_shared": {
+      "found": 0.064,
+      "right": 0.9174,
+      "open_water_only": 0.6722,
+      "open_water_ha": 981,
+      "marked_ha": 93
+     },
+     "copernicus_shared": {
+      "found": 0.0173,
+      "right": 0.9429,
+      "open_water_only": 0.8366,
+      "open_water_ha": 981,
+      "marked_ha": 20
+     }
+    },
+    "kendrapara": {
+     "v3": {
+      "found": 0.2624,
+      "right": 0.9406,
+      "open_water_only": 0.8365,
+      "open_water_ha": 2819,
+      "marked_ha": 884
+     },
+     "copernicus": {
+      "found": 0.0361,
+      "right": 0.9397,
+      "open_water_only": 0.8037,
+      "open_water_ha": 2819,
+      "marked_ha": 127
+     },
+     "threshold": {
+      "found": 0.1602,
+      "right": 0.9535,
+      "open_water_only": 0.8645,
+      "open_water_ha": 2819,
+      "marked_ha": 523
+     },
+     "v3_shared": {
+      "found": 0.155,
+      "right": 0.9148,
+      "open_water_only": 0.7635,
+      "open_water_ha": 1826,
+      "marked_ha": 371
+     },
+     "copernicus_shared": {
+      "found": 0.0558,
+      "right": 0.9397,
+      "open_water_only": 0.8037,
+      "open_water_ha": 1826,
+      "marked_ha": 127
+     }
+    },
+    "sunamganj": {
+     "v3": {
+      "found": 0.596,
+      "right": 0.9585,
+      "open_water_only": 0.8871,
+      "open_water_ha": 9027,
+      "marked_ha": 6065
+     },
+     "copernicus": {
+      "found": 0.2164,
+      "right": 0.9753,
+      "open_water_only": 0.9357,
+      "open_water_ha": 9027,
+      "marked_ha": 2088
+     },
+     "threshold": {
+      "found": 0.2708,
+      "right": 0.9791,
+      "open_water_only": 0.9463,
+      "open_water_ha": 9027,
+      "marked_ha": 2583
+     },
+     "v3_shared": {
+      "found": 0.5961,
+      "right": 0.9584,
+      "open_water_only": 0.8831,
+      "open_water_ha": 7968,
+      "marked_ha": 5379
+     },
+     "copernicus_shared": {
+      "found": 0.2452,
+      "right": 0.9753,
+      "open_water_only": 0.9357,
+      "open_water_ha": 7968,
+      "marked_ha": 2088
+     }
+    }
+   },
+   "passes_rule": true
+  }
+ },
+ "training": {
+  "train_squares": 174,
+  "valid_squares": 49,
+  "network": "mobilenet_v2",
+  "parameters": 6629809,
+  "steps": 4000,
+  "selected_step": 3600,
+  "seed": 0,
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "device": "cuda",
+  "images": 2
+ },
+ "examples": [
+  {
+   "number": 1,
+   "region": "Sunamganj",
+   "split": "test-unseen",
+   "lat": 24.894,
+   "lon": 91.577,
+   "photo_time": "2022-10-28T09:58+05:30",
+   "radar_time": "2022-10-29T05:18+05:30",
+   "hours_apart": 19,
+   "v3": {
+    "found": 0.4107,
+    "right": 0.9394,
+    "open_water_only": 0.8588,
+    "open_water_ha": 1640,
+    "marked_ha": 784
+   },
+   "copernicus": {
+    "found": 0.2267,
+    "right": 1.0,
+    "open_water_only": 0.9723,
+    "open_water_ha": 1640,
+    "marked_ha": 382
+   }
+  },
+  {
+   "number": 2,
+   "region": "Sunamganj",
+   "split": "test-unseen",
+   "lat": 24.891,
+   "lon": 91.273,
+   "photo_time": "2024-10-22T09:58+05:30",
+   "radar_time": "2024-10-23T05:25+05:30",
+   "hours_apart": 19,
+   "v3": {
+    "found": 0.6113,
+    "right": 0.992,
+    "open_water_only": 0.9525,
+    "open_water_ha": 1505,
+    "marked_ha": 966
+   },
+   "copernicus": {
+    "found": 0.0033,
+    "right": 1.0,
+    "open_water_only": 0.9403,
+    "open_water_ha": 1505,
+    "marked_ha": 5
+   }
+  },
+  {
+   "number": 3,
+   "region": "Sirajganj",
+   "split": "test-2026",
+   "lat": 24.692,
+   "lon": 89.634,
+   "photo_time": "2026-09-14T10:02+05:30",
+   "radar_time": "2026-09-14T05:25+05:30",
+   "hours_apart": 5,
+   "v3": {
+    "found": 0.9611,
+    "right": 0.9967,
+    "open_water_only": 0.9897,
+    "open_water_ha": 1216,
+    "marked_ha": 1181
+   },
+   "copernicus": {
+    "found": 0.3139,
+    "right": 0.9982,
+    "open_water_only": 0.995,
+    "open_water_ha": 1216,
+    "marked_ha": 384
+   }
+  },
+  {
+   "number": 4,
+   "region": "Morigaon",
+   "split": "test-2026",
+   "lat": 26.52,
+   "lon": 92.356,
+   "photo_time": "2026-08-13T09:57+05:30",
+   "radar_time": "2026-08-13T17:26+05:30",
+   "hours_apart": 7,
+   "v3": {
+    "found": 0.9197,
+    "right": 0.9593,
+    "open_water_only": 0.938,
+    "open_water_ha": 1108,
+    "marked_ha": 1087
+   },
+   "copernicus": {
+    "found": 0.1583,
+    "right": 0.9973,
+    "open_water_only": 0.9912,
+    "open_water_ha": 1108,
+    "marked_ha": 177
+   }
+  },
+  {
+   "number": 5,
+   "region": "Kendrapara",
+   "split": "test-unseen",
+   "lat": 20.383,
+   "lon": 86.483,
+   "photo_time": "2026-09-07T10:12+05:30",
+   "radar_time": "2026-09-07T05:34+05:30",
+   "hours_apart": 5,
+   "v3": {
+    "found": 0.1004,
+    "right": 0.983,
+    "open_water_only": 0.9002,
+    "open_water_ha": 1057,
+    "marked_ha": 118
+   },
+   "copernicus": {
+    "found": 0.0462,
+    "right": 0.9501,
+    "open_water_only": 0.7908,
+    "open_water_ha": 1057,
+    "marked_ha": 62
+   }
+  },
+  {
+   "number": 6,
+   "region": "Sirajganj",
+   "split": "test-2026",
+   "lat": 24.343,
+   "lon": 89.728,
+   "photo_time": "2026-09-14T10:02+05:30",
+   "radar_time": "2026-09-14T05:25+05:30",
+   "hours_apart": 5,
+   "v3": {
+    "found": 0.9102,
+    "right": 0.9953,
+    "open_water_only": 0.9873,
+    "open_water_ha": 1009,
+    "marked_ha": 930
+   },
+   "copernicus": {
+    "found": 0.4349,
+    "right": 0.999,
+    "open_water_only": 0.9954,
+    "open_water_ha": 1009,
+    "marked_ha": 441
+   }
+  }
+ ]
+}
