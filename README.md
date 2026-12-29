@@ -15,12 +15,14 @@ Built for a proposed farming-cooperative / NGO post-flood workflow: **water obse
 - **Stack:** Python, OpenCV 5, FastAPI, Rasterio, PROJ and a buildless JavaScript interface.
 - **Core engineering:** bounded geospatial uploads, explicit unknown-pixel states, paired-date evidence accounting, recoverable review workflows and provenance-preserving exports.
 - **Two detectors:** a transparent threshold screen (default) and an experimental U-Net run by OpenCV DNN, trained with this repository's script under a protocol written before training. Its weights are [not included](docs/WATERTRACE_LEARNED_MODEL.md#weights). Reports name the one that produced them.
+- **Our own flood model (v3):** a U-Net trained on 174 squares of 10 × 10 km that this project collected from floods in India and Bangladesh, tested once against the Copernicus flood map. See [the results](#flood-model-v3-compared-with-copernicus) or the **Our model** page of the app.
 - **Evaluation:** reproducible 90-chip, 10-event benchmark with five methods, plus one flood event no model had seen, regional failure analysis and event-clustered uncertainty intervals. This is an exposed evaluation set, not a new blind test.
 - **Verification:** offline software tests, generated edge cases, cache-integrity checks and report replay. These verify software behavior and reproducibility, not field impact.
 
 Start with the [architecture](docs/WATERTRACE_ARCHITECTURE.md),
 [evaluation](docs/WATERTRACE_BENCHMARK.md),
 [learned detector](docs/WATERTRACE_LEARNED_MODEL.md),
+[flood model v3](docs/WATERTRACE_FLOOD_MODEL.md),
 [engineering decisions](docs/WATERTRACE_ENGINEERING.md), or
 [demo and deployment guide](docs/WATERTRACE_DEMO_DEPLOYMENT.md).
 
@@ -133,6 +135,17 @@ The scope is selected historical observations, not nationwide or worldwide monit
 Open **Evidence Lab** in the top bar. Test missing earlier pixels, repeated water, paddy context, four-pixel fields, a field just outside the image, conflicting radar, shifted grids and all-NoData inputs. A rejection produces no map, queue or export. Synthetic success demonstrates software contracts, not flood-detection accuracy. Read the [showcase guide and selection disclosure](docs/WATERTRACE_SHOWCASE.md).
 
 ## Evidence, not a headline accuracy score
+
+### Flood model v3, compared with Copernicus
+
+Share of open water found outside usual rivers and ponds, on 84 squares the model never saw:
+
+| | v3 | Copernicus | v3 right | Copernicus right |
+|---|---:|---:|---:|---:|
+| 2026 floods, new places: 41 squares | **80.2%** | 31.8% | 96.7% | 97.9% |
+| Three districts never used in training: 43 squares | **46.9%** | 15.6% | 95.6% | 97.3% |
+
+v3 met the rule written before the test on both sets. Most of the 2026 gain is **coverage**: Copernicus gives no answer for land holding 57% of that water. On land both maps judge, they tie there (74.0% and 74.6%), and v3 leads in the unseen districts (47.3% and 19.2%). It still misses about half of the water in new districts. The answers come from satellite photos and a fixed rule, not field visits. The field check does not use v3 yet. See the [protocol, all districts and limits](docs/WATERTRACE_FLOOD_MODEL.md), and compare the maps on the [Our model](http://127.0.0.1:8000/model) page.
 
 ### Learned detector: better on known floods, not on an unseen one
 
