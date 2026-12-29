@@ -58,7 +58,7 @@ Latest local suite: **332 Python tests and 83 JavaScript tests passed** after no
 WaterTrace is a standalone satellite-evidence research project. Local functionality, scientific validation and hosted-service readiness are separate milestones.
 
 - OpenCV 5 processing: implemented locally.
-- AWS deployment: **requested by the owner; awaiting account/profile, region and spending cap**. No account usage, spending or resources provisioned. Earlier release entries record the previous deferral, not the current intent.
+- Hosting: none planned. WaterTrace runs on the user's own computer.
 - Public endpoint or arranged live demonstration: not prepared; local-only now.
 - Technical report: architecture, dataset, fixed policy, benchmark, failure modes and reproducible instructions are documented. The reports describe implemented behavior and known limitations.
 - Demo video: not recorded. Explicitly label historical imagery, unknown regions and research status.
@@ -88,7 +88,7 @@ Explain the precision/recall trade-off and failure cases in an interview. Do not
 3. Filter the uncertainty queue, add a clearly labeled reviewer note, export the evidence JSON.
 4. Draw/import a review zone and show how pixel accounting changes without pretending it is a verified farm.
 5. Open Evidence Lab: compare stronger India overlap with Sri Lanka's high precision but very low recall; switch to the error map. Run the tiny-field and shifted-grid exercises. Follow the [showcase guide](WATERTRACE_SHOWCASE.md).
-6. Finish with the real-pair, agricultural-context and AWS work still needed—not an unearned reliability claim.
+6. Finish with the real-pair, agricultural-context work still needed—not an unearned reliability claim.
 
 ## Environment limits
 

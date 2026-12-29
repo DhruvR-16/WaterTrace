@@ -1,6 +1,6 @@
-# WaterTrace demo and deployment guide
+# WaterTrace demo guide
 
-WaterTrace is a standalone satellite-evidence review project. AWS deployment is planned but awaits an approved account/profile, region and spending cap; no resources have been created. This guide separates implemented functionality from planned deployment and validation work.
+WaterTrace is a standalone satellite-evidence review project. It runs on your own computer and is not hosted.
 
 ## Project overview
 
@@ -35,7 +35,7 @@ flowchart TD
     C --> Y
 ```
 
-This is the implemented local architecture. An AWS-hosted version must be labeled proposed until actually run; see the deployment checklist below.
+This is the implemented local architecture.
 
 ## Demo recording script — target 4 minutes 40 seconds
 
@@ -44,7 +44,7 @@ This is the implemented local architecture. An AWS-hosted version must be labele
 3. **1:10–2:00:** Upload the Beira pair. Wipe between dates, then show change categories. Point out water with no earlier baseline and explain why it cannot be called new flooding.
 4. **2:00–2:40:** Open Sri Lanka’s exposed-test failure; show missed water. Run the synthetic tiny-field or shifted-grid case and explain its limits.
 5. **2:40–3:15:** Add a clearly identified demonstration reviewer note and export. Show source hashes and withheld conclusions. Do not present the note as expert/user feedback.
-6. **3:15–4:05:** Explain the architecture and actual OpenCV work. Show baseline precision/recall trade-off. If and only if AWS is deployed, demonstrate a real core analysis there, not just a static page or S3 download.
+6. **3:15–4:05:** Explain the architecture and actual OpenCV work. Show baseline precision/recall trade-off.
 7. **4:05–4:40:** State measured scope, known failures and next validation step. Show repository/setup links and give attribution.
 
 Record actual current software; avoid simulated cloud outputs, invented users and unlicensed stock footage. Verify audio, readable captions, link access in a signed-out window and total duration. The video has **not** been recorded. Browser visual QA remains outstanding under the current access restriction.
@@ -59,7 +59,7 @@ Record anonymized participant code, background, task, condition/order, start/end
 
 Ask: What would you verify before acting? Which distinction is unclear? What would make you distrust this? Would the export fit your workflow? Which current tool handles this better? Do not ask leading “Did this save time?” questions. Record planned changes separately from implemented ones.
 
-## AWS preparation — no resources provisioned
+## Local container
 
 Local rehearsal configuration is `compose.yaml`: loopback-only port, non-root image user, read-only root/data, bounded temporary storage, dropped capabilities and memory/CPU/process limits. Run only after Docker is available and the local demo cache exists:
 
@@ -73,17 +73,7 @@ curl --fail http://127.0.0.1:8000/api/health
 docker compose down
 ```
 
-The Docker daemon was unavailable during this work; do not label container execution verified. The AWS CLI and Session Manager plugin are not installed on this workstation. The smoke script checks the served dashboard assets, actual single/paired synthetic raster processing, malformed-input recovery and host/origin/CSP protections; it does not establish container execution, browser rendering or AWS use unless run against that independently verified runtime. Check cache permissions for the image UID 10001 without broadly exposing sensitive files. Test a valid upload, oversized rejection, malformed-input recovery, pair, export and restart before any hosting.
-
-After explicit account/region/budget approval, a possible target is an authenticated ECS Fargate service running the actual OpenCV pipeline, with a private ECR image, explicit ingress, TLS, bounded concurrency and short-lived logs. A 2-vCPU/4-GiB task is a supported configuration, not a measured capacity guarantee. Use separate least-privilege task and execution roles; no embedded AWS keys. See [supported task sizing](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-cpu-memory-error.html) and [task role guidance](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html).
-
-Deployment blockers to resolve, not silently bypass:
-
-- Current trusted-host policy permits localhost only. Add explicit approved host/origin configuration and tests; do not replace it with `*`.
-- Add authentication, upload isolation and a privacy/retention policy before a public endpoint. Existing request bounds are not a hostile-file sandbox.
-- Approve image architecture, cache distribution permissions, health probes, private network/egress and infrastructure teardown. No AWS template is applied by this repository.
-- Estimate region-specific compute, load-balancer, networking, logs and storage costs before approval. Budget alerts are **not** a guaranteed hard spending cap; consult [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html). No cost or free-tier eligibility is assumed.
-- Record image digest, commit, OpenCV version, timestamp, representative request, response hash, latency/memory and cleanup evidence from the actual AWS run. Public S3 imagery access alone is not an AWS deployment claim.
+The Docker daemon was unavailable during this work; do not label container execution verified. The smoke script checks the served dashboard assets, actual single/paired synthetic raster processing, malformed-input recovery and host/origin/CSP protections; it does not establish container execution, or browser rendering unless run against that independently verified runtime. Check cache permissions for the image UID 10001 without broadly exposing sensitive files. Test a valid upload, oversized rejection, malformed-input recovery, pair, export and restart before any hosting.
 
 ## Final release gate
 

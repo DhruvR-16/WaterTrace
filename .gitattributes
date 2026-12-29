@@ -1,0 +1,2 @@
+# The example flood is checked byte for byte, so Git must not change its line endings on Windows.
+watertrace/examples/** -text

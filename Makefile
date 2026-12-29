@@ -1,7 +1,13 @@
 PYTHON ?= .venv/bin/python
 NODE ?= node
 
-.PHONY: verify reproduce blind
+.PHONY: start verify reproduce blind
+
+# Install on first use, then open http://127.0.0.1:8000. Stop with Ctrl+C.
+start:
+	test -x .venv/bin/python || python3 -m venv .venv
+	.venv/bin/python -m pip install -q --disable-pip-version-check -r requirements.txt
+	.venv/bin/python -m uvicorn watertrace.main:app --host 127.0.0.1 --port 8000
 
 # Offline software checks; no account, download, deployment, or billing action.
 verify:

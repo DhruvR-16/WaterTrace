@@ -294,15 +294,22 @@ def test_changed_or_missing_case_files_are_refused(case, name):
         flood.load_case(case.parent)
 
 
-def test_api_explains_how_to_fetch_when_the_case_is_absent(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, 'DATA', tmp_path)
+def test_example_flood_ships_with_the_app():
     with TestClient(main.app) as client:
         response = client.get('/api/flood')
-    assert response.status_code == 503 and 'scripts/fetch_flood_case.py' in response.json()['detail']
+    assert response.status_code == 200
+    assert (len(response.json()['fields']), len(response.json()['times'])) == (15, 5)
+
+
+def test_api_says_when_the_example_is_damaged(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, 'EXAMPLE', tmp_path)
+    with TestClient(main.app) as client:
+        response = client.get('/api/flood')
+    assert response.status_code == 503 and 'git checkout' in response.json()['detail']
 
 
 def test_api_returns_ranked_fields_layers_and_source_notice(case, monkeypatch):
-    monkeypatch.setattr(main, 'DATA', case.parent)
+    monkeypatch.setattr(main, 'EXAMPLE', case.parent)
     with TestClient(main.app) as client:
         body = client.get('/api/flood').json()
     assert [f['group'] for f in body['fields']] == ['visit', 'cannot_tell', 'no_flood_seen']
@@ -550,7 +557,7 @@ def test_a_running_check_can_be_followed_and_is_forgotten_when_it_ends(copernicu
 
 
 def test_the_example_is_real_fields_ranked_the_same_way_as_your_own(copernicus, tmp_path, monkeypatch):
-    monkeypatch.setattr(fetcher, 'DATA', tmp_path)
+    monkeypatch.setattr(fetcher, 'EXAMPLES', tmp_path)
     monkeypatch.setattr(flood_fetch, 'find_photo', lambda *args: (b'jpeg', '2021-09-10'))
     copernicus.layer = lambda url, shape: np.full(shape, int('flood_extent-2025-08-27' in url), np.uint8)
     fetcher.main()
@@ -562,7 +569,7 @@ def test_the_example_is_real_fields_ranked_the_same_way_as_your_own(copernicus, 
 
 
 def test_an_example_without_its_photo_is_not_saved(copernicus, tmp_path, monkeypatch):
-    monkeypatch.setattr(fetcher, 'DATA', tmp_path)
+    monkeypatch.setattr(fetcher, 'EXAMPLES', tmp_path)
     with pytest.raises(OSError, match='photo'):
         fetcher.main()
     assert not list(tmp_path.iterdir())

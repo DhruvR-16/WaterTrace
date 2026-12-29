@@ -1,7 +1,7 @@
-"""Fetch the example: 15 real fields in the August 2021 Ganga flood in Bihar. No account is needed.
+"""Rebuild the example that ships with the app: 15 real fields in the August 2021 Ganga flood in Bihar. No account is needed.
 
 Usage: python scripts/fetch_flood_case.py
-Writes about 1.5 MB to ignored data/watertrace/flood-bihar-2021 and never replaces an existing case.
+Writes about 1.4 MB to watertrace/examples/flood-bihar-2021 and never replaces an existing case.
 """
 import json
 import os
@@ -13,13 +13,13 @@ import rasterio
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from watertrace.catalog import DATA
 from watertrace.data_integrity import fingerprint
 from watertrace.field_input import parse_fields
 from watertrace.flood import CASE_ID, UNKNOWN
 from watertrace.flood_fetch import NETWORK_ERRORS, fetch_case
 
 FIELDS = ROOT / 'watertrace/static/example-fields.geojson'
+EXAMPLES = ROOT / 'watertrace/examples'
 START, END = '2021-08-05', '2021-09-05'
 
 
@@ -44,7 +44,7 @@ def save_case(target, case):
 
 
 def main():
-    target = DATA / CASE_ID
+    target = EXAMPLES / CASE_ID
     if target.exists():
         raise FileExistsError(f'{target} already exists; move it aside to fetch again.')
     case = fetch_case(parse_fields(FIELDS.read_bytes()), START, END)

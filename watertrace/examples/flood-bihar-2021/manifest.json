@@ -1,0 +1,130 @@
+{
+ "case": "flood-bihar-2021",
+ "times": [
+  "2021-08-07T00:19:54Z",
+  "2021-08-16T12:29:44Z",
+  "2021-08-19T00:19:54Z",
+  "2021-08-28T12:29:45Z",
+  "2021-08-31T00:19:55Z"
+ ],
+ "photo_date": "2021-09-12",
+ "sources": [
+  {
+   "time": "2021-08-07T00:19:54Z",
+   "items": [
+    {
+     "id": "ENSEMBLE_FLOOD_20210807T001954_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/07/ENSEMBLE_FLOOD_20210807T001954_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/07/EXCLUSION_LAYER_20210807T001954_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210807T002019_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/07/ENSEMBLE_FLOOD_20210807T002019_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/07/EXCLUSION_LAYER_20210807T002019_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210807T002044_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/07/ENSEMBLE_FLOOD_20210807T002044_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/07/EXCLUSION_LAYER_20210807T002044_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    }
+   ]
+  },
+  {
+   "time": "2021-08-16T12:29:44Z",
+   "items": [
+    {
+     "id": "ENSEMBLE_FLOOD_20210816T122944_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/16/ENSEMBLE_FLOOD_20210816T122944_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/16/EXCLUSION_LAYER_20210816T122944_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210816T123013_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/16/ENSEMBLE_FLOOD_20210816T123013_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/16/EXCLUSION_LAYER_20210816T123013_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    }
+   ]
+  },
+  {
+   "time": "2021-08-19T00:19:54Z",
+   "items": [
+    {
+     "id": "ENSEMBLE_FLOOD_20210819T001954_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/19/ENSEMBLE_FLOOD_20210819T001954_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/19/EXCLUSION_LAYER_20210819T001954_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210819T002019_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/19/ENSEMBLE_FLOOD_20210819T002019_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/19/EXCLUSION_LAYER_20210819T002019_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210819T002044_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/19/ENSEMBLE_FLOOD_20210819T002044_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/19/EXCLUSION_LAYER_20210819T002044_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    }
+   ]
+  },
+  {
+   "time": "2021-08-28T12:29:45Z",
+   "items": [
+    {
+     "id": "ENSEMBLE_FLOOD_20210828T122945_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/28/ENSEMBLE_FLOOD_20210828T122945_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/28/EXCLUSION_LAYER_20210828T122945_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210828T123014_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/28/ENSEMBLE_FLOOD_20210828T123014_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/28/EXCLUSION_LAYER_20210828T123014_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    }
+   ]
+  },
+  {
+   "time": "2021-08-31T00:19:55Z",
+   "items": [
+    {
+     "id": "ENSEMBLE_FLOOD_20210831T001955_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/31/ENSEMBLE_FLOOD_20210831T001955_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/31/EXCLUSION_LAYER_20210831T001955_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210831T002020_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/31/ENSEMBLE_FLOOD_20210831T002020_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/31/EXCLUSION_LAYER_20210831T002020_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    },
+    {
+     "id": "ENSEMBLE_FLOOD_20210831T002045_VV_AS020M_E033N024T3",
+     "ensemble_flood_extent": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/AS020M/2021/08/31/ENSEMBLE_FLOOD_20210831T002045_VV_AS020M_E033N024T3.tif",
+     "exclusion_mask": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/AS020M/2021/08/31/EXCLUSION_LAYER_20210831T002045_VV_AS020M_E033N024T3.tif",
+     "reference_water_mask": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_AS020M/E033N024T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170801T122919_20210831T002045_MONTH-_E033N024T3_AS020M_V04.tif"
+    }
+   ]
+  }
+ ],
+ "files": {
+  "fields.geojson": {
+   "bytes": 65135,
+   "sha256": "bf5fb891427fa50ebe294cce08e31db6e1f4364907e9d90b7f60fc2187e9b187"
+  },
+  "flood.tif": {
+   "bytes": 206353,
+   "sha256": "79b787a6a91c12c5b5b5e0f7ed36c20a7a2b6231e6b74384b8f3dfb2ca09ea26"
+  },
+  "photo.jpg": {
+   "bytes": 1179572,
+   "sha256": "0b567b8663534d7bdc060d7d2c1ea13c58be8852a6ae05616e28dd575d0b5a12"
+  }
+ }
+}

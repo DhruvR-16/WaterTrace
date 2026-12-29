@@ -45,22 +45,3 @@ paired uploads or concurrent analysis.
   expose the app with a public tunnel or wildcard trusted-host setting.
 - Container: bounded Compose configuration exists and validates; execution is
   unverified while the Docker daemon is unavailable.
-
-## AWS completion gates — not yet fulfilled
-
-Account/profile, region and total spending cap must be provided before creating
-resources. No credentials should enter chat, Git, images or reports. Then:
-
-1. Agree on authenticated access and upload isolation; preserve trusted-input
-   scope unless native parsing has appropriate isolation.
-2. Build and exercise the container, including maximum-size and concurrent loads.
-3. Deploy the actual analysis pipeline, not merely the dashboard assets.
-4. Record image digest, commit, environment, request provenance, measured memory,
-   latency and failure/restart behavior from the actual cloud runtime.
-5. Verify log redaction and retention; document infrastructure and network costs.
-6. Tear down the owned resources and verify that dependent billable resources
-   have also been removed. Budget alerts alone are not a hard spending limit.
-
-No AWS use, cost estimate, public endpoint, production readiness or cloud
-performance is claimed by the local benchmark. See the [demo and deployment guide](WATERTRACE_DEMO_DEPLOYMENT.md) for
-walkthrough preparation, access controls and deployment requirements.

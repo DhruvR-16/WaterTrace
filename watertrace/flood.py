@@ -173,7 +173,7 @@ def load_case(root):
                 'passes': passes, 'transform': grid_transform, 'crs': crs, 'times': manifest['times'],
                 'fields': json.loads((folder / 'fields.geojson').read_bytes()), 'photo': (folder / 'photo.jpg').read_bytes()}
     except (OSError, KeyError, TypeError, ValueError) as exc:
-        raise FloodCaseUnavailable('The flood case is missing or changed. Fetch it with: python scripts/fetch_flood_case.py') from exc
+        raise FloodCaseUnavailable('The example flood is missing or changed. Restore it with: git checkout -- watertrace/examples.') from exc
 
 
 def paint_flood(layer):

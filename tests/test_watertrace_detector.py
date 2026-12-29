@@ -149,3 +149,12 @@ def test_detector_is_explicit_in_reports_and_validated_by_the_api():
     assert policies['threshold'] == POLICY
     assert policies[None] == policies[DEFAULT_DETECTOR]
     assert f'<option value="{DEFAULT_DETECTOR}" selected>' in page
+
+
+def test_radar_page_offers_the_learned_detector_only_when_it_is_installed(tmp_path, monkeypatch):
+    option = 'value="learned"'
+    monkeypatch.setattr(detector, 'MODELS', tmp_path)
+    with TestClient(app) as client:
+        assert option not in client.get('/radar').text
+        (tmp_path / f'{LEARNED_POLICY}.onnx').touch()
+        assert option in client.get('/radar').text

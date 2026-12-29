@@ -8,14 +8,15 @@ from urllib.parse import urlsplit
 
 import cv2
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from watertrace import __version__
-from watertrace.catalog import DATA, examples, find_example, optical_preview, radar_path
+from watertrace.catalog import examples, find_example, optical_preview, radar_path
+from watertrace import detector as learned
 from watertrace.detector import DEFAULT_DETECTOR, ModelUnavailable
 from watertrace.engine import InvalidRaster, MAX_BYTES
 from watertrace.field_input import FieldInputError, MAX_FIELD_BYTES, parse_fields
@@ -27,6 +28,7 @@ from watertrace.lab import cases, case_by_id, run_case
 from watertrace.zone_input import load_zones, MAX_ZONE_BYTES
 
 STATIC = Path(__file__).parent / "static"
+EXAMPLE = Path(__file__).parent / "examples"
 SLOTS = BoundedSemaphore(2)
 RUNS = {}  # Current step of each field check that is running; at most two.
 app = FastAPI(title="WaterTrace", version=__version__, description="Satellite surface-water evidence and human inspection review. Not emergency guidance.")
@@ -69,13 +71,16 @@ def model_page():
 
 @app.get("/radar")
 def radar_page():
-    return FileResponse(STATIC / "index.html")
+    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    if not (learned.MODELS / f"{learned.LEARNED_POLICY}.onnx").is_file():  # Its weights are not distributed.
+        page = page.replace('<option value="learned">Experimental · v2</option>', "")
+    return HTMLResponse(page)
 
 
 @app.get("/api/flood")
 def flood_fields():
     try:
-        return flood_report(load_case(DATA))
+        return flood_report(load_case(EXAMPLE))
     except FloodCaseUnavailable as exc:
         raise HTTPException(503, str(exc)) from None
 

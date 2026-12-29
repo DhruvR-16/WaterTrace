@@ -213,6 +213,7 @@ function show(body) {
   $('not-covered-key').hidden = !report.fields.some(field=>field.passes.some(seen=>seen.state==='not_covered'));
   $('notices').replaceChildren(...report.notices.map(text=>element('li',text)));
   $('results').hidden = $('time').hidden = false;$('card').hidden = true;$('export-button').disabled = false;
+  $('when').textContent = 'Loading the map…';
   map.ready = map.load(report);
   showGroups();showList();
   map.show(map.fields,9,1.25,0);
@@ -230,7 +231,7 @@ async function fetchReport(options) {
 async function loadExample() {
   try {show(await fetchReport());}
   catch (error) {
-    $('period').textContent = 'The example flood is not installed.';
+    $('period').textContent = 'The example flood could not be loaded.';
     $('detail').textContent = `${error instanceof TypeError?'Cannot reach WaterTrace. Check that it is still running.':error.message} You can still check your own fields.`;
   }
 }
