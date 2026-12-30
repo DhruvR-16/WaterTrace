@@ -7,9 +7,9 @@ It has two parts:
 1. **A web app** that runs on your own computer. Give it field outlines and dates, and it returns a ranked list of fields to visit, on a map.
 2. **A computer vision model** that finds open water in radar images. I built it end to end: collected the data, trained it, tested it on places it had never seen, and published the results, including where it fails.
 
-[![Preview: the flood replay in Bihar, a field that only my model marked as flooded, and my model beside the Copernicus map](docs/images/demo.webp)](docs/demo.mp4)
+[![Preview: the flood replay in Bihar, a field that only my model marked as flooded, and my model beside the Copernicus map](docs/images/demo.webp)](https://cdn.jsdelivr.net/gh/DhruvR-16/WaterTrace@b1cad96/docs/demo.mp4)
 
-**[Watch the full demo](docs/demo.mp4)** (1 min 36 s, no sound). It is a recording of the real app. The wait during the field check is sped up 5 times.
+**[Watch the full demo](https://cdn.jsdelivr.net/gh/DhruvR-16/WaterTrace@b1cad96/docs/demo.mp4)** (1 min 36 s, no sound). It is a recording of the real app. The wait during the field check is sped up 5 times.
 
 ## Quick start
 
