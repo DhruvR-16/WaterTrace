@@ -1,7 +1,7 @@
 """Rebuild the example that ships with the app: 15 real fields in the August 2021 Ganga flood in Bihar. No account is needed.
 
 Usage: python scripts/fetch_flood_case.py
-Writes about 1.4 MB to watertrace/examples/flood-bihar-2021 and never replaces an existing case.
+Writes about 1.6 MB to watertrace/examples/flood-bihar-2021 and never replaces an existing case.
 """
 import json
 import os
@@ -32,9 +32,10 @@ def save_case(target, case):
     with TemporaryDirectory(dir=target.parent, prefix='.watertrace-', suffix='.tmp') as staging:
         folder = Path(staging) / 'case'
         folder.mkdir()
-        with rasterio.open(folder / 'flood.tif', 'w', driver='GTiff', count=len(passes), height=passes.shape[1], width=passes.shape[2],
-                           dtype='uint8', nodata=UNKNOWN, crs=case['crs'], transform=case['transform'], compress='deflate') as output:
-            output.write(passes)
+        for name, layers in (('flood.tif', passes), ('model.tif', case['model'])):
+            with rasterio.open(folder / name, 'w', driver='GTiff', count=len(passes), height=passes.shape[1], width=passes.shape[2],
+                               dtype='uint8', nodata=UNKNOWN, crs=case['crs'], transform=case['transform'], compress='deflate') as output:
+                output.write(layers)
         (folder / 'fields.geojson').write_text(json.dumps(case['fields'], indent=1) + '\n')
         (folder / 'photo.jpg').write_bytes(case['photo'])
         files = {path.name: fingerprint(path) for path in sorted(folder.iterdir())}
@@ -50,6 +51,8 @@ def main():
     case = fetch_case(parse_fields(FIELDS.read_bytes()), START, END)
     if not case['photo']:
         raise OSError('The background photo could not be downloaded.')
+    if case['model'] is None:
+        raise OSError('Our model could not run on this flood.')
     save_case(target, case)
     print(json.dumps({'case': str(target), 'passes': [time[:10] for time in case['times']], 'fields': len(case['fields']['features']),
                       'bytes': sum(path.stat().st_size for path in target.iterdir())}))

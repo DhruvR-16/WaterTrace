@@ -67,7 +67,7 @@ function overall() {
 function describe() {
   const training = report.training, passed = Object.values(report.splits).filter(split => split.passes_rule).length;
   $('verdict').textContent = report.use_in_app
-    ? 'Passed. It met the rule we wrote before the test, on both sets of unseen places. The field check still uses Copernicus until our model is added to it.'
+    ? 'Passed. It met the rule we wrote before the test, on both sets of unseen places. So it now runs in every field check, next to Copernicus. It can add a field to the visit list, but never calls one dry.'
     : `Experiment. It met the rule we wrote before the test on ${passed} of 2 sets of unseen places, so the field check still uses Copernicus.`;
   $('steps').replaceChildren(...[
     `Collected ${training.train_squares + training.valid_squares} squares of 10 × 10 km from farming districts of India and Bangladesh, 2021 to 2025: radar before and during the monsoon.`,

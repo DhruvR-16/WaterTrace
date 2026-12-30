@@ -3,7 +3,7 @@
   color-scheme:dark;
   --ink:#eceeeb; --soft:#c9d0cb; --mute:#9fa8a2; --faint:#8a938d;
   --ground:#0c0e0d; --panel:#121513; --line:rgb(255 255 255 / .09); --edge:rgb(255 255 255 / .15); --lift:rgb(255 255 255 / .08);
-  --water:#74c3ea; --visit:#ff7d5c; --call:#e2b75a; --clear:#93a29a;
+  --water:#74c3ea; --ours:#b795f7; --visit:#ff7d5c; --call:#e2b75a; --clear:#93a29a;
 }
 * { box-sizing:border-box; }
 [hidden] { display:none!important; }

@@ -133,7 +133,7 @@
       return /[",\r\n]/.test(text)?`"${text.replaceAll('"','""')}"`:text;
     };
     const advice={visit:'Visit',cannot_tell:'Cannot tell - call or visit',no_flood_seen:'No flood seen'};
-    const seen=pass=>pass.state==='flood'?`${Math.round(pass.flooded_share*100)}% flooded`:{unknown:'cannot tell',not_covered:'not covered'}[pass.state]||'no flood';
+    const seen=pass=>pass.state==='flood'?`${Math.round(pass.flooded_share*100)}% flooded${pass.only_model?' (our model only)':''}`:{unknown:'cannot tell',not_covered:'not covered'}[pass.state]||'no flood';
     const header=['rank','field','advice','why','area_ha','peak_flooded_ha','flood_water_distance_m','latitude','longitude',...report.times.map(time=>time.slice(0,10)),'found_on_visit'];
     const rows=report.fields.map(f=>[f.rank,f.id,advice[f.group],f.reason,f.area_ha,f.peak_flooded_ha,f.flood_distance_m??'',f.lat,f.lon,...f.passes.map(seen),'']);
     if(report.sample){header.push('note');rows.forEach(row=>row.push('example field - not your own'));}
@@ -153,11 +153,21 @@
     const [before,last]=covered(field).slice(-2).map(pass=>pass.state);
     return before==='clear'&&last==='flood'?'new':before==='flood'&&last==='clear'?'gone':null;
   }
+  // Fields on the visit list that Copernicus alone would not have put there.
+  const onlyOurs=field=>field.group==='visit'&&field.passes.every(pass=>pass.state!=='flood'||pass.only_model);
+  function modelNote(report) {
+    const missed=report.model_ran.filter(ran=>!ran).length,total=report.times.length;
+    if(missed===total)return 'Our model could not run this time, so this uses the Copernicus maps only.';
+    // It was trained and tested on June to October only.
+    const untested=report.times.some((time,index)=>report.model_ran[index]&&(Number(time.slice(5,7))<6||Number(time.slice(5,7))>10));
+    return [missed&&`Our model had no radar image for ${missed} of ${plural(total,'pass','passes')}; those use the Copernicus map only.`,
+      untested&&'Our model was tested on June to October floods. In other months it can take bare soil or a dense crop for water.'].filter(Boolean).join(' ');
+  }
   function headline(report) {
     const total=report.fields.length,count=group=>report.fields.filter(field=>field.group===group).length;
-    const visit=count('visit'),unsure=count('cannot_tell'),find=', so call or visit to find out.';
+    const visit=count('visit'),unsure=count('cannot_tell'),find=', so call or visit to find out.',ours=report.fields.filter(onlyOurs).length;
     if(visit)return {title:`${visit} of ${plural(total,'field')} had flood water`,
-      detail:`Visit ${visit===1?'this one':'these'} first.${unsure?` The satellite can’t tell for ${unsure} more${find}`:''}`};
+      detail:`Visit ${visit===1?'this one':'these'} first.${ours?` Our model found ${ours===visit?(visit===1?'it':'all of them'):`${ours} of them`}, where Copernicus marked no flood.`:''}${unsure?` The satellite can’t tell for ${unsure} more${find}`:''}`};
     return {title:`No flood water seen on ${plural(total,'field')}`,
       detail:`That does not prove ${total===1?'it':'they'} stayed dry.${unsure?` The satellite can’t tell for ${total===1?'it':`${unsure===total?'any':unsure} of them`}${find}`:''}`};
   }
@@ -192,14 +202,14 @@
     const share=report.covered_share[index];
     return `${passCounts(report,index).flood} of ${plural(report.fields.length,'field')} flooded${share<.995?`. This pass saw ${Math.round(share*100)}% of the map.`:''}`;
   }
-  const seenText=seen=>({flood:`${Math.round(seen.flooded_share*100)}% flooded`,unknown:'can’t tell',not_covered:'not seen that day',clear:'no flood seen'}[seen.state]);
+  const seenText=seen=>({flood:`${Math.round(seen.flooded_share*100)}% flooded${seen.only_model?', seen only by our model':''}`,unknown:'can’t tell',not_covered:'not seen that day',clear:'no flood seen'}[seen.state]);
   // The smallest round step that fits the largest value in three of them.
   function chartStep(most) {
     if(!(most>0))return 1;
     const unit=10**Math.floor(Math.log10(most/3));
     return Number(([1,1.5,2,3,4,5,6,8,10].find(step=>step*unit*3>=most*.999)*unit).toPrecision(2));
   }
-  const api={statuses,gateNames,reviewPlan,sceneExplanation,areaLabel,validateResult,reviewExport,geojsonExport,reviewChanged,restoreReviews,pixelToGeo,featureFromPoints,visitCsv,passAge,fieldChange,headline,liveStatus,passCounts,day,plural,hectares,period,rowNote,passNote,seenText,chartStep};
+  const api={statuses,gateNames,reviewPlan,sceneExplanation,areaLabel,validateResult,reviewExport,geojsonExport,reviewChanged,restoreReviews,pixelToGeo,featureFromPoints,visitCsv,passAge,fieldChange,onlyOurs,modelNote,headline,liveStatus,passCounts,day,plural,hectares,period,rowNote,passNote,seenText,chartStep};
   if (typeof module !== 'undefined' && module.exports) module.exports=api;
   else root.WaterTraceModel=api;
 })(typeof window !== 'undefined' ? window : globalThis);

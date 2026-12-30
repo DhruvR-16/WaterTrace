@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const M = window.WaterTraceModel;
 const GROUPS = {all:'All',visit:'Visit',cannot_tell:'Call',no_flood_seen:'No flood'};
 const TAGS = {visit:'Visit first',cannot_tell:'Call or visit',no_flood_seen:'No flood seen'};
-const STEPS = {fields:'Read field outlines',search:'Find satellite passes',maps:'Download flood maps',compare:'Compare with each field',order:'Put in visit order'};
+const STEPS = {fields:'Read field outlines',search:'Find satellite passes',maps:'Download flood maps',model:'Run our flood model',compare:'Compare with each field',order:'Put in visit order'};
 const REPLAY_MS = 1500, LIVE_DAYS = 30, EXAMPLE_DATES = ['2021-08-05','2021-09-05'];
 const slim = () => matchMedia('(max-width:1000px)').matches;
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -32,12 +32,18 @@ function go(index) {
   map.to(index);
   const time = report.times[index];
   $('when').textContent = `${M.day(time)} ${time.slice(0,4)}, ${time.slice(11,16)} IST`;
-  $('pass-note').textContent = chosen?`This field: ${M.seenText(chosen.passes[index])}`:M.passNote(report,index);
+  showNotes();
   countTo(report.flooded_km2[index]);
   [...$('film').children].forEach((button,at)=>button.setAttribute('aria-pressed',String(at===index)));
   const shot = $('film').children[index];
   if (shot) $('film').scrollLeft = shot.offsetLeft-$('film').offsetLeft-($('film').clientWidth-shot.offsetWidth)/2;
   drawChart();
+}
+
+function showNotes() {
+  const ours = report.only_model_km2[pass];
+  $('pass-note').textContent = chosen?`This field: ${M.seenText(chosen.passes[pass])}`:M.passNote(report,pass);
+  $('ours-note').textContent = !chosen && ours>=.05?`${ours.toFixed(1)} km² only by our model`:'';
 }
 
 function countTo(value) {
@@ -115,6 +121,7 @@ function strip(field) {
   el.setAttribute('aria-hidden','true');
   el.append(...field.passes.map(seen=>{
     const cell = element('i',undefined,seen.state);
+    cell.classList.toggle('ours',Boolean(seen.only_model));
     if (seen.state==='flood') cell.style.setProperty('--share',`${Math.max(20,seen.flooded_share*100)}%`);
     return cell;
   }));
@@ -150,7 +157,7 @@ function showGroups() {
 }
 
 function home() {
-  chosen = map.chosen = null;$('card').hidden = true;$('pass-note').textContent = M.passNote(report,pass);
+  chosen = map.chosen = null;$('card').hidden = true;showNotes();
   showGroups();showList();
   map.show(map.fields.length?map.fields:report.fields);
 }
@@ -206,11 +213,12 @@ function show(body) {
   $('period').textContent = M.period(report);$('headline').textContent = title;$('detail').textContent = detail;
   $('kind').textContent = report.sample?'Example. ':'';
   $('source').textContent = report.checked?`${report.title}, ${report.live?'live check':'past flood'}`:`Example: ${report.title}`;$('source').hidden = false;
-  $('status').textContent = [report.live && M.liveStatus(report),
+  $('status').textContent = [report.live && M.liveStatus(report),M.modelNote(report),
     left && `${M.plural(left,'item')} in your file had no outline and ${left===1?'was':'were'} left out.`,
     report.checked && 'This result is not saved. Use Export to keep it.'].filter(Boolean).join(' ');
   $('status').hidden = !$('status').textContent;$('example-button').hidden = !report.checked;
   $('not-covered-key').hidden = !report.fields.some(field=>field.passes.some(seen=>seen.state==='not_covered'));
+  $('ours-key').hidden = !report.only_model_km2.some(area=>area>0);
   $('notices').replaceChildren(...report.notices.map(text=>element('li',text)));
   $('results').hidden = $('time').hidden = false;$('card').hidden = true;$('export-button').disabled = false;
   $('when').textContent = 'Loading the map…';
@@ -255,7 +263,7 @@ function chooseInputs() {
 
 function showSteps(active, now={}, failed=false) {
   const names = Object.keys(STEPS), at = names.indexOf(active);
-  const details = {fields:now.fields && M.plural(now.fields,'field'),search:now.passes && M.plural(now.passes,'pass','passes'),maps:now.total && `${now.files} of ${now.total}`};
+  const details = {fields:now.fields && M.plural(now.fields,'field'),search:now.passes && M.plural(now.passes,'pass','passes'),maps:now.total && `${now.files} of ${now.total}`,model:now.images && `${now.done} of ${M.plural(now.images,'radar image')}`};
   $('steps').replaceChildren(...names.map((name,index)=>{
     const item = element('li'), state = index<at?'done':index>at || at<0?'wait':failed?'failed':'active';
     item.dataset.state = state;
@@ -351,7 +359,7 @@ $('fit').addEventListener('click',()=>home());
 for (const [id,layer] of [['show-flood','flood'],['show-unknown','unknown']]) $(id).addEventListener('click',()=>{
   map.layers[layer] = !map.layers[layer];$(id).setAttribute('aria-pressed',String(map.layers[layer]));map.draw();
 });
-$('search').addEventListener('input',()=>{chosen = map.chosen = null;$('card').hidden = true;$('pass-note').textContent = M.passNote(report,pass);showList();map.show(map.fields);});
+$('search').addEventListener('input',()=>{chosen = map.chosen = null;$('card').hidden = true;showNotes();showList();map.show(map.fields);});
 $('card-close').addEventListener('click',()=>{const field = chosen;home();[...document.querySelectorAll('.row')].find(row=>row.field===field)?.focus();});
 $('copy-place').addEventListener('click',async()=>{await navigator.clipboard.writeText(`${chosen.lat}, ${chosen.lon}`);$('copy-place').textContent = 'Copied';});
 document.addEventListener('keydown',event=>{

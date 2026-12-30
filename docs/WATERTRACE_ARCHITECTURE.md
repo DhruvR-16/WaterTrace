@@ -18,10 +18,11 @@ Help a cooperative or NGO reviewer separate (1) areas with water-like evidence, 
 | `watertrace/exports.py` | Image-free GeoJSON review-zone handoff; parity-tested against the browser serializer |
 | `watertrace/zone_input.py` | Shared bounded web/CLI GeoJSON parsing; rejects ambiguous keys, invalid Unicode, non-finite values and excessive nesting |
 | `watertrace/field_input.py` | Field outlines from GeoJSON or KML: names, validity, projection and size checks |
-| `watertrace/flood_fetch.py` | Copernicus flood maps for a padded area and dates; keeps every pass that shows some field and marks what it missed; the app's only outbound network code |
-| `watertrace/flood.py` | Combines flood, exclusion and usual-water layers; ranks fields and explains each rank |
+| `watertrace/flood_fetch.py` | Copernicus flood maps for a padded area and dates; keeps every pass that shows some field and marks what it missed; adds our model's water, or continues without it if that fails |
+| `watertrace/radar_fetch.py` | Finds the Sentinel-1 image behind each pass and the last dry-season image of the same track, and runs our model on the pair; the dataset script reads radar with the same code. With `flood_fetch.py`, the app's only outbound network code |
+| `watertrace/flood.py` | Combines flood, exclusion and usual-water layers with our model's water, which can only add flood; ranks fields and explains each rank |
 | `watertrace/examples/` / `scripts/fetch_flood_case.py` | The example that ships with the app, 15 real fields in the August 2021 Ganga flood in Bihar, and the script that made it |
-| `watertrace/flood_model.py` | Our flood model v3, run by OpenCV; used by its evaluation, not by the field check yet |
+| `watertrace/flood_model.py` | Our flood model v3, run by OpenCV; used by the field check and by its evaluation |
 | `watertrace/static/flood-model.*` | Our model page (`/model`): saved test results beside Copernicus |
 | `scripts/build_flood_dataset.py`, `train_flood_model.py`, `evaluate_flood_model.py`, `render_flood_examples.py` | Data, training, one-time test and page pictures of flood model v3 |
 | `watertrace/static/dashboard.*` | Dashboard (`/`): New check panel with upload and dates, step-by-step progress (polled from `/api/flood/progress/{run}`, held in memory only while a check runs), field list, water chart, print, CSV, Accuracy and Help |

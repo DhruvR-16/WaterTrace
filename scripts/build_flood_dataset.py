@@ -12,17 +12,13 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-from threading import Lock
 import time
 
 import cv2
 import httpx
 import numpy as np
-import rasterio
-from rasterio.enums import Resampling
 from rasterio.errors import RasterioError
 from rasterio.transform import from_origin
-from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_bounds
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
@@ -30,6 +26,7 @@ from shapely.ops import unary_union
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from watertrace import flood_fetch as gfm
+from watertrace.radar_fetch import Catalog, radar_image, read, when
 
 API = 'https://planetarycomputer.microsoft.com/api/'
 INDIA = {'katihar': (87.2, 25.2, 88.0, 25.9), 'bhagalpur': (86.5, 25.0, 87.2, 25.6), 'darbhanga': (85.8, 25.7, 86.6, 26.4),
@@ -56,45 +53,6 @@ def squares(data, splits):
     """Records of the squares that also have their Copernicus layers, in a fixed order."""
     rows = [row for path in sorted(data.glob('*.json')) for row in json.loads(path.read_text())]
     return [row for row in rows if row['split'] in splits and (data / 'copernicus' / f"{row['id']}.npz").exists()]
-
-
-def when(item):
-    return datetime.fromisoformat(item['properties']['datetime'])
-
-
-class Catalog:
-    def __init__(self):
-        self.client, self.tokens, self.lock, self.history = httpx.Client(timeout=60), {}, Lock(), {}
-
-    def search(self, collection, bounds, start, end, query=None):
-        body = {'collections': [collection], 'bbox': bounds, 'datetime': f'{start}T00:00:00Z/{end}T23:59:59Z', 'limit': 1000}
-        response = self.client.post(API + 'stac/v1/search', json=body | ({'query': query} if query else {}))
-        response.raise_for_status()
-        return response.json()['features']
-
-    def read(self, item, asset, grid, bands=1, **options):
-        with self.lock:
-            token, born = self.tokens.get(item['collection'], (None, -float('inf')))
-            if time.monotonic() - born > 1200:
-                response = self.client.get(API + 'sas/v1/token/' + item['collection'])
-                response.raise_for_status()
-                token = response.json()['token']
-                self.tokens[item['collection']] = token, time.monotonic()
-        return read(item['assets'][asset]['href'] + '?' + token, grid, bands, **options)
-
-
-def read(url, grid, bands=1, **options):
-    environment = dict(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_TIMEOUT='30', GDAL_HTTP_MAX_RETRY='2')
-    for attempt in range(3):
-        try:
-            with rasterio.Env(**environment), rasterio.open('/vsicurl/' + url, **options) as source, \
-                    WarpedVRT(source, crs=grid.crs, transform=grid.transform, width=grid.width, height=grid.height,
-                              resampling=Resampling.bilinear if options else Resampling.nearest) as view:
-                return view.read(bands)
-        except RasterioError:
-            if attempt == 2:
-                raise
-            time.sleep(2 * attempt + 1)
 
 
 def split_of(region, year, bounds):
@@ -133,6 +91,9 @@ def extra_water(photos):
     return sorted(photos.items(), key=lambda p: driest[p[0][0]] - p[1]['properties']['s2:water_percentage'])
 
 
+HISTORY = {}  # How often each place was water, per photo tile.
+
+
 def candidates(catalog, region, year):
     """Clear 10 km squares seen by both satellites within a day, in random order."""
     bounds, season = REGIONS[region], (f'{year}-06-15', f'{year}-10-31')
@@ -160,9 +121,9 @@ def candidates(catalog, region, year):
         grid = gfm.Grid(from_origin(west, north, step, step), count * side, count * side, crs)
         scene = catalog.read(photo, 'SCL', grid)
         tile = photo['properties']['s2:mgrs_tile']
-        if tile not in catalog.history:
-            catalog.history[tile] = np.maximum.reduce([np.where(o > 100, 0, o) for o in (catalog.read(i, 'occurrence', grid) for i in history)])
-        occurrence, rows = catalog.history[tile], []
+        if tile not in HISTORY:
+            HISTORY[tile] = np.maximum.reduce([np.where(o > 100, 0, o) for o in (catalog.read(i, 'occurrence', grid) for i in history)])
+        occurrence, rows = HISTORY[tile], []
         for down in range(count):
             for across in range(count):
                 window = np.s_[down * side:(down + 1) * side, across * side:(across + 1) * side]
@@ -208,11 +169,6 @@ def choose(found, split):
     return chosen
 
 
-def decibels(layers):
-    power = np.stack(layers).astype(np.float32).max(0)
-    return np.where(power > 0, 10 * np.log10(np.maximum(power, 1e-6)), np.nan).astype(np.float16)
-
-
 def fetch(catalog, chip, folder):
     path = folder / f"{chip['id']}.npz"
     if path.exists():
@@ -226,8 +182,7 @@ def fetch(catalog, chip, folder):
             return False
         for name in ('before', 'during'):
             scenes = [i for i in chip[name] if shape(i['geometry']).intersects(square)]
-            # The first overview holds 20 m averages of the 10 m pixels.
-            layers[name] = np.stack([decibels([catalog.read(i, band, grid, overview_level=0) for i in scenes]) for band in ('vv', 'vh')])
+            layers[name] = radar_image(catalog, scenes, grid)
             if np.isfinite(layers[name]).mean() < .98:
                 return False
         layers['photo'] = catalog.read(photo, 'visual', grid, [1, 2, 3])

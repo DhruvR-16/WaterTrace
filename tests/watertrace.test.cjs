@@ -740,7 +740,7 @@ test('the age of a satellite pass is given in plain words',()=>{
   assert.equal(ago('2026-08-05T11:00:00Z'),'14 days ago');
 });
 test('the headline answers which fields need a visit and never calls the rest dry',()=>{
-  const answer=(...groups)=>model.headline({fields:groups.map(group=>({group}))});
+  const answer=(...groups)=>model.headline({fields:groups.map(group=>({group,passes:[{state:group==='visit'?'flood':'clear'}]}))});
   assert.deepEqual(answer('visit','visit','cannot_tell','no_flood_seen'),{title:'2 of 4 fields had flood water',
     detail:'Visit these first. The satellite can’t tell for 1 more, so call or visit to find out.'});
   assert.deepEqual(answer('visit','no_flood_seen'),{title:'1 of 2 fields had flood water',detail:'Visit this one first.'});
@@ -748,6 +748,22 @@ test('the headline answers which fields need a visit and never calls the rest dr
     detail:'That does not prove they stayed dry. The satellite can’t tell for any of them, so call or visit to find out.'});
   assert.match(answer('cannot_tell','no_flood_seen').detail,/can’t tell for 1 of them/);
   assert.deepEqual(answer('no_flood_seen'),{title:'No flood water seen on 1 field',detail:'That does not prove it stayed dry.'});
+});
+test('fields that only our model found are counted, and a missing model is said plainly',()=>{
+  const field=(...only)=>({group:'visit',passes:only.map(only_model=>({state:'flood',flooded_share:.4,only_model}))});
+  const detail=(...fields)=>model.headline({fields}).detail;
+  assert.equal(detail(field(true),field(true,false)),'Visit these first. Our model found 1 of them, where Copernicus marked no flood.');
+  assert.equal(detail(field(true)),'Visit this one first. Our model found it, where Copernicus marked no flood.');
+  assert.equal(model.seenText(field(true).passes[0]),'40% flooded, seen only by our model');
+  assert.match(model.visitCsv(visitReport(field(true,false))),/,40% flooded \(our model only\),40% flooded,/);
+  const note=(...model_ran)=>model.modelNote({model_ran,times:model_ran.map(()=>'2026-08-07T05:49:00+05:30')});
+  assert.deepEqual([note(true,true),note(false,true),note(false,false)],['','Our model had no radar image for 1 of 2 passes; those use the Copernicus map only.','Our model could not run this time, so this uses the Copernicus maps only.']);
+});
+test('a check outside the months our model was tested on says so',()=>{
+  const note=(time,ran=true)=>model.modelNote({model_ran:[ran,true],times:[time,'2026-08-07T05:49:00+05:30']});
+  for(const time of ['2026-05-31T05:49:00+05:30','2026-11-01T05:49:00+05:30'])assert.match(note(time),/^Our model was tested on June to October/);
+  for(const time of ['2026-06-01T05:49:00+05:30','2026-10-31T05:49:00+05:30'])assert.equal(note(time),'');
+  assert.doesNotMatch(note('2026-12-01T05:49:00+05:30',false),/tested/);
 });
 test('a live check says how old the map is and what changed since the pass before',()=>{
   const now=Date.parse('2026-08-19T06:18:00Z'),report={times:DAYS.map(day=>`${day}T00:18:00Z`),fields:[

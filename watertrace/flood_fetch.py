@@ -1,9 +1,10 @@
-"""Download Copernicus flood maps for the area around some fields.
+"""Download Copernicus flood maps for the area around some fields, and add what our own model sees.
 
 Only a padded rectangle and the dates leave this computer, never field outlines or names.
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+import logging
 import math
 from typing import NamedTuple
 
@@ -19,7 +20,9 @@ from rasterio.warp import transform_bounds
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
+from watertrace.detector import ModelUnavailable
 from watertrace.flood import NOT_COVERED, UNKNOWN, field_window, pass_status
+from watertrace.radar_fetch import group_passes, mark_water
 
 SEARCH = 'https://stac.eodc.eu/api/v1/search'
 GFM_HOST = 'https://data.eodc.eu/'
@@ -78,19 +81,6 @@ def search(client, bbox, start, end):
     if any(link.get('rel') == 'next' for link in catalog.get('links', [])):
         raise FloodRequestError('Too many flood maps match. Choose a shorter period or a smaller area.')
     return catalog['features']
-
-
-def group_passes(items):
-    """One satellite pass is delivered as several scenes, seconds apart."""
-    def when(item):
-        return datetime.fromisoformat(item['properties']['datetime'])
-    groups = []
-    for item in sorted(items, key=when):
-        if groups and when(item) - when(groups[-1][-1]) < timedelta(minutes=10):
-            groups[-1].append(item)
-        else:
-            groups.append([item])
-    return groups
 
 
 def merge_scenes(layers):
@@ -224,8 +214,19 @@ def check_dates(start, end):
     return first.isoformat(), last.isoformat()
 
 
+def our_water(grid, found, start, progress):
+    """Water our model marks on each pass, or None: the check still works with Copernicus alone."""
+    try:
+        marked = mark_water(grid, found['times'], start, progress)
+    except (*NETWORK_ERRORS, ValueError, ModelUnavailable) as exc:
+        logging.getLogger(__name__).warning('Our model could not run (%s)', type(exc).__name__)
+        return None
+    marked[:, found['usual_water'] == UNKNOWN] = UNKNOWN  # A usual river could not be told from a flood here.
+    return marked
+
+
 def fetch_case(collection, start, end, progress=lambda **now: None):
-    """progress is told each step as it starts: finding passes, then reading map files."""
+    """progress is told each step as it starts: finding passes, reading map files, then running our model."""
     start, end = check_dates(start, end)
     grid = grid_around(collection)
     needed = np.zeros((grid.height, grid.width), bool)
@@ -237,9 +238,12 @@ def fetch_case(collection, start, end, progress=lambda **now: None):
     with httpx.Client(timeout=60) as client, ThreadPoolExecutor(1) as pool:
         photo = pool.submit(find_photo, client, grid, start, end)
         found = fetch_passes(client, grid, start, end, needed, progress)
+        marked = our_water(grid, found, start, progress)
         image, taken = photo.result()
     notices = [f'Contains modified Copernicus Emergency Management Service information {found["times"][-1][:4]} (Global Flood Monitoring).']
+    if marked is not None:
+        notices.append('Radar for our model: contains modified Copernicus Sentinel data, processed by Microsoft Planetary Computer, CC BY 4.0.')
     if image:
         notices.append(f'Background photo: contains modified Copernicus Sentinel data {taken[:4]}.')
     passes = np.where(found['missing'], NOT_COVERED, found['passes']).astype(np.uint8)
-    return {**found, 'passes': passes, 'title': 'Your fields', 'sample': False, 'fields': collection, 'photo': image, 'photo_date': taken, 'notices': notices}
+    return {**found, 'passes': passes, 'model': marked, 'title': 'Your fields', 'sample': False, 'fields': collection, 'photo': image, 'photo_date': taken, 'notices': notices}

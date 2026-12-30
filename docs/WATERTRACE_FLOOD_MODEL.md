@@ -146,8 +146,27 @@ numbers of the rule did not change.
 - **Trained** on one Tesla T4 on Kaggle in about 95 minutes for all five candidates, with
   `notebooks/1-flood-dataset.ipynb` and `notebooks/2-flood-training.ipynb`.
 - **Runs** in OpenCV DNN on a laptop processor, about 0.07 s per 10 × 10 km square on an M3.
-- **Status:** it earned its place in the field check, but is **not connected to it yet**. The
-  field check still uses Copernicus.
+- **Status:** in the field check since 30 December 2026, next to Copernicus. See below.
+
+### In the field check
+
+- For each Copernicus pass, the app downloads the radar image of the same pass, and the last
+  March to May image of the same track that was taken before the checked dates.
+- A pixel counts as flooded if Copernicus or the model marks it. Usual rivers and ponds are
+  left out, as in the test. The page shows what only the model marked in its own colour.
+- The model can add a field to the visit list. It can never call a field dry or remove a field.
+- If the radar cannot be downloaded, the check continues with Copernicus alone and says so.
+- On five test squares, the app's download and answer matched the published test pixel for pixel.
+
+**False alarms in the dry months.** Checked on 30 December 2026: the 415 Indian fields of the
+earlier field test, 15 February to 10 April 2026, 3,778 looks at a field. Squares of the right
+size at each field's location stood in for its outline.
+
+- Only the model marked water on 5 fields, on 8 looks. Satellite photos from the same days show
+  that one was really wet (Andhra). The other 4 were wrong: three with bare dry soil in Odisha
+  and one with a dense green crop in Bihar.
+- Copernicus marked 3 fields, all in Assam, on 27 looks. Photos show water on two of them.
+- Outside June to October the model is therefore less certain, and the page says so.
 
 ### Limits
 
@@ -159,7 +178,7 @@ numbers of the rule did not change.
   channels that have moved, such as the Jamuna in Sirajganj, and small rivers that the map
   lacks. The scores measure finding open water, not only flooded fields.
 - Squares were chosen towards floods, so in ordinary weeks a larger share of what it marks
-  could be wrong. This was not measured.
+  could be wrong. Only the dry months were checked, see above.
 - Radar cannot see water under tall crops. Nothing here measures crop damage, depth or
   safe access.
 - Both test splits are now seen. Any later model needs new test places or dates.

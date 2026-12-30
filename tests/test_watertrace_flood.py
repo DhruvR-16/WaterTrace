@@ -28,9 +28,9 @@ def square(name, row, col, size=10):
     return {'type': 'Feature', 'properties': {'id': name}, 'geometry': geometry}
 
 
-def ranked(passes, *fields):
+def ranked(passes, *fields, marked=None):
     collection = {'type': 'FeatureCollection', 'features': list(fields)}
-    return flood.rank_fields(np.stack(passes), TIMES[:len(passes)], collection, GRID, CRS)
+    return flood.rank_fields(np.stack(passes), TIMES[:len(passes)], collection, GRID, CRS, marked and np.stack(marked))
 
 
 def blank():
@@ -111,7 +111,7 @@ def test_flood_evidence_counts_even_when_most_of_the_field_is_unknown():
     only[0:10, 0:2] = 1
     row = ranked([only], square('A', 0, 0))[0]
     assert row['group'] == 'visit'
-    assert row['passes'][0] == {'time': TIMES[0], 'state': 'flood', 'flooded_share': 0.2, 'unknown_share': 0.8}
+    assert row['passes'][0] == {'time': TIMES[0], 'state': 'flood', 'only_model': False, 'flooded_share': 0.2, 'unknown_share': 0.8}
 
 
 def test_a_few_flooded_pixels_do_not_send_someone_to_a_field():
@@ -200,12 +200,12 @@ def test_a_sliver_between_pixel_centres_is_unknown_rather_than_an_error():
 
 
 def test_hectares_in_the_reason_round_the_same_way_as_on_the_page():
-    wet = [{'time': TIMES[0], 'state': 'flood', 'flooded_share': 1, 'unknown_share': 0}]
+    wet = [{'time': TIMES[0], 'state': 'flood', 'only_model': False, 'flooded_share': 1, 'unknown_share': 0}]
     assert 'up to 4.3 of 155.3 ha' in flood.explain('visit', wet, 4.25, 155.25, False)  # JavaScript rounds halves up.
 
 
 def test_plots_under_a_hectare_are_given_to_two_decimals():
-    wet = [{'time': TIMES[0], 'state': 'flood', 'flooded_share': .5, 'unknown_share': 0}]
+    wet = [{'time': TIMES[0], 'state': 'flood', 'only_model': False, 'flooded_share': .5, 'unknown_share': 0}]
     assert 'up to 0.02 of 0.04 ha' in flood.explain('visit', wet, .02, .04, True)
     assert 'up to 0.5 of 4.0 ha' in flood.explain('visit', wet, .5, 4, False)
 
@@ -256,7 +256,7 @@ def test_items_are_grouped_into_passes_by_time_not_by_scene():
 
 
 def downloaded(passes, fields):
-    return {'passes': passes, 'times': TIMES[:len(passes)], 'transform': GRID, 'crs': CRS, 'fields': fields,
+    return {'passes': passes, 'model': np.zeros_like(passes), 'times': TIMES[:len(passes)], 'transform': GRID, 'crs': CRS, 'fields': fields,
             'photo': b'jpeg', 'photo_date': '2025-09-23', 'sources': []}
 
 
@@ -284,7 +284,7 @@ def test_existing_case_is_never_overwritten(case):
     assert (case / 'manifest.json').read_bytes() == before
 
 
-@pytest.mark.parametrize('name', ['flood.tif', 'fields.geojson', 'photo.jpg'])
+@pytest.mark.parametrize('name', ['flood.tif', 'model.tif', 'fields.geojson', 'photo.jpg'])
 def test_changed_or_missing_case_files_are_refused(case, name):
     (case / name).write_bytes((case / name).read_bytes() + b' ')
     with pytest.raises(flood.FloodCaseUnavailable):
@@ -387,6 +387,7 @@ def copernicus(monkeypatch):
     """items: catalog answer. layer(url, shape): the array behind one address."""
     class Source:
         items, layer, asked = [scene(t) for t in TIMES], staticmethod(lambda url, shape: np.zeros(shape, np.uint8)), []
+        ours = staticmethod(lambda shape: np.zeros(shape, np.uint8))
 
     def search(client, bbox, start, end):
         Source.asked.append((bbox, start, end))
@@ -394,6 +395,7 @@ def copernicus(monkeypatch):
     monkeypatch.setattr(flood_fetch, 'search', search)
     monkeypatch.setattr(flood_fetch, 'read_layer', lambda url, grid, bands=1: Source.layer(url, (grid.height, grid.width)))
     monkeypatch.setattr(flood_fetch, 'find_photo', lambda *args: (None, None))
+    monkeypatch.setattr(flood_fetch, 'mark_water', lambda grid, times, start, progress: Source.ours((len(times), grid.height, grid.width)))
     return Source
 
 
@@ -676,3 +678,63 @@ def test_text_colours_on_the_dark_panels_have_readable_contrast(ink):
         parts = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         return sum(weight * (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c, weight in zip(parts, (.2126, .7152, .0722)))
     assert (luminance(colours[ink]) + .05) / (luminance(colours['panel']) + .05) >= 4.5
+
+
+# --- Our own model beside Copernicus ---
+
+def test_water_only_our_model_saw_sends_someone_and_says_so():
+    ours = blank()
+    ours[0:10, 0:4] = 1
+    row = ranked([blank(), blank()], square('A', 0, 0), marked=[blank(), ours])[0]
+    assert row['group'] == 'visit' and [p['only_model'] for p in row['passes']] == [False, True]
+    assert row['reason'] == 'Flood water on 1 of 2 passes, up to 1.6 of 4.0 ha. Only our model marked it, not Copernicus. Still there on 27 Aug.'
+
+
+def test_a_field_both_maps_show_under_water_is_not_credited_to_our_model():
+    theirs, ours = blank(), blank()
+    theirs[0:10, 0:3], ours[0:10, 0:6] = 1, 1
+    row = ranked([theirs, blank()], square('A', 0, 0), marked=[ours, ours])[0]
+    assert [p['only_model'] for p in row['passes']] == [False, True] and row['passes'][0]['flooded_share'] == .6
+    assert 'On 1 of them only our model marked it' in row['reason']
+
+
+def test_our_model_never_calls_a_field_dry():
+    hidden = np.full((60, 60), flood.UNKNOWN, np.uint8)
+    row = ranked([hidden], square('A', 0, 0), marked=[blank()])[0]  # It read the land and marked nothing.
+    assert row['group'] == 'cannot_tell'
+
+
+def test_our_model_cannot_turn_a_usual_river_or_missed_land_into_flood():
+    passes = np.array([[flood.USUAL_WATER, flood.NOT_COVERED, flood.UNKNOWN, flood.CLEAR, flood.FLOOD]], np.uint8)
+    assert flood.add_our_water(passes, np.ones_like(passes)).tolist() == [[flood.USUAL_WATER, flood.NOT_COVERED, 1, 1, 1]]
+    assert flood.add_our_water(passes, np.zeros_like(passes)).tolist() == passes.tolist()
+
+
+def test_water_only_our_model_saw_has_its_own_colour_and_area():
+    theirs, ours = blank(), blank()
+    theirs[10:30, 10:20], ours[10:30, 10:30] = 1, 1
+    stack = flood.add_our_water(theirs, ours)
+    image = decoded(flood.paint_flood(stack, (stack == 1) & (theirs != 1)))
+    detail = image.shape[0] // 60
+    both, mine = image[20 * detail, 15 * detail], image[20 * detail, 25 * detail]
+    assert both.tolist() == [214, 150, 52, 150] and mine.tolist() == [246, 108, 160, 170]
+
+
+def test_a_check_uses_our_model_and_still_works_without_it(copernicus, monkeypatch):
+    copernicus.ours = lambda shape: np.ones(shape, np.uint8)
+    report = flood.flood_report(flood_fetch.fetch_case(own_fields(square('Mine', 0, 0)), '2025-08-10', '2025-09-10'))
+    assert report['fields'][0]['group'] == 'visit' and report['model_ran'] == [True] * 3 and report['only_model_km2'][0] > 0
+    assert any('Planetary Computer' in text for text in report['notices'])
+
+    def unreachable(*args):
+        raise httpx.ConnectError('down')
+    monkeypatch.setattr(flood_fetch, 'mark_water', unreachable)
+    report = flood.flood_report(flood_fetch.fetch_case(own_fields(square('Mine', 0, 0)), '2025-08-10', '2025-09-10'))
+    assert report['fields'][0]['group'] == 'no_flood_seen' and report['model_ran'] == [False] * 3
+    assert not any('Planetary Computer' in text for text in report['notices'])
+
+
+def test_our_model_is_ignored_where_the_usual_rivers_are_not_known(copernicus):
+    copernicus.layer = lambda url, shape: np.full(shape, 255 if 'reference_water' in url else 0, np.uint8)
+    copernicus.ours = lambda shape: np.ones(shape, np.uint8)
+    assert flood.flood_report(flood_fetch.fetch_case(own_fields(square('Mine', 0, 0)), '2025-08-10', '2025-09-10'))['fields'][0]['group'] == 'cannot_tell'

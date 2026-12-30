@@ -7,7 +7,7 @@ It has two parts:
 1. **A web app** that runs on your own computer. Give it field outlines and dates, and it returns a ranked list of fields to visit, on a map.
 2. **A computer vision model** that finds open water in radar images. I built it end to end: collected the data, trained it, tested it on places it had never seen, and published the results, including where it fails.
 
-![Dashboard showing 10 of 15 fields in Bihar with flood water in August 2021](docs/images/dashboard.jpg)
+![One field in Bihar in August 2021. Purple is flood water that only my model found](docs/images/dashboard.jpg)
 
 ## Quick start
 
@@ -40,13 +40,13 @@ Open <http://127.0.0.1:8000>. The app starts with a real example, the August 202
 3. Choose **Live, last 30 days** or **A past flood**.
 4. Press **Run check**.
 
-Each check downloads the newest flood maps, so the result is as recent as the last satellite pass, which can be a week old. Run `git pull` to update the app itself.
+Each check downloads the newest flood maps and radar images, runs the model on your computer, and takes about a minute. The result is as recent as the last satellite pass, which can be a week old. Run `git pull` to update the app itself.
 
 ## What is in the app
 
 | Page | Purpose |
 |---|---|
-| Fields | Sorts fields into Visit, Call and No flood, using Copernicus flood maps. Replays the flood on the map, prints the visit list and exports a spreadsheet. |
+| Fields | Sorts fields into Visit, Call and No flood, using Copernicus flood maps and my model. Replays the flood on the map, prints the visit list and exports a spreadsheet. |
 | Our model | Compares my model with the Copernicus map on six test squares, with the full test scores. |
 | Radar images | Lets a specialist inspect a single radar image by hand. |
 
@@ -78,7 +78,7 @@ How to read these numbers:
 - Much of the first gain is coverage. Copernicus gives no answer for the land that holds 57% of that water.
 - On land that both maps judge, they tie on the 2026 floods (74.0% and 74.6%). In the three new districts my model finds more (47.3% and 19.2%).
 - In new districts the model still misses about half of the water.
-- The app shows these saved results. It does not run the model on your own fields yet; the field check uses Copernicus.
+- The model runs in every field check, next to Copernicus. It can add a field to the visit list, but it never calls a field dry. Water that only the model found is purple on the map.
 
 The [model report](docs/WATERTRACE_FLOOD_MODEL.md) has the test rule, the score of every district and all limits. The full process is in two notebooks: [building the dataset](notebooks/1-flood-dataset.ipynb) and [training](notebooks/2-flood-training.ipynb).
 
@@ -105,6 +105,7 @@ WaterTrace is a research prototype, not a warning system.
 
 - "No flood seen" does not mean dry. Shallow water, water under crops and small patches are often missed.
 - Fields smaller than 0.4 hectares can show flood water, but the app never lists them as having no flood.
+- My model was tested on June to October floods. In the dry months of 2026 it wrongly flagged 4 of 415 fields, where bare soil or a dense crop looked like water.
 - Rice fields flooded on purpose can look like a flood.
 - It cannot confirm crop damage, water depth or a safe road, and no field visit has confirmed its results.
 - A check sends the dates and a rough rectangle around your fields to public satellite catalogs. Field outlines and names stay on your computer.

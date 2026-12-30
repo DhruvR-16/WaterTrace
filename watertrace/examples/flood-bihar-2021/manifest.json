@@ -119,12 +119,16 @@
    "sha256": "bf5fb891427fa50ebe294cce08e31db6e1f4364907e9d90b7f60fc2187e9b187"
   },
   "flood.tif": {
-   "bytes": 206353,
-   "sha256": "79b787a6a91c12c5b5b5e0f7ed36c20a7a2b6231e6b74384b8f3dfb2ca09ea26"
+   "bytes": 220597,
+   "sha256": "5c29f84438728200004b40a9ec19b7517964141c71b89afe252756d8e4e9be7a"
+  },
+  "model.tif": {
+   "bytes": 169783,
+   "sha256": "632ec087e5b2f22cf81aec832b19ad2f8ffcaf32875ba1482e773233dbb14878"
   },
   "photo.jpg": {
-   "bytes": 1179572,
-   "sha256": "0b567b8663534d7bdc060d7d2c1ea13c58be8852a6ae05616e28dd575d0b5a12"
+   "bytes": 1244998,
+   "sha256": "1f720c700fa3b4e59e357e55d8ca2614c4f562df39cfbc1ea880a966d784304f"
   }
  }
 }
