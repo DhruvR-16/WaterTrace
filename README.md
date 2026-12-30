@@ -7,7 +7,9 @@ It has two parts:
 1. **A web app** that runs on your own computer. Give it field outlines and dates, and it returns a ranked list of fields to visit, on a map.
 2. **A computer vision model** that finds open water in radar images. I built it end to end: collected the data, trained it, tested it on places it had never seen, and published the results, including where it fails.
 
-![One field in Bihar in August 2021. Purple is flood water that only my model found](docs/images/dashboard.jpg)
+[![Preview: the flood replay in Bihar, a field that only my model marked as flooded, and my model beside the Copernicus map](docs/images/demo.webp)](docs/demo.mp4)
+
+**[Watch the full demo](docs/demo.mp4)** (1 min 36 s, no sound). It is a recording of the real app. The wait during the field check is sped up 5 times.
 
 ## Quick start
 
@@ -120,7 +122,7 @@ WaterTrace is a research prototype, not a warning system.
 
 ## Data and credits
 
-- Flood maps, radar and photos, including the screenshots: contains modified Copernicus Emergency Management Service information and modified Copernicus Sentinel data 2021–2026.
+- Flood maps, radar and photos, including the screenshots and the video: contains modified Copernicus Emergency Management Service information and modified Copernicus Sentinel data 2021–2026.
 - Radar for the model: processed by [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc), CC BY 4.0.
 - Example field outlines: Wang et al. 2022, [10,000 Crop Field Boundaries across India](https://zenodo.org/records/7315090), CC BY 4.0. Fifteen were selected, with their shapes unchanged.
 - The earlier detectors were tested on [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) (Bonafilia et al. 2020). Its terms are unclear, so its images and the model trained on them are not included here. See [data provenance](docs/WATERTRACE_DATA.md).
